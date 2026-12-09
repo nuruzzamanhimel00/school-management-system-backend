@@ -15,10 +15,11 @@ class DatabaseSeeder extends Seeder
             PermissionSeeder::class,
             RoleSeeder::class,
             SuperAdminSeeder::class,
+            AcademicSeeder::class,
         ]);
 
         if (app()->environment('local')) {
-            $this->call(DemoUserSeeder::class);
+            $this->call([DemoUserSeeder::class, AcademicDemoSeeder::class]);
         }
     }
 }

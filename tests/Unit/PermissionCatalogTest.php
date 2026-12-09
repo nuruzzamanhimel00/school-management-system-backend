@@ -18,7 +18,13 @@ it('builds unique module.submodule.action names with bilingual labels', function
 it('only grants default permissions that exist in the catalog', function () {
     $names = (new PermissionCatalog)->names();
 
-    foreach (config('permissions.role_defaults') as $role => $permissions) {
-        expect(array_diff($permissions, $names))->toBe([], "role $role");
+    $catalog = new PermissionCatalog;
+
+    foreach (config('permissions.role_defaults') as $role => $patterns) {
+        foreach ($patterns as $pattern) {
+            expect($catalog->expand([$pattern]))->not->toBe([], "role $role: pattern $pattern matches nothing");
+        }
+
+        expect(array_diff($catalog->expand($patterns), $names))->toBe([], "role $role");
     }
 });

@@ -5,7 +5,7 @@
 
 ## 1. Project Overview
 
-**API-only** Laravel backend for a school management system. The Next.js frontend renders the public website **and** all four panels (owner decision, revision 2, 2026-12-09). **Batch B1 (Foundation + §1 Admin management + §20 Roles & permissions) is built.** The Inertia/React starter-kit UI that shipped with the scaffold is unused legacy and untouched (A20).
+**API-only** Laravel backend for a school management system. The Next.js frontend renders the public website **and** all four panels (owner decision, revision 2, 2026-12-09). **Batches B1 (Foundation + §1 Admin management + §20 Roles & permissions) and B2 (§2 Academic management + §3 Teacher management incl. leave + §4 Class routine) are built.** The Inertia/React starter-kit UI that shipped with the scaffold is unused legacy and untouched (A20).
 
 ## 2. Technology Stack
 
@@ -29,7 +29,18 @@ PHP 8.3 (local 8.3.10) · Laravel 13.46.0 · Laravel Sanctum 4 (Bearer tokens) �
 
 ## 4. In-Progress Modules
 
-None. Waiting for the owner's "start" for B2.
+None. Waiting for the owner's "start" for B3.
+
+### B2 (built, committed locally) ✅
+
+| Item | Status | Notes |
+|---|---|---|
+| Academic setup API (sessions, shifts, departments, groups, classes, sections, classrooms, subjects, class-subjects, periods, holidays, academic events, class teachers, subject teachers, syllabi + documents) | ✅ | one config-driven CRUD per resource; in-use delete refusal; make-session-current; `GET /admin/options/{source}` for dropdowns |
+| Teacher management API (profile, qualifications, experience, documents, photo, password reset, activate/deactivate) | ✅ | teacher login account created with the profile; forced first-login password change; auto-generated employee ID skips numbers already taken (soft-deleted ones included) |
+| Teacher leave (apply, overlap check, approve/reject/cancel) | ✅ | teacher self-service + admin review |
+| Class routine (entries, clash check, substitutions, cancellations, week views) | ✅ | clash detection: teacher/room/section; `409 routine_conflict` with `conflicts[]`; weekday 0 = Saturday … 6 = Friday |
+| Teacher panel API (`/teacher/*`: profile, assignments, routine, leave) | ✅ | |
+| Tests | ✅ | 155 Pest tests |
 
 ## 5. Pending Tasks
 
@@ -61,13 +72,14 @@ Deliberately deferred from B1 (tables/features not needed yet): `documents`, `nu
 | Date | Change | Files |
 |---|---|---|
 | 2026-12-09 | **B1 built:** Sanctum + Spatie installed; migrations (user fields, role/permission metadata, settings, activity logs); services, controllers, requests, resources, middleware; seeders; en/bn lang files; 79 tests; `docs/api-spec.md` §3. | `app/**`, `routes/api.php`, `config/**`, `database/**`, `lang/**`, `tests/**`, `docs/api-spec.md` |
+| 2026-12-09 | **B2 built:** academic setup, teachers (+documents, leave), class routine (+substitutions/cancellations), teacher panel API; new permissions in `config/permissions.php`; seeders (demo teachers, classes, routine); 76 more tests (155 total); `docs/api-spec.md` §3A. Smoke testing against the live API found and fixed a bug: auto-generated teacher employee IDs collided with seeded/hand-entered ones (`TeacherService::nextEmployeeId()` now skips used numbers; regression test added). | `app/**`, `database/**`, `routes/api.php`, `config/permissions.php`, `lang/**`, `tests/**`, `docs/api-spec.md` |
 | 2026-12-09 | Plan revision 2 / multi-language restore / design docs (docs only). | `docs/*.md`, `CLAUDE.md` |
 
 ## 9. Testing Status
 
 | Check | Date | Result |
 |---|---|---|
-| `php artisan test --compact` | 2026-12-09 | ✅ 79 passed |
+| `php artisan test --compact` | 2026-12-09 | ✅ 155 passed (B1 79 + B2 76) |
 | `vendor/bin/pint --test` | 2026-12-09 | ✅ pass |
 | `vendor/bin/phpstan analyse` (level 7, from `D:\` path) | 2026-12-09 | ✅ 0 errors |
 | `php artisan migrate:fresh --seed` (own MySQL DB only) | 2026-12-09 | ✅ pass |
@@ -76,6 +88,7 @@ Deliberately deferred from B1 (tables/features not needed yet): `documents`, `nu
 
 ## 10. Next Steps
 
-1. Owner reviews B1 (both repos committed locally on `himel`, not pushed) and says **"start"** for B2.
-2. B2: Academic management (§2), Teacher management (§3), Routine (§4) — API + Next.js screens.
-3. Decide whether to un-ignore `CLAUDE.md`/`.claude` so the setup is shared.
+1. Owner reviews B2 (both repos committed locally on `himel`, not pushed) and says **"start"** for B3.
+2. B3: Students (§5), Guardians (§11), Attendance (§8), Notices/email (§14) — API + Next.js screens.
+3. Existing role grants: roles created before B2 don't automatically get the new B2 permissions — re-run `php artisan db:seed` (or tick them in the Roles & permissions matrix) on an existing database.
+4. Decide whether to un-ignore `CLAUDE.md`/`.claude` so the setup is shared.

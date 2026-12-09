@@ -1,7 +1,15 @@
 <?php
 
 use App\Enums\SystemRole;
+use App\Models\AcademicSession;
+use App\Models\ClassSubject;
+use App\Models\Period;
 use App\Models\Role;
+use App\Models\SchoolClass;
+use App\Models\Section;
+use App\Models\Shift;
+use App\Models\Subject;
+use App\Models\Teacher;
 use App\Models\User;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RoleSeeder;
@@ -106,3 +114,75 @@ function signInWithPermissions(array $permissions): User
 }
 
 pest()->extend(TestCase::class)->in('Unit');
+
+/*
+|--------------------------------------------------------------------------
+| Academic / routine fixtures (B2)
+|--------------------------------------------------------------------------
+*/
+
+/**
+ * @param  array<string, mixed>  $attributes
+ */
+function makeSession(array $attributes = []): AcademicSession
+{
+    return AcademicSession::factory()->create(array_merge([
+        'name' => '2030', 'start_date' => '2030-01-01', 'end_date' => '2030-12-31', 'is_current' => true, 'status' => 'active',
+    ], $attributes));
+}
+
+/**
+ * A teacher with a login; the teacher is NOT signed in.
+ *
+ * @param  array<string, mixed>  $attributes
+ */
+function makeTeacher(array $attributes = []): Teacher
+{
+    return Teacher::factory()->create($attributes);
+}
+
+/**
+ * Sign in as a freshly created teacher (with profile) and return the profile.
+ */
+function actingAsTeacher(array $attributes = []): Teacher
+{
+    $teacher = makeTeacher($attributes);
+    Sanctum::actingAs($teacher->user);
+
+    return $teacher;
+}
+
+/**
+ * Session 2030 + Morning shift with periods 08:00–08:40 and 08:40–09:20, class/section A, one subject
+ * assigned to the class and one teacher. 2030-01-06 is a Sunday (day_of_week 1).
+ *
+ * @return array{session: AcademicSession, shift: Shift, class: SchoolClass, section: Section, subject: Subject, p1: Period, p2: Period, teacher: Teacher}
+ */
+function routineFixture(): array
+{
+    $session = makeSession();
+    $shift = Shift::factory()->create(['name' => 'Morning', 'start_time' => '08:00:00', 'end_time' => '13:00:00']);
+    $class = SchoolClass::factory()->create();
+    $section = Section::factory()->create(['school_class_id' => $class->id, 'shift_id' => $shift->id, 'name' => 'A']);
+    $subject = Subject::factory()->create();
+    ClassSubject::query()->create(['school_class_id' => $class->id, 'subject_id' => $subject->id]);
+    $p1 = Period::factory()->create(['shift_id' => $shift->id, 'sort_order' => 1, 'start_time' => '08:00:00', 'end_time' => '08:40:00']);
+    $p2 = Period::factory()->create(['shift_id' => $shift->id, 'sort_order' => 2, 'start_time' => '08:40:00', 'end_time' => '09:20:00']);
+
+    return ['session' => $session, 'shift' => $shift, 'class' => $class, 'section' => $section, 'subject' => $subject, 'p1' => $p1, 'p2' => $p2, 'teacher' => makeTeacher()];
+}
+
+/**
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function routinePayload(array $fx, array $overrides = []): array
+{
+    return array_merge([
+        'section_id' => $fx['section']->id,
+        'period_id' => $fx['p1']->id,
+        'day_of_week' => 1,
+        'subject_id' => $fx['subject']->id,
+        'teacher_id' => $fx['teacher']->id,
+    ], $overrides);
+}

@@ -46,6 +46,11 @@ it('guards every api/v1 route', function () {
                 $problems[] = "$name lacks panel:admin or a can: permission";
             }
         }
+
+        // The teacher panel is scoped by panel guard + ownership checks inside the controllers (no admin permissions).
+        if (str_starts_with($route->uri(), 'api/v1/teacher') && ! in_array('panel:teacher', $middleware, true)) {
+            $problems[] = "$name lacks panel:teacher";
+        }
     }
 
     expect($problems)->toBe([]);

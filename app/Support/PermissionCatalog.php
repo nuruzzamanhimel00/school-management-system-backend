@@ -48,6 +48,28 @@ class PermissionCatalog
     }
 
     /**
+     * Expands names and fnmatch patterns (`academic.*`, `teachers.*.read`) into concrete permission names.
+     *
+     * @param  list<string>  $patterns
+     * @return list<string>
+     */
+    public function expand(array $patterns): array
+    {
+        $names = $this->names();
+        $expanded = [];
+
+        foreach ($patterns as $pattern) {
+            foreach ($names as $name) {
+                if ($name === $pattern || fnmatch($pattern, $name)) {
+                    $expanded[$name] = true;
+                }
+            }
+        }
+
+        return array_keys($expanded);
+    }
+
+    /**
      * Nested structure for the role matrix: module → submodule → actions.
      *
      * @return list<array<string, mixed>>

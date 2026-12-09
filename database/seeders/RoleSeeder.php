@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\SystemRole;
 use App\Models\Role;
+use App\Support\PermissionCatalog;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -26,7 +27,7 @@ class RoleSeeder extends Seeder
             $role->save();
 
             if ($role->wasRecentlyCreated) {
-                $role->syncPermissions(config('permissions.role_defaults.'.$systemRole->value, []));
+                $role->syncPermissions((new PermissionCatalog)->expand(config('permissions.role_defaults.'.$systemRole->value, [])));
             }
         }
 
