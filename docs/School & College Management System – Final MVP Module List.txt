@@ -1,0 +1,790 @@
+# School & College Management System
+## Final MVP Module List – Bangladesh
+
+### Project Overview
+
+A complete School & College Management System designed for educational institutions in Bangladesh.
+
+**Project Scope:**
+- Single Institution Management System.
+- Supports School (Class 1–10) and College (Class 11–12).
+- Single Institution, Single Database.
+- No Multi-Tenant Architecture.
+- No Multiple Institution Management.
+- Role-Based Access Control.
+- Separate Admin, Teacher, Student and Parent Panels.
+- Bangla and English Language Support.
+- Modular and Extendable Architecture for Future Updates.
+
+---
+
+# 1. Super Admin & Admin Management
+
+### Dashboard
+- Total Students
+- Total Teachers
+- Total Staff
+- Total Classes
+- Total Sections
+- Today's Student Attendance
+- Today's Teacher Attendance
+- Present / Absent Students
+- Present / Absent Teachers
+- Total Fee Collection
+- Pending Fees
+- Upcoming Exams
+- Recent Admissions
+- Recent Activities
+
+### Admin Management
+- Admin Create
+- Admin Edit
+- Admin Delete
+- Admin List
+- Admin Profile
+- Admin Login / Logout
+- Admin Status (Active / Inactive)
+- Admin-wise Role Assignment
+
+### Role & Permission Management
+- Role Create / Edit / Delete
+- Role List
+- Module-wise Permission
+- Sub-module-wise Permission
+- Create Permission
+- Read / View Permission
+- Update / Edit Permission
+- Delete Permission
+- Multiple Module Permission Assignment
+- Single Permission Selection
+- Group-wise Permission Selection
+- Select All Permissions
+- Deselect All Permissions
+- Role Assignment During Admin Creation
+- Role Update During Admin Editing
+- Backend Permission Validation
+
+### System Settings
+- Institution Profile
+- Institution Information
+- Academic Settings
+- General Settings
+- Bangla / English Language Settings
+- Email Configuration
+- Timezone Settings
+- Activity Logs
+
+---
+
+# 2. Academic Management
+
+- Academic Year / Session Management
+- Class Management (Class 1–12)
+- Group Management (Science, Commerce, Humanities)
+- Department Management
+- Section Management
+- Shift Management (Morning / Day)
+- Subject Management
+- Compulsory Subject Management
+- Optional Subject Management
+- Class-wise Subject Assignment
+- Teacher-wise Subject Assignment
+- Class Teacher Assignment
+- Academic Calendar
+- Holiday Management
+- Class Routine Management
+- Period Management
+- Classroom Management
+- Student Class Promotion
+- Student Transfer
+- Academic Syllabus Management
+- NCTB Curriculum Information
+
+---
+
+# 3. Teacher Management
+
+### Teacher Profile
+- Teacher Registration
+- Teacher ID / Employee ID
+- Personal Information
+- Contact Information
+- Father / Mother Name
+- NID Information
+- Present / Permanent Address
+- Profile Picture
+- Educational Qualification
+- Experience
+- Joining Date
+- Designation
+- Department
+- Teacher Type
+- Employment Status
+- Document Upload
+
+### Teacher Account
+- Teacher Login / Logout
+- Teacher Dashboard
+- Teacher Profile
+- Profile Update
+- Password Change
+- Assigned Classes
+- Assigned Subjects
+- Assigned Sections
+- Assigned Students
+- Teacher Attendance History
+- Leave Application
+- Assigned Class Routine
+
+### Teacher Academic Activities
+- Class Management
+- Subject Management
+- Class-wise Lesson Sharing
+- Study Material Upload
+- PDF / Document Upload
+- Video Link Sharing
+- Homework Assignment
+- Assignment Checking
+- Student Attendance
+- Exam Marks Submission
+- Student Performance Tracking
+- Parent Communication
+- Class-wise Notice
+
+---
+
+# 4. Teacher Class & Routine Management
+
+- Class Creation
+- Section Creation
+- Class Teacher Assignment
+- Subject Teacher Assignment
+- Class-wise Student Assignment
+- Subject-wise Teacher Assignment
+- Period Management
+- Daily Class Routine
+- Weekly Class Routine
+- Teacher-wise Routine
+- Class-wise Routine
+- Classroom Assignment
+- Routine Conflict Detection
+- Substitute Teacher Assignment
+- Class Cancellation
+
+---
+
+# 5. Student Management
+
+### Student Admission
+- Online Admission Application
+- Offline Admission
+- Admission Form
+- Admission Number Generation
+- Student ID Generation
+- Admission Approval
+- Admission Rejection
+- Previous School Information
+- Previous Academic Result
+- Admission Documents
+
+### Student Profile
+- Student Name
+- Student ID
+- Roll Number
+- Registration Number
+- Date of Birth
+- Gender
+- Blood Group
+- Religion
+- Present / Permanent Address
+- Student Photo
+- Guardian Information
+- Emergency Contact
+
+### Student Academic Management
+- Class Assignment
+- Section Assignment
+- Group Assignment
+- Shift Assignment
+- Subject Assignment
+- Optional Subject Assignment
+- Student Promotion
+- Student Transfer
+- Student Transfer Certificate (TC)
+- Student ID Card
+- Student Status (Active / Inactive / Graduated)
+
+---
+
+# 6. Student Panel
+
+- Student Login / Logout
+- Student Dashboard
+- Student Profile
+- My Class
+- My Section
+- My Group
+- My Subjects
+- My Teachers
+- Class Routine
+- Exam Routine
+- Attendance History
+- Study Materials
+- Class Notes
+- PDF / Document Download
+- Video Lessons
+- Homework
+- Assignments
+- Assignment Submission
+- Exam Results
+- Progress Report
+- Report Card
+- Fee Information
+- Payment History
+- Due Fees
+- Notices
+- Events
+- Download ID Card
+- Download Certificates
+- Leave Application
+- Complaint / Feedback
+
+---
+
+# 7. Lesson & Study Material Management
+
+- Class-wise Lesson Management
+- Subject-wise Lesson Management
+- Chapter Management
+- Topic Management
+- Lesson Title
+- Lesson Description
+- PDF Upload
+- Document Upload
+- Image Upload
+- Video Lesson
+- YouTube Video Link
+- Google Drive Link
+- Class Notes
+- Lecture Sheets
+- Assignment Materials
+- Homework Materials
+- Lesson Publish Date
+- Scheduled Lesson
+- Class / Section-wise Access Control
+- Lesson Download Tracking
+- Lesson Completion Tracking
+
+---
+
+# 8. Attendance Management
+
+### Student Attendance
+- Daily Attendance
+- Class-wise Attendance
+- Section-wise Attendance
+- Subject-wise Attendance
+- Manual Attendance
+- Present / Absent / Late
+- Half-day Attendance
+- Leave Attendance
+- Attendance Correction
+- Monthly Attendance Report
+- Student Attendance Percentage
+
+### Teacher Attendance
+- Daily Teacher Attendance
+- Manual Attendance
+- Check-in / Check-out
+- Late Attendance
+- Early Leave
+- Monthly Attendance Report
+
+### Guardian Email
+- Student Absent Email
+- Attendance Summary Email
+- Monthly Attendance Report Email
+
+---
+
+# 9. Examination Management
+
+### Exam Setup
+- Exam Type Management
+- Class-wise Exam
+- Subject-wise Exam
+- Exam Session
+- Exam Name
+- Exam Date
+- Exam Duration
+- Total Marks
+- Pass Marks
+- Exam Routine
+- Exam Room
+- Seat Plan
+- Invigilator Assignment
+
+### Exam Types
+- Class Test
+- Weekly Test
+- Monthly Test
+- Half Yearly Examination
+- Annual Examination
+- Pre-Test
+- Test Examination
+- Model Test
+- Practical Examination
+- Viva Examination
+
+### Marks Management
+- Subject-wise Marks Entry
+- Written Marks
+- MCQ Marks
+- Practical Marks
+- Viva Marks
+- Assignment Marks
+- Attendance Marks
+- Marks Verification
+- Marks Approval
+- Absent Student Management
+
+---
+
+# 10. Result & Grading Management
+
+- Automatic Result Calculation
+- Subject-wise Result
+- Total Marks Calculation
+- GPA Calculation
+- Grade Calculation
+- Grade Point Management
+- Optional Subject GPA Calculation
+- Merit List
+- Class Position
+- Section Position
+- Group-wise Merit List
+- Failed Subject Tracking
+- Pass / Fail Status
+- Result Approval
+- Result Publication
+- Marksheet Generation
+- Report Card Generation
+- Student Progress Report
+- Previous Result History
+- Result PDF Download
+- Guardian Result Email
+
+### Bangladesh Grading System
+- Configurable Grade System
+- Configurable Grade Point
+- Configurable Marks Range
+- Configurable Pass Marks
+- Optional Subject GPA Calculation
+
+---
+
+# 11. Parent / Guardian Management
+
+### Guardian Profile
+- Guardian Registration
+- Father Information
+- Mother Information
+- Guardian Information
+- Mobile Number
+- Email
+- NID
+- Occupation
+- Address
+- Emergency Contact
+
+### Parent Panel
+- Parent Login / Logout
+- Parent Dashboard
+- Multiple Children Management
+- Child Profile
+- Child Attendance
+- Child Class Routine
+- Child Exam Routine
+- Child Exam Result
+- Child Homework
+- Child Study Materials
+- Child Fee Status
+- Payment History
+- Teacher Information
+- Teacher Communication
+- Leave Application
+- Complaint Submission
+- School Notices
+- Event Information
+- Academic Progress Report
+
+### Communication
+- Parent to Teacher Messaging
+- Teacher to Parent Messaging
+- Admin to Parent Email
+- Parent-Teacher Meeting Schedule
+
+---
+
+# 12. Fees & Manual Payment Management
+
+### Fee Configuration
+- Admission Fee
+- Monthly Tuition Fee
+- Session Fee
+- Registration Fee
+- Examination Fee
+- Development Fee
+- Laboratory Fee
+- Sports Fee
+- Other Fees
+
+### Fee Management
+- Class-wise Fee Setup
+- Group-wise Fee Setup
+- Student-wise Fee Setup
+- Monthly Fee Generation
+- Invoice Generation
+- Fee Collection
+- Partial Payment
+- Advance Payment
+- Due Payment
+- Fine Management
+- Late Fee
+- Discount Management
+- Scholarship Discount
+- Waiver Management
+- Student Fee History
+- Payment Receipt
+- Refund Management
+
+### Manual Payment Management
+- Cash Payment Entry
+- Bank Payment Entry (Manual Recording)
+- bKash / Nagad / Rocket Payment Entry (Manual Recording)
+- Transaction Reference Number
+- Payment Date
+- Payment Verification
+- Payment Approval
+- Payment Status
+- Receipt Generation
+
+**Important:** Online Fee Payment, Payment Gateway API Integration and Payment Method Configuration are excluded from MVP.
+
+---
+
+# 13. Teacher Salary Management
+
+- Salary Structure
+- Basic Salary
+- House Rent
+- Medical Allowance
+- Other Allowance
+- Bonus
+- Festival Bonus
+- Deduction
+- Monthly Salary Generation
+- Salary Approval
+- Salary Payment Entry
+- Salary Payment History (Admin)
+- Payslip Generation (Admin)
+
+**Important:** Teacher Panel-এর Salary Information, Salary History এবং Download Payslip Features are excluded from MVP.
+
+---
+
+# 14. Notice & Email Notification Management
+
+### Notice Management
+- General Notice
+- Student Notice
+- Teacher Notice
+- Guardian Notice
+- Class-wise Notice
+- Section-wise Notice
+- Exam Notice
+- Holiday Notice
+- Admission Notice
+- Result Publication Notice
+- Notice Attachment
+- Notice Scheduling
+
+### Email Notification
+- Student Absent Email
+- Parent Email
+- Teacher Email
+- Admission Confirmation Email
+- Fee Payment Confirmation Email
+- Fee Due Reminder Email
+- Exam Schedule Email
+- Result Published Email
+- Notice Email
+- Account Creation Email
+- Password Reset Email
+
+### Email Queue Management
+- Laravel Queue Integration
+- Background Email Processing
+- Queue Job Retry
+- Failed Email Job Management
+- Email Sending Status
+- Email Logs
+
+**Important:**
+- Email Integration is included in MVP.
+- SMS Integration is Upcoming.
+- In-app Notification is Upcoming.
+- Push Notification is Upcoming.
+- Use Laravel Queue for background email processing.
+
+---
+
+# 15. Website & Online Admission Management
+
+- Institution Website
+- Homepage Management
+- About Us
+- Principal Message
+- Teacher Directory
+- Academic Information
+- Class Information
+- Admission Information
+- Admission Circular
+- Online Admission Form
+- Admission Application Tracking
+- Admission Approval
+- Notice Board
+- News & Events
+- Photo Gallery
+- Contact Page
+- SEO Management
+
+---
+
+# 16. Online Examination & E-Learning
+
+- Online Exam Creation
+- MCQ Examination
+- Question Bank
+- Question Category
+- Question Randomization
+- Automatic Marking
+- Manual Marking
+- Exam Timer
+- Exam Schedule
+- Student Exam History
+- Online Assignment
+- Assignment Submission
+- Assignment Evaluation
+- Recorded Video Classes
+- Learning Progress
+
+### Live Class (URL Based)
+- Live Class Creation
+- Class Title
+- Class Description
+- Class / Section Assignment
+- Subject Assignment
+- Teacher Assignment
+- Meeting Date & Time
+- Meeting Platform (Zoom / Google Meet)
+- Meeting URL
+- Meeting Password (Optional)
+- Student Meeting Link Access
+- Live Class Status
+
+**Important:** Zoom / Google Meet API Integration is excluded. Teachers or Admins will manually provide meeting URLs.
+
+---
+
+# 17. Certificate & Document Management
+
+- Student ID Card Generation
+- Teacher ID Card Generation
+- Student Testimonial
+- Transfer Certificate (TC)
+- Character Certificate
+- Certificate Template
+- Certificate Number Generation
+- PDF Download
+- Document Upload
+- Student Document Management
+
+---
+
+# 18. Basic Event Management
+
+- Event Creation
+- Event Title & Description
+- Event Date & Time
+- Event Location
+- Event Image
+- Event Category (Sports / Cultural / Educational)
+- Event Notice
+- Event List
+- Upcoming Events
+- Event Details
+
+---
+
+# 19. Basic Reports & Analytics
+
+### Student Reports
+- Student List Report
+- Class-wise Student Report
+- Student Admission Report
+
+### Attendance Reports
+- Daily Student Attendance Report
+- Monthly Student Attendance Report
+- Teacher Attendance Report
+
+### Examination Reports
+- Class-wise Result Report
+- Student Marksheet
+- Merit List
+
+### Financial Reports
+- Fee Collection Report
+- Due Fee Report
+- Monthly Income Report
+- Monthly Expense Report
+
+### Teacher Reports
+- Teacher List
+- Teacher Class Assignment Report
+
+### Export
+- PDF Export
+- Excel Export
+- Print Report
+
+---
+
+# 20. User Roles & Permissions
+
+### Initial User Roles
+1. Super Admin
+2. Admin
+3. Principal
+4. Vice Principal
+5. Accountant
+6. Teacher
+7. Student
+8. Parent / Guardian
+
+### Permission Rules
+- Role-based Module Access
+- Module-wise Permissions
+- Sub-module-wise Permissions
+- Create / Read / Update / Delete Permissions
+- Multiple Role Assignment (if required)
+- Dynamic Permission Management
+- Backend API Permission Validation
+- Frontend Menu Permission Control
+
+---
+
+# 21. Upcoming Features – Excluded from MVP (Not need to work just avoid right now)
+
+The following features will not be developed in the MVP version. They may be added in future versions.
+
+### System & Administration
+- Backup & Restore
+- Advanced System Monitoring
+
+### Payment
+- Payment Gateway Configuration
+- Online Fee Payment
+- Automated Payment Verification
+
+### Teacher & HR
+- Teacher Salary Information Panel
+- Teacher Salary History Panel
+- Teacher Payslip Download
+- HR & Staff Management
+
+### Attendance
+- QR Code Attendance
+- RFID Attendance
+- Biometric Attendance
+
+### Notification
+- SMS Integration
+- SMS Notification
+- In-app Notification
+- Push Notification
+
+### Additional Management Modules
+- Library Management
+- Transport Management
+- Hostel Management
+- Inventory & Asset Management
+
+### Education Board
+- Bangladesh Education Board Integration
+- Automated Board Registration
+- Board Result API Integration
+
+### Advanced Features
+- Advanced Event Management
+- Advanced Reports & Analytics
+- Advanced Certificate Management
+- Zoom / Google Meet API Integration
+- Mobile Application
+
+---
+
+# 22. Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Backend | Laravel |
+| Frontend | Next.js / React.js |
+| Database | MySQL |
+| Authentication | Laravel Sanctum |
+| Role & Permission | Spatie Laravel Permission |
+| Queue | Laravel Queue |
+| Initial Queue Driver | Database |
+| Cache | Laravel Cache |
+| File Storage | Local Storage |
+| Email | SMTP |
+| PDF | Laravel PDF Library |
+| Excel | Laravel Excel |
+use: Laravel Media Library
+
+---
+
+# 23. Architecture & Development Guidelines
+
+- Single Institution Architecture.
+- Single Database.
+- No Multi-Tenant Architecture.
+- No Tenant ID or Tenant Switching.
+- No Multiple Institution Management.
+- Role-Based Access Control.
+- Separate Admin, Teacher, Student and Parent Panels.
+- Centralized Authentication.
+- Backend API Permission Validation.
+- Academic Session-based Student Enrollment.
+- Configurable Grading System.
+- Email Notifications using Laravel Queue.
+- Manual Payment Management.
+- Modular and Maintainable Code Structure.
+- Responsive UI for Desktop, Tablet and Mobile.
+- Secure File Upload and Access Control.
+- Proper Validation and Error Handling.
+- Database Transactions for Financial Operations.
+- Audit Logs for Important Administrative and Financial Activities.
+- Future Features should be extendable without unnecessary MVP implementation.
+
+---
+
+
+## Final MVP Scope
+
+The MVP will provide all essential academic, administrative, student, teacher, guardian, examination, result, fee collection and communication functionalities required to operate a single School or College in Bangladesh.
+
+All Upcoming features are explicitly excluded from the initial development scope and will be considered for future versions.
+
+**Architecture:** Single Institution, Single Database, Role-Based Access Control, No Multi-Tenant System.
