@@ -1,0 +1,49 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| System settings schema
+|--------------------------------------------------------------------------
+|
+| group → key → {default, rules, encrypted?}. SettingsRepository only reads and
+| writes keys declared here; the settings API validates with these rules.
+|
+*/
+
+return [
+
+    'institution' => [
+        'name' => ['default' => '', 'rules' => ['nullable', 'string', 'max:160']],
+        'name_bn' => ['default' => '', 'rules' => ['nullable', 'string', 'max:160']],
+        'short_name' => ['default' => '', 'rules' => ['nullable', 'string', 'max:40']],
+        'eiin' => ['default' => '', 'rules' => ['nullable', 'string', 'max:20']],
+        'address' => ['default' => '', 'rules' => ['nullable', 'string', 'max:500']],
+        'phone' => ['default' => '', 'rules' => ['nullable', 'string', 'max:30']],
+        'email' => ['default' => '', 'rules' => ['nullable', 'email', 'max:160']],
+        'website' => ['default' => '', 'rules' => ['nullable', 'url', 'max:200']],
+    ],
+
+    'academic' => [
+        'working_days' => ['default' => 'sun,mon,tue,wed,thu', 'rules' => ['nullable', 'string', 'max:40']],
+        'weekend_days' => ['default' => 'fri,sat', 'rules' => ['nullable', 'string', 'max:40']],
+        'period_minutes' => ['default' => '45', 'rules' => ['nullable', 'integer', 'min:10', 'max:180']],
+    ],
+
+    'general' => [
+        'timezone' => ['default' => 'Asia/Dhaka', 'rules' => ['required', 'timezone:all']],
+        'date_format' => ['default' => 'DD/MM/YYYY', 'rules' => ['required', 'in:DD/MM/YYYY,YYYY-MM-DD,MM/DD/YYYY']],
+        'currency' => ['default' => 'BDT', 'rules' => ['required', 'string', 'max:5']],
+        'default_locale' => ['default' => 'en', 'rules' => ['required', 'in:en,bn']],
+    ],
+
+    'mail' => [
+        'host' => ['default' => '', 'rules' => ['nullable', 'string', 'max:160']],
+        'port' => ['default' => '587', 'rules' => ['nullable', 'integer', 'min:1', 'max:65535']],
+        'username' => ['default' => '', 'rules' => ['nullable', 'string', 'max:160']],
+        'password' => ['default' => '', 'rules' => ['nullable', 'string', 'max:255'], 'encrypted' => true],
+        'encryption' => ['default' => 'tls', 'rules' => ['nullable', 'in:tls,ssl,none']],
+        'from_address' => ['default' => '', 'rules' => ['nullable', 'email', 'max:160']],
+        'from_name' => ['default' => '', 'rules' => ['nullable', 'string', 'max:160']],
+    ],
+
+];

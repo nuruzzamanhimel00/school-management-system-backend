@@ -1,6 +1,12 @@
 <?php
 
+use App\Enums\SystemRole;
+use App\Models\Role;
+use App\Models\User;
+use Database\Seeders\PermissionSeeder;
+use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 /*
@@ -16,6 +22,9 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
+    ->beforeEach(function (): void {
+        $this->seed([PermissionSeeder::class, RoleSeeder::class]);
+    })
     ->in('Feature');
 
 /*
@@ -48,3 +57,52 @@ function something()
 {
     // ..
 }
+
+/*
+|--------------------------------------------------------------------------
+| Helpers
+|--------------------------------------------------------------------------
+*/
+
+function userWithRole(SystemRole|string $role, array $attributes = []): User
+{
+    return User::factory()->withRole($role)->create($attributes);
+}
+
+/**
+ * Sign in as a user holding the given role (and optionally extra permissions) and return that user.
+ *
+ * @param  list<string>  $extraPermissions
+ */
+function signInAs(SystemRole|string $role, array $extraPermissions = [], array $attributes = []): User
+{
+    $user = userWithRole($role, $attributes);
+
+    if ($extraPermissions !== []) {
+        $user->givePermissionTo($extraPermissions);
+    }
+
+    Sanctum::actingAs($user);
+
+    return $user;
+}
+
+/**
+ * A custom role with exactly the given permissions, assigned to a new user who is signed in.
+ *
+ * @param  list<string>  $permissions
+ */
+function signInWithPermissions(array $permissions): User
+{
+    $role = Role::query()->create(['name' => 'custom_'.uniqid(), 'guard_name' => 'web', 'label_en' => 'Custom']);
+    $role->givePermissionTo($permissions);
+
+    $user = User::factory()->create();
+    $user->assignRole($role);
+
+    Sanctum::actingAs($user);
+
+    return $user;
+}
+
+pest()->extend(TestCase::class)->in('Unit');

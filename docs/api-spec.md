@@ -43,16 +43,59 @@ Writes touching money, numbers or multi-row state run in one DB transaction. Dou
 | `/student/*` | `auth:sanctum` + `active` + `panel:student` | Student (own data only) |
 | `/parent/*` | `auth:sanctum` + `active` + `panel:parent` | Guardian (linked children only; `child_id` is validated against `guardian_student`) |
 
-## 3. Auth endpoints (B1)
+## 3. B1 — implemented endpoints (auth, admins, roles, settings, logs)
 
-| Method & path | Purpose | Notes |
-|---|---|---|
-| `POST /auth/login` | `{login, password}` → `{token, expires_at, user, roles, permissions, panel}` | throttled; rejects inactive |
-| `POST /auth/logout` · `POST /auth/logout-all` | revoke token(s) | 204 |
-| `GET /auth/me` | `{user, roles, permissions, locale, must_change_password, children?}` | used by Next.js session layer |
-| `PUT /auth/profile` | update own name/phone/locale/avatar | |
-| `PUT /auth/password` | `{current_password, password, password_confirmation}` | revokes other tokens, clears `must_change_password` |
-| `POST /auth/forgot-password` · `POST /auth/reset-password` | queued reset mail → frontend link | generic response (no user enumeration) |
+Status: **implemented in B1**. Success bodies are `{data: …}` (lists add `meta` + `links`). `User` = `{id, name, email, phone, status, locale, avatar_url, must_change_password, last_login_at, created_at, roles?: [{id, name, label_en, label_bn, description, is_system}]}`. Timestamps are ISO-8601 in UTC (`+00:00`); the frontend formats them in `Asia/Dhaka`.
+
+### 3.1 Auth (`/auth/*`)
+
+| Method & path | Guard | Request | Response / notes |
+|---|---|---|---|
+| `POST /auth/login` | `throttle:login` (5/min per login+IP) | `{login, password, device_name?}` — `login` is email **or** phone | `{data: Session + token + expires_at}`. `422 errors.login` for wrong credentials; `403 account_inactive` / `no_role` |
+| `POST /auth/logout` | `auth:sanctum`, `active` | – | `204`; revokes the token used |
+| `POST /auth/logout-all` | same | – | `204`; revokes every token of the user |
+| `GET /auth/me` | same | – | `{data: Session}` |
+| `POST /auth/profile` | same | multipart: `name?`, `phone?`, `locale?` (`en`\|`bn`), `avatar?` (png/jpg/webp ≤ 2 MB) | `{data: Session}`. `POST` (not `PUT`) because PHP does not parse multipart bodies on `PUT`; email is not editable here |
+| `PUT /auth/password` | same | `{current_password, password, password_confirmation}` | `200 {message}`; revokes all other tokens, clears `must_change_password`; `422` on wrong current password |
+| `POST /auth/forgot-password` | `throttle:password-reset` (3/min) | `{email}` | always `200 {message}` (no user enumeration); queued mail with link `FRONTEND_URL/{locale}/reset-password?token=…&email=…` |
+| `POST /auth/reset-password` | same | `{token, email, password, password_confirmation}` | `200`; revokes all tokens; `422 errors.email` for an invalid/expired token |
+
+`Session` = `{token?, expires_at?, user: User, roles: string[], permissions: string[], panel: "admin"|"teacher"|"student"|"parent"|null, locale, must_change_password}`. `token`/`expires_at` appear only on login. A Super Admin's `permissions` lists **every** permission in the catalog.
+
+### 3.2 Admin panel (`/admin/*`, guard `auth:sanctum` + `active` + `panel:admin` + the permission shown)
+
+| Method & path | Permission | Request | Response / errors |
+|---|---|---|---|
+| `GET /admin/dashboard/summary` | `dashboard.overview.read` | – | `{data: {admins?: {total, active}, roles?: {total}, recent_activity?: ActivityLog[]}}` — each card only if the caller holds its own permission |
+| `GET /admin/admins` | `admins.accounts.read` | `?search=&filter[status]=&filter[role]=&sort=(name\|email\|created_at\|last_login_at\|status, `-` = desc)&page=&per_page=` | paginated `User[]` (admin-side accounts only) |
+| `POST /admin/admins` | `admins.accounts.create` | `{name, email, phone?, password, status?, locale?, roles: int[]}` (roles must be admin-side roles) | `201 {data: User}` + `Location`; `must_change_password` is forced `true` |
+| `GET /admin/admins/{id}` | `admins.accounts.read` | – | `{data: User}`; `404` for non-admin-side users |
+| `PUT\|PATCH /admin/admins/{id}` | `admins.accounts.update` | any of `name, email, phone, password, status, locale, must_change_password, roles` | `{data: User}` |
+| `PUT /admin/admins/{id}/status` | `admins.accounts.update` | `{status: active\|inactive}` | `{data: User}`; deactivation revokes the user's tokens |
+| `DELETE /admin/admins/{id}` | `admins.accounts.delete` | – | `204` (soft delete; tokens revoked) |
+| `GET /admin/options/roles` | `admins.accounts.read` | – | `{data: [{value, name, label, label_bn}]}` admin-side roles for dropdowns |
+| `GET /admin/permissions/catalog` | `admins.roles.read` | – | `{data: [{key, label_en, label_bn, submodules: [{key, label_en, label_bn, actions: [{action, name, label_en, label_bn}]}]}]}` |
+| `GET /admin/roles` | `admins.roles.read` | – | `{data: Role[]}` with `users_count`, `permissions_count` |
+| `POST /admin/roles` | `admins.roles.create` | `{label_en, label_bn?, description?, permissions?: string[]}` | `201 {data: Role}`; machine `name` is generated from `label_en` |
+| `GET /admin/roles/{id}` | `admins.roles.read` | – | `{data: Role + permissions: string[]}` |
+| `PUT\|PATCH /admin/roles/{id}` | `admins.roles.update` | `{label_en?, label_bn?, description?}` | `{data: Role}`; the machine `name` never changes |
+| `PUT /admin/roles/{id}/permissions` | `admins.roles.update` | `{permissions: string[]}` (full replacement) | `{data: Role}`; takes effect immediately |
+| `DELETE /admin/roles/{id}` | `admins.roles.delete` | – | `204`; `409 system_role_locked` / `role_in_use` |
+| `GET /admin/settings/{group}` | `settings.general.read` | group ∈ `institution, academic, general, mail` | `{data: {key: value}}`; the mail password is never returned — `password_set: bool` instead |
+| `PUT /admin/settings/{group}` | `settings.general.update` | any subset of the group's keys (unknown keys ignored); empty `password` keeps the stored secret | `{data: {…}}`; `422` per key |
+| `GET /admin/activity-logs` | `logs.activity.read` | `?filter[module]=&filter[action]=&filter[user_id]=&filter[from]=&filter[to]=&search=&page=&per_page=` | paginated `{id, module, action, description, subject_type, subject_id, properties, ip_address, user: {id, name}\|null, created_at}` |
+
+### 3.3 Domain error codes (B1)
+
+`account_inactive` (403) · `no_role` (403) · `wrong_panel` (403) · `super_admin_only` (403) · `cannot_grant_permission` (403) · `last_super_admin` (409) · `cannot_modify_self` (409) · `system_role_locked` (409) · `super_admin_permissions_locked` (409) · `role_in_use` (409) · `upload_failed` (500).
+
+### 3.4 Rules enforced by the API
+
+- The last **active** Super Admin cannot be deactivated, deleted or demoted; nobody can deactivate or delete themselves.
+- Only a Super Admin may create/modify Super Admin accounts or assign the Super Admin role; a non-Super-Admin can only assign roles / grant permissions that they hold themselves.
+- Deactivating a user or changing/resetting their password revokes tokens immediately; `EnsureUserIsActive` also blocks a token whose owner was deactivated.
+- Locale precedence: `Accept-Language` (`en`\|`bn`) → user preference → `settings.general.default_locale`; responses carry `Content-Language`.
+- Deviations from the earlier draft: `admin/users/{id}/roles` is replaced by the `roles` field of `PUT /admin/admins/{id}`; `documents`, `number_sequences` and `email_logs` tables are created in the batch that first uses them (B2/B3), not B1.
 
 ## 4. Endpoint catalogue by module
 
