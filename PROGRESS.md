@@ -5,7 +5,7 @@
 
 ## 1. Project Overview
 
-Laravel backend for a school management system, to serve the Next.js frontend. As of 2026-12-09 it is a fresh Laravel React/Inertia starter-kit scaffold; no school-management features exist.
+**API-only** Laravel backend for a school management system. The Next.js frontend renders the public website **and** all four panels (owner decision, revision 2, 2026-12-09). As of 2026-12-09 this repo is a fresh Laravel React/Inertia starter-kit scaffold (unused legacy UI); no school-management features exist.
 
 ## 2. Technology Stack
 
@@ -43,31 +43,37 @@ Scope is defined by `docs/School & College Management System – Final MVP Modul
 16. Online exam & e-learning (URL-based live class) · 17. Certificates & documents
 18. Basic events · 19. Basic reports & export (PDF/Excel) · 20. Roles & permissions (8 initial roles)
 
-Cross-cutting prerequisites (all ⏳): REST API routing (`routes/api.php`) · Sanctum auth · Spatie Laravel Permission · MySQL switch for dev/prod · PDF + Excel libraries · CORS for the Next.js origin · audit-log mechanism · i18n (Bangla/English) strategy · Form Requests, API Resources, policies, factories/seeders per model · Pest feature tests · decide the fate of the Inertia/React UI.
+Cross-cutting prerequisites (all ⏳): Sanctum token auth API (`install:api`) · Spatie Laravel Permission · run migrations on MySQL · PDF + Excel libraries (B7) · `/api/v1` routing + CORS for the Next.js origin · audit-log mechanism · Form Requests, services, API Resources, policies, factories/seeders per model · Pest feature tests · (frontend repo: API client, auth/session layer, i18n, UI kit, panel layouts — see its `PROGRESS.md`).
+
+Build order and batch contents: `docs/plan.md` (B1 → B8; each batch = backend API + Next.js screens). **Waiting for the owner's "start" before B1.**
 
 ## 6. Known Issues
 
 - `tests/Feature/ExampleTest` fails with HTTP 500 (`ViteManifestNotFoundException`) because `public/build/manifest.json` doesn't exist; resolved by `npm run build`. Environment prerequisite, not a code bug.
 - `tests/Pest.php` has starter-kit stubs (`toBeOne`, `something()`).
 - `composer.json` name `laravel/blank-react-starter-kit`; `APP_NAME=Laravel` default.
-- `docs/` contains only the MVP spec and is untracked in git.
-- Spec vs reality: spec specifies MySQL, but local `.env` uses SQLite; spec specifies Sanctum, Spatie Permission, PDF and Excel libraries, none installed.
+- `docs/` (spec + design docs) is untracked in git.
+- Spec vs reality: `.env` now points to MySQL (DB exists; migrations not yet run by us); Sanctum, Spatie Permission (B1), PDF and Excel libraries (B7) are not installed yet.
 - `.gitignore` excludes `CLAUDE.md`, `AGENTS.md`, `.claude/`, `.mcp.json`, `boost.json`, so Claude configuration here is local-only unless the ignore rules change.
 - `.github/workflows/tests.yml` targets GitHub but the remote is GitLab.
 
 ## 7. Architecture & Integration
 
-- Monolith-style starter kit: Inertia pages in `resources/js/pages`, Blade root `resources/views/app.blade.php`. No service/repository layer.
-- **Integration with frontend: not started.** No API routes; CORS defaults only (`api/*`, any origin, no credentials); no Sanctum. JSON error rendering already forced for `api/*`.
-- Decided by the spec: Sanctum for auth, Spatie Laravel Permission for roles/permissions (backend-validated), MySQL, Laravel Queue (database driver) for email, single institution / no tenancy, Next.js frontend with separate Admin/Teacher/Student/Parent panels, DB transactions for financial operations, audit logs.
-- Still open (need user approval): Sanctum SPA-cookie vs bearer-token mode; CORS origin config; API versioning and response envelope; keep or drop the Inertia UI; timing of the SQLite→MySQL switch.
-- Wayfinder output is local to this repo's Vite bundle and cannot serve the Next.js app.
+- Current code is the starter kit: Inertia pages in `resources/js/pages`, Blade root `resources/views/app.blade.php` — **unused legacy, left untouched** (A20). No service layer yet.
+- **Integration with frontend: not started.** No API routes yet; CORS defaults only. JSON error rendering already forced for `api/*`. Contract to be built: `docs/api-spec.md`.
+- **Decided (owner, revision 2, 2026-12-09):** Laravel = API only; Next.js = public website **and** the Admin/Teacher/Student/Parent panels; auth = Sanctum Bearer tokens (httpOnly cookie in Next.js) + Spatie Laravel Permission; MySQL; service-based architecture; English docs; batches of 3–4 modules (API + screens), error-check + local commit per batch in each repo (no push), permission requested before each next batch. This **supersedes** the earlier "panels in Inertia / session auth / Sanctum deferred / public-site-only" decision.
+- **Decided by the spec:** single institution / no tenancy, Laravel Queue (database driver) for email, DB transactions for financial operations, audit logs, Bangla/English.
+- Still open (owner answers welcome, defaults in `docs/00-mvp-analysis.md` §4 apply): default grading scale, expense-entry scope, number formats, working days/periods, SMTP details.
+- Wayfinder output is local to this repo's Vite bundle and cannot serve the Next.js app; the REST contract replaces it.
 - Rules and conventions: `CLAUDE.md` §9–10 and the `exposing-api-for-nextjs` skill.
 
 ## 8. Recent Changes
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-09 | Multi-language briefly removed then **restored at the owner's request**: Bangla + English stays (net effect: revision 2 content, no change to the multi-language design). No code. | `docs/*.md`, `CLAUDE.md`, `PROGRESS.md` |
+| 2026-12-09 | **Plan revision 2 (docs only):** owner changed the architecture to Laravel API-only + Next.js for site and all panels. Rewrote `docs/00-mvp-analysis.md`, `trd.md`, `plan.md`, `ui-spec.md`; updated `prd.md`, `app-flow.md`, `schema.md`, `deployment.md`; added `docs/api-spec.md`; updated `CLAUDE.md`, this file and the skill. No code. Not committed. | `docs/*.md`, `CLAUDE.md`, `PROGRESS.md`, `.claude/skills/exposing-api-for-nextjs/SKILL.md` |
+| 2026-12-09 | Batch B0: wrote the design documentation set (no code): `docs/00-mvp-analysis.md`, `prd.md`, `trd.md`, `app-flow.md`, `schema.md`, `ui-spec.md`, `deployment.md`, `plan.md`. Recorded owner decisions in `CLAUDE.md`/`PROGRESS.md`. Not committed. | `docs/*.md`, `CLAUDE.md`, `PROGRESS.md` |
 | 2026-12-09 | (User) added the product spec `docs/School & College Management System – Final MVP Module List.txt`; setup docs below were updated to reflect it. | `docs/` |
 | 2026-12-09 | Added Claude Code configuration: project `CLAUDE.md` (imports Boost `AGENTS.md`), this file, and skill `exposing-api-for-nextjs`. Existing Boost skills, `AGENTS.md`, `.mcp.json`, `boost.json` untouched. No application code, routes, migrations, or dependencies changed. | `CLAUDE.md`, `PROGRESS.md`, `.claude/skills/exposing-api-for-nextjs/SKILL.md` |
 
@@ -83,8 +89,8 @@ Cross-cutting prerequisites (all ⏳): REST API routing (`routes/api.php`) · Sa
 
 ## 10. Next Steps
 
-1. Run `npm run build` so `ExampleTest` passes and the baseline is green.
-2. Settle the open decisions in §7 (auth mode, response envelope, MySQL switch, Inertia UI).
-3. On approval, build foundations in this order: API routing + Sanctum auth → Spatie roles/permissions (spec §1, §20) → Academic Year/Class/Section/Subject (spec §2, prerequisites for almost everything) → Student and Teacher management; each module as models → migrations → factories → Form Requests → Resources → policies → Pest tests.
+1. (Optional, backend baseline) `npm run build` makes the legacy `ExampleTest` pass; irrelevant to the API-only direction.
+2. Owner reviews `docs/*` (PRD §6 questions) and says **"start"**.
+3. Execute `docs/plan.md` batch by batch (B1 foundation + admin + RBAC → B2 academic/teacher/routine → B3 students/guardians/attendance/notices → …), gate + local commit + permission request after each.
 4. Publish the REST contract to the frontend `PROGRESS.md` as endpoints land.
 5. Decide whether to un-ignore `CLAUDE.md`/`.claude` so the setup is shared.
