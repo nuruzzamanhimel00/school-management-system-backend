@@ -3,14 +3,18 @@
 use App\Enums\SystemRole;
 use App\Models\AcademicSession;
 use App\Models\ClassSubject;
+use App\Models\Guardian;
 use App\Models\Period;
 use App\Models\Role;
 use App\Models\SchoolClass;
 use App\Models\Section;
 use App\Models\Shift;
+use App\Models\Student;
+use App\Models\StudentEnrollment;
 use App\Models\Subject;
 use App\Models\Teacher;
 use App\Models\User;
+use App\Services\Students\EnrollmentService;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -185,4 +189,63 @@ function routinePayload(array $fx, array $overrides = []): array
         'subject_id' => $fx['subject']->id,
         'teacher_id' => $fx['teacher']->id,
     ], $overrides);
+}
+
+/*
+|--------------------------------------------------------------------------
+| Students / attendance fixtures (B3)
+|--------------------------------------------------------------------------
+*/
+
+/**
+ * Enroll a new student (factory) into the fixture's section for the fixture's session.
+ *
+ * @param  array{session: AcademicSession, section: Section}  $fx
+ * @param  array<string, mixed>  $attributes
+ */
+function enrollStudent(array $fx, array $attributes = [], ?int $roll = null): StudentEnrollment
+{
+    $student = Student::factory()->create($attributes);
+
+    return app(EnrollmentService::class)->enroll($student, $fx['session']->id, $fx['section'], null, null, $roll);
+}
+
+/**
+ * The admission form as the API expects it (class/session from the fixture).
+ *
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function admissionPayload(array $fx, array $overrides = []): array
+{
+    return array_merge([
+        'academic_session_id' => $fx['session']->id,
+        'school_class_id' => $fx['class']->id,
+        'applicant_name' => 'Rahim Uddin',
+        'date_of_birth' => '2016-03-04',
+        'gender' => 'male',
+        'father_name' => 'Karim Uddin',
+        'mother_name' => 'Rahima Begum',
+        'guardian_name' => 'Karim Uddin',
+        'guardian_relation' => 'father',
+        'guardian_phone' => '01712345678',
+        'present_address' => 'Dhaka',
+        'permanent_address' => 'Dhaka',
+    ], $overrides);
+}
+
+/**
+ * A guardian with a login who is linked to one student of the fixture's section; the guardian is NOT signed in.
+ *
+ * @param  array{session: AcademicSession, section: Section}  $fx
+ * @return array{guardian: Guardian, user: User, student: Student}
+ */
+function guardianWithChild(array $fx, string $email = 'parent@school.test'): array
+{
+    $user = User::factory()->withRole(SystemRole::Guardian)->create(['email' => $email]);
+    $guardian = Guardian::factory()->create(['user_id' => $user->id, 'email' => $email]);
+    $student = enrollStudent($fx)->student;
+    $student->guardians()->attach($guardian->id, ['relation' => 'father', 'is_primary' => true, 'can_receive_email' => true]);
+
+    return ['guardian' => $guardian, 'user' => $user, 'student' => $student];
 }

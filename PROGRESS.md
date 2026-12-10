@@ -29,7 +29,20 @@ PHP 8.3 (local 8.3.10) · Laravel 13.46.0 · Laravel Sanctum 4 (Bearer tokens) �
 
 ## 4. In-Progress Modules
 
-None. Waiting for the owner's "start" for B3.
+None. B3 is built and committed locally; waiting for the owner's "start" for B4.
+
+### B3 (built, committed locally) ✅
+
+| Item | Status | Notes |
+|---|---|---|
+| Admission applications (office entry, review, approve → student + guardian + enrollment, reject, documents) | ✅ | approval is atomic; siblings share one guardian record; confirmation e-mail once |
+| Students (profile, photo, private documents, status, placement, optional/4th subjects, internal/out transfer, login, delete guard) | ✅ | student UID / admission no auto-generated; section capacity and roll uniqueness enforced |
+| Promotion (preview + transactional bulk promote/repeat/graduate) | ✅ | safe to re-run (`already_in_target` skipped) |
+| Guardians (CRUD, link/unlink with primary + e-mail consent, login, password reset) + Parent panel API (`/parent/*`) | ✅ | a guardian only reaches their own children |
+| Attendance: student daily + subject-wise, corrections with history, weekend/holiday/future/session checks, monthly register + %, absent e-mail (once), monthly summary e-mail; teacher manual + check-in/out with late/early minutes | ✅ | percentage rule in `AttendanceCalculator` |
+| Notices (audience targeting, schedule, expiry, attachments, publish/unpublish) + `notices:publish-due` scheduler | ✅ | e-mail queued once per notice |
+| E-mail infrastructure (`email_logs`, `SendLoggedEmail` job with retries, compose, retry, failed-jobs admin) | ✅ | tested with `Mail::fake()` / array mailer; real SMTP UNVERIFIED |
+| Tests | ✅ | 217 Pest tests (B1 79 + B2 76 + B3 62) |
 
 ### B2 (built, committed locally) ✅
 
@@ -44,9 +57,9 @@ None. Waiting for the owner's "start" for B3.
 
 ## 5. Pending Tasks
 
-Batch order (`docs/plan.md`): B2 Academic + Teacher + Routine · B3 Students + Guardians + Attendance + Notices/email · B4 Lessons/homework + panels · B5 Exams + Results + Certificates · B6 Fees + Salary + Events · B7 Online exam + Reports (dompdf, Excel) + public API · B8 public website + hardening + final report.
+Batch order (`docs/plan.md`): B4 Lessons/homework + panels · B5 Exams + Results + Certificates · B6 Fees + Salary + Events · B7 Online exam + Reports (dompdf, Excel) + public API · B8 public website + hardening + final report.
 
-Deliberately deferred from B1 (tables/features not needed yet): `documents`, `number_sequences`, `email_logs` tables (added by the batch that first needs them); avatars stored on the public disk, not private storage.
+Deliberately deferred: tables are added by the batch that first needs them (`number_sequences` and the later batches' tables are still to come); avatars are stored on the public disk, documents on the private disk.
 
 ## 6. Known Issues
 
@@ -55,6 +68,11 @@ Deliberately deferred from B1 (tables/features not needed yet): `documents`, `nu
 - PHPStan only reports 0 errors when run from an **uppercase drive path** (`D:\laragon\www\…`); from a lowercase `d:\` path it emits ~197 false `env()` positives. Environment quirk, not code.
 - Legacy starter code (Inertia pages, Wayfinder) remains; the starter `ExampleTest`s were deleted (they needed a Vite build) but `tests/Pest.php` still has the starter stubs (`toBeOne`, `something()`) next to our helpers.
 - Mail delivery (reset-password notification, SMTP) has been tested with the log/array mailer only. **UNVERIFIED** against a real SMTP server.
+- B3: the public online admission form and the tracking-token endpoint belong to the public API (B7/B8); B3 covers applications entered and reviewed by the office.
+- B3: existing roles do not get the new B3 permissions automatically — re-run `php artisan db:seed` (or tick them in the Roles & permissions matrix).
+- B3: the scheduler (`php artisan schedule:work` or a cron entry) and a queue worker (`php artisan queue:work`) must run for scheduled notices and queued e-mail in a real deployment. UNVERIFIED outside tests.
+- 2026-12-10: the admin notice list now includes `documents`, so users with read-only notice access can download attachments.
+- A `date` column compared with a plain `'Y-m-d'` string can miss on SQLite (tests) because Eloquent stores a time part; use `whereDate` for lookups (fixed in `TeacherAttendanceService::upsert`).
 - Roles are assigned through the admin create/update endpoints (`roles: [id]`, integers), not a separate endpoint.
 
 ## 7. Architecture & Integration
@@ -73,13 +91,16 @@ Deliberately deferred from B1 (tables/features not needed yet): `documents`, `nu
 |---|---|---|
 | 2026-12-09 | **B1 built:** Sanctum + Spatie installed; migrations (user fields, role/permission metadata, settings, activity logs); services, controllers, requests, resources, middleware; seeders; en/bn lang files; 79 tests; `docs/api-spec.md` §3. | `app/**`, `routes/api.php`, `config/**`, `database/**`, `lang/**`, `tests/**`, `docs/api-spec.md` |
 | 2026-12-09 | **B2 built:** academic setup, teachers (+documents, leave), class routine (+substitutions/cancellations), teacher panel API; new permissions in `config/permissions.php`; seeders (demo teachers, classes, routine); 76 more tests (155 total); `docs/api-spec.md` §3A. Smoke testing against the live API found and fixed a bug: auto-generated teacher employee IDs collided with seeded/hand-entered ones (`TeacherService::nextEmployeeId()` now skips used numbers; regression test added). | `app/**`, `database/**`, `routes/api.php`, `config/permissions.php`, `lang/**`, `tests/**`, `docs/api-spec.md` |
+| 2026-12-09 | **B3 built:** students, admission applications, promotion, guardians + parent panel API, student/teacher attendance, notices with scheduling, e-mail infrastructure (logs, retry, failed jobs, compose); new permissions (students, guardians, attendance, communication); 62 more tests (217 total); `docs/api-spec.md` §3B. Tests found one bug (teacher attendance re-save hit the unique key on SQLite), fixed with `TeacherAttendanceService::upsert`. | `app/**`, `database/**`, `routes/api.php`, `config/**`, `lang/**`, `resources/views/mail/**`, `tests/**`, `docs/api-spec.md` |
 | 2026-12-09 | Plan revision 2 / multi-language restore / design docs (docs only). | `docs/*.md`, `CLAUDE.md` |
 
 ## 9. Testing Status
 
 | Check | Date | Result |
 |---|---|---|
-| `php artisan test --compact` | 2026-12-09 | ✅ 155 passed (B1 79 + B2 76) |
+| `php artisan test --compact` | 2026-12-09 | ✅ 217 passed (B1 79 + B2 76 + B3 62) |
+| B3 re-run: `pint --dirty`, `php artisan test --compact`, `phpstan analyse` | 2026-12-10 | ✅ pass · 217 tests · 0 PHPStan errors |
+| B3 live API smoke (MySQL) + built Next app, per role | 2026-12-10 | ✅ reads and 403/404 rules; student and teacher attendance saved twice; notice attachment upload/download. `.env` mail is a Mailtrap sandbox; delivery was not checked there |
 | `vendor/bin/pint --test` | 2026-12-09 | ✅ pass |
 | `vendor/bin/phpstan analyse` (level 7, from `D:\` path) | 2026-12-09 | ✅ 0 errors |
 | `php artisan migrate:fresh --seed` (own MySQL DB only) | 2026-12-09 | ✅ pass |
@@ -88,7 +109,7 @@ Deliberately deferred from B1 (tables/features not needed yet): `documents`, `nu
 
 ## 10. Next Steps
 
-1. Owner reviews B2 (both repos committed locally on `himel`, not pushed) and says **"start"** for B3.
-2. B3: Students (§5), Guardians (§11), Attendance (§8), Notices/email (§14) — API + Next.js screens.
-3. Existing role grants: roles created before B2 don't automatically get the new B2 permissions — re-run `php artisan db:seed` (or tick them in the Roles & permissions matrix) on an existing database.
+1. Owner reviews B3 (both repos committed locally on `himel`, not pushed) and says **"start"** for B4.
+2. B4: Lessons/homework (§7) + Student / Parent / Teacher panel features — API + Next.js screens.
+3. Existing role grants: roles created before B2/B3 don't automatically get the new permissions — re-run `php artisan db:seed` (or tick them in the Roles & permissions matrix) on an existing database.
 4. Decide whether to un-ignore `CLAUDE.md`/`.claude` so the setup is shared.

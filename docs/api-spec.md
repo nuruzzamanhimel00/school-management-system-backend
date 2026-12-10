@@ -200,6 +200,95 @@ Every endpoint works on the signed-in teacher's own profile; a teacher account w
 - `leave_applications` already carries `applicant_role`/`student_id` for later student/parent leave; admin review there arrives with those modules.
 - New role defaults: Admin gets every B2 permission; Principal and Vice Principal read everything and may approve leave. Existing databases keep their role grants — run the permission seeder and tick the new permissions on the role matrix (or re-seed in development).
 
+## 3B. B3 — implemented endpoints (students, guardians, attendance, notices, e-mail)
+
+All lists use the envelope of §1 (`search`, `filter[...]`, `sort`, `per_page`). Permissions follow `config/permissions.php` modules `students`, `guardians`, `attendance`, `communication`.
+
+### 3B.1 Admission applications (`/admin/admission-applications`, `students.admissions.*`)
+
+| Method & path | Notes |
+|---|---|
+| `GET /admission-applications` | filters `status`, `source`, `school_class_id`, `academic_session_id` |
+| `POST /admission-applications` | offline entry by the office (`source = offline`); the public online form is built in B7/B8 |
+| `GET\|PUT\|DELETE …/{id}` | edit/delete only while the application is open (`422 application_closed` after it is approved or rejected) |
+| `POST …/{id}/review` | `pending → under_review` |
+| `POST …/{id}/approve` | placement `{section_id, roll_no?, admission_date?, registration_no?, optional_subject_ids?, fourth_subject_id?}` — creates the student, the guardian (an existing guardian with the same phone/e-mail is re-used, so siblings share one) and the enrollment; sends the admission confirmation to `applicant_email` once. Atomic: any failure rolls everything back. |
+| `POST …/{id}/reject` | `{note}` |
+| `POST …/{id}/documents`, `GET\|DELETE …/{id}/documents/{document}` | private files, types `birth_certificate`, `previous_result`, `transfer_certificate` |
+
+`AdmissionApplication` = `{id, application_no, source, status, applicant_name, name_bn, date_of_birth, gender, class, session, group, shift, father_name, father_phone, mother_name, mother_phone, guardian_*, applicant_email, emergency_contact_*, present_address, permanent_address, previous_*, student_id, review_note, documents[]}`.
+
+### 3B.2 Students (`/admin/students`, `students.profiles.*`)
+
+| Method & path | Notes |
+|---|---|
+| `GET /options/students?section_id=&academic_session_id=` | dropdown rows `{value, label, label_bn, roll_no}` |
+| `GET /students` | filters `status`, `school_class_id`, `section_id`, `academic_session_id`, `gender`; `search` over name, UID, admission no, phone |
+| `POST /students` | direct admission: the admission form fields plus the placement fields of approve, in one step |
+| `GET\|PUT\|DELETE /students/{id}` | delete refused with `409 in_use` when the student has history |
+| `POST /students/{id}/photo`, `…/documents` | multipart; documents are private (`GET\|DELETE …/documents/{document}`) |
+| `PUT …/{id}/status` | `{status: active\|inactive\|graduated}` (`transferred` is set by the transfer endpoint) |
+| `PUT …/{id}/placement` | `{section_id?, academic_group_id?, shift_id?, roll_no?}` within the current session (`section_full`, `roll_taken`, `section_class_mismatch`) |
+| `PUT …/{id}/subjects` | `{optional_subject_ids[], fourth_subject_id?}` |
+| `POST …/{id}/transfer` | `{type: internal\|out, transfer_date, to_section_id (internal), destination_school?, reason?}` — `internal` moves the student to another section of the same class and keeps a history row; `out` marks the student `transferred` |
+| `POST …/{id}/account` `{email}`, `POST …/{id}/reset-password` `{password}` | create / reset the student login |
+| `GET /students/promotion/preview` | `?academic_session_id=&school_class_id=&section_id=` (section optional) → active enrollments of that session and class |
+| `POST /students/promotion` | `{from_session_id, to_session_id, school_class_id, to_school_class_id?, to_section_id?, repeat_section_id?, academic_group_id?, items:[{student_id, outcome: promoted\|repeated\|graduated}]}` → `{promoted, repeated, graduated, skipped[]}`; transactional, safe to re-run (`already_in_target` is skipped) |
+
+`Student` = profile fields + `enrollment` (current: `{id, session, class, section, roll_no, group, shift, status, optional_subjects[], fourth_subject}`) + `guardians[{id, name, phone, email, relation, is_primary, can_receive_email}]` + `documents[]`; `brief()` is used inside other resources.
+
+### 3B.3 Guardians (`/admin/guardians`, `guardians.profiles.*`)
+
+`GET|POST /guardians` (filters `student_id`; `student_links:[{student_id, relation, is_primary?, can_receive_email?}]` and `create_account` on create), `GET|PUT|DELETE …/{id}` (`409 in_use` while linked to a student), `POST …/{id}/students` (link, a new primary replaces the old one), `DELETE …/{id}/students/{student}`, `POST …/{id}/account` (`guardian_account_exists`, `email_required`), `POST …/{id}/reset-password`.
+
+### 3B.4 Attendance (`/admin/attendance/*`, `attendance.students.*` / `attendance.teachers.*`)
+
+| Method & path | Notes |
+|---|---|
+| `GET /attendance/students/sheet?section_id=&date=&subject_id?` | roll-ordered `{date, off_day: weekend\|holiday\|null, marked, rows[{student_enrollment_id, student_id, roll_no, name, name_bn, status, remarks}]}` |
+| `POST /attendance/students` | `{section_id, date, subject_id?, entries[{student_enrollment_id, status, remarks?}]}` → `{created, updated, absent}`; re-submitting updates in place and writes a correction row per changed status; the first `absent` of a record e-mails each guardian once |
+| `GET\|PUT /attendance/students/records/{id}` | single record with `corrections[]`; `PUT {status, reason}` (reason required) |
+| `GET /attendance/students/monthly?section_id=&month=YYYY-MM&subject_id?` | `{days[], students[{…, counts, percentage, by_date}]}` — percentage = (present + late + ½·half_day) ÷ (all marked days − leave) |
+| `POST /attendance/students/monthly/email` | `{section_id, month}` → `{queued}` (monthly summary mail to guardians) |
+| `GET /attendance/teachers/sheet?date=` | `{date, off_day, working_hours{start,end,grace_minutes}, rows[{teacher_id, name, status, check_in_at, check_out_at, late_minutes, early_leave_minutes}]}` |
+| `POST /attendance/teachers` | `{date, entries[{teacher_id, status, check_in_at?, check_out_at?, …}]}`; late/early minutes are computed from the settings `academic.teacher_start_time`, `teacher_end_time`, `late_grace_minutes` |
+| `GET /attendance/teachers/monthly?month=` | per-teacher counts, percentage, late/early minutes |
+
+Marking is refused on weekends and holidays (`attendance_holiday`), future dates (`attendance_future_date`), dates outside the session (`attendance_outside_session`), and for students not in the section (`attendance_entry_invalid`, nothing saved).
+
+### 3B.5 Notices and e-mail (`communication.*`)
+
+| Method & path | Notes |
+|---|---|
+| `GET\|POST /admin/notices`, `GET\|PUT\|DELETE …/{id}` | filters `type`, `audience`, `state` (`draft\|scheduled\|published\|expired`); body `{title, title_bn?, body, body_bn?, type, audience: all\|students\|teachers\|guardians\|class\|section, school_class_id?, section_id?, is_public?, send_email?, publish?, publish_at?, expires_at?}` |
+| `POST …/{id}/publish`, `POST …/{id}/unpublish` | e-mail is queued once per notice (`email_queued_at`) |
+| `POST …/{id}/documents`, `GET\|DELETE …/{id}/documents/{document}` | attachments (`notice_attachment`) |
+| `POST /admin/emails` | `{audience: guardians\|teachers, school_class_id?, section_id?, student_ids?, teacher_ids?, subject, body}` → `202 {queued}` (`no_recipients`) |
+| `GET /admin/email-logs`, `POST …/{id}/retry` | filters `status`, `type`, `from`, `to`; retry of a sent mail → `409 email_already_sent` |
+| `GET /admin/failed-jobs`, `POST …/{uuid}/retry`, `DELETE …/{uuid}` | `{data[{uuid, job, error, failed_at}], total}` |
+
+A scheduled notice is published by `php artisan notices:publish-due` (run every minute by the scheduler). Mail is queued through `email_logs` + the `SendLoggedEmail` job (3 tries, back-off 1/5/15 min).
+
+### 3B.6 Teacher panel additions (`panel:teacher`)
+
+`GET /teacher/attendance/students/sheet`, `POST /teacher/attendance/students` (class teacher of the section for daily attendance; a subject assignment for subject-wise; otherwise `403 attendance_not_your_section`), `GET /teacher/attendance/me?month=`, `POST /teacher/attendance/check-in`, `POST /teacher/attendance/check-out`, `GET /teacher/notices`, `GET /teacher/notices/{id}/documents/{document}/download`.
+
+### 3B.7 Parent panel (`/parent/*`, guard `auth:sanctum` + `active` + `panel:parent`)
+
+A guardian account without a profile gets `403 guardian_profile_missing`. A guardian only ever reaches their own children (`404 child_not_found` otherwise).
+
+`GET /parent/dashboard` (`{guardian, children[{…, attendance_today}], notices[]}`), `GET /parent/children`, `GET /parent/children/{id}`, `GET /parent/children/{id}/attendance?month=` (`{counts, percentage, days[]}`), `GET /parent/notices`, `GET /parent/notices/{id}/documents/{document}/download`.
+
+### 3B.8 B3 domain error codes
+
+`email_already_sent` (409) · `in_use` (409) · `section_full` / `roll_taken` (409) · `application_closed` / `account_email_taken` / `guardian_account_exists` / `email_required` / `no_recipients` / `notice_target_missing` / `promotion_sessions` (422) · `attendance_holiday` / `attendance_future_date` / `attendance_outside_session` / `attendance_entry_invalid` / `subject_not_in_class` / `attendance_already_checked_in` / `attendance_not_checked_in` / `attendance_already_checked_out` (422) · `attendance_not_your_section` / `guardian_profile_missing` / `wrong_panel` (403) · `child_not_found` / `failed_job_missing` (404).
+
+### 3B.9 Deviations from the original plan
+
+- Table columns added beyond `schema.md`: applications carry `applicant_email`, `emergency_contact_*`, father/mother names and phones; students carry father/mother name and phone; `student_transfers.destination_school`, `student_promotions.outcome`; notices carry `title_bn`, `body_bn`, `published_at`, `email_queued_at`; `email_logs` carries `locale` and a JSON `payload` (the mail is rebuilt from the ids when sent or retried).
+- The public online admission form and tracking token endpoint are part of B7/B8 (public API); B3 only handles applications entered by the office and their review.
+- New role defaults: Admin gets every B3 permission; Principal and Vice Principal read students, guardians, attendance, notices and the e-mail log; Accountant reads student and guardian profiles. Existing databases keep their role grants — re-run the permission seeder (or tick the boxes in the matrix).
+
 ## 4. Endpoint catalogue by module
 
 `{r}` = resource CRUD (`index, store, show, update, destroy`). All under `/api/v1`. Permission names follow `trd.md` §5.
@@ -211,7 +300,7 @@ Every endpoint works on the signed-in teacher's own profile; a teacher account w
 | B2 ✅ | §2 Academic | `admin/academic-sessions {r}` + `POST …/{id}/make-current` · `admin/shifts` · `admin/departments` · `admin/academic-groups` · `admin/classes` · `admin/sections` · `admin/classrooms` · `admin/subjects` · `admin/class-subjects` · `admin/class-teachers` · `admin/teacher-subject-assignments` · `admin/periods` · `admin/holidays` · `admin/calendar-events` · `admin/syllabi` (each `{r}`) |
 | B2 ✅ | §3 Teachers | `admin/teachers {r}` (+ `qualifications`, `experiences`, `documents` sub-resources, `POST …/{id}/reset-password`) · `admin/leave-applications` + `approve/reject` · `teacher/profile`, `teacher/assignments`, `teacher/leave-applications {r}` |
 | B2 ✅ | §4 Routine | `admin/routines` (grid GET/bulk PUT) · `POST admin/routines/check-conflicts` · `admin/routine-substitutions {r}` · `admin/routine-cancellations {r}` · `teacher/routine` · `admin/teachers/{id}/routine` |
-| B3 | §5 Students | `admin/admission-applications {r}` + `approve/reject` · `admin/students {r}` · `…/{id}/enrollments` · `…/{id}/documents` · `POST admin/promotions/preview|execute` · `POST admin/students/{id}/transfer` · `admin/students/{id}/id-card` |
+| B3 | §5 Students | `admin/admission-applications {r}` + `approve/reject` · `admin/students {r}` · `…/{id}/documents` · `GET admin/students/promotion/preview` · `POST admin/students/promotion` · `POST admin/students/{id}/transfer` (details in §3B; the ID card comes with certificates in B5) |
 | B3 | §11 Guardians | `admin/guardians {r}` · `…/{id}/students` (link/unlink) · `parent/children` · `parent/children/{child}/profile` |
 | B3 | §8 Attendance | `admin\|teacher/student-attendance` (GET grid, PUT bulk) · `…/corrections` · `admin\|teacher/teacher-attendance` · `admin/attendance/reports/*` |
 | B3 | §14 Notices & email | `admin/notices {r}` + `publish` · `admin/email-logs` + `POST …/{id}/retry` · `admin/failed-jobs` · `student\|teacher\|parent/notices` |

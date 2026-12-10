@@ -51,6 +51,10 @@ it('guards every api/v1 route', function () {
         if (str_starts_with($route->uri(), 'api/v1/teacher') && ! in_array('panel:teacher', $middleware, true)) {
             $problems[] = "$name lacks panel:teacher";
         }
+
+        if (str_starts_with($route->uri(), 'api/v1/parent') && ! in_array('panel:parent', $middleware, true)) {
+            $problems[] = "$name lacks panel:parent";
+        }
     }
 
     expect($problems)->toBe([]);

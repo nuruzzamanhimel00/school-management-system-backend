@@ -27,6 +27,9 @@ return [
         'working_days' => ['default' => 'sun,mon,tue,wed,thu', 'rules' => ['nullable', 'string', 'max:40']],
         'weekend_days' => ['default' => 'fri,sat', 'rules' => ['nullable', 'string', 'max:40']],
         'period_minutes' => ['default' => '45', 'rules' => ['nullable', 'integer', 'min:10', 'max:180']],
+        'teacher_start_time' => ['default' => '08:00', 'rules' => ['nullable', 'date_format:H:i']],
+        'teacher_end_time' => ['default' => '15:00', 'rules' => ['nullable', 'date_format:H:i']],
+        'late_grace_minutes' => ['default' => '10', 'rules' => ['nullable', 'integer', 'min:0', 'max:120']],
     ],
 
     'general' => [

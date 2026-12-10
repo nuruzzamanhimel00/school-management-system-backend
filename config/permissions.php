@@ -178,6 +178,84 @@ return [
         ],
     ],
 
+    'students' => [
+        'label_en' => 'Students',
+        'label_bn' => 'শিক্ষার্থী',
+        'submodules' => [
+            'admissions' => [
+                'label_en' => 'Admission applications',
+                'label_bn' => 'ভর্তি আবেদন',
+                'actions' => ['read', 'create', 'update', 'delete'],
+            ],
+            'profiles' => [
+                'label_en' => 'Student profiles',
+                'label_bn' => 'শিক্ষার্থী প্রোফাইল',
+                'actions' => ['read', 'create', 'update', 'delete'],
+            ],
+            'promotions' => [
+                'label_en' => 'Promotion',
+                'label_bn' => 'পদোন্নতি',
+                'actions' => ['read', 'create'],
+            ],
+        ],
+    ],
+
+    'guardians' => [
+        'label_en' => 'Guardians',
+        'label_bn' => 'অভিভাবক',
+        'submodules' => [
+            'profiles' => [
+                'label_en' => 'Guardian profiles',
+                'label_bn' => 'অভিভাবক প্রোফাইল',
+                'actions' => ['read', 'create', 'update', 'delete'],
+            ],
+        ],
+    ],
+
+    'attendance' => [
+        'label_en' => 'Attendance',
+        'label_bn' => 'উপস্থিতি',
+        'submodules' => [
+            'students' => [
+                'label_en' => 'Student attendance',
+                'label_bn' => 'শিক্ষার্থীর উপস্থিতি',
+                'actions' => ['read', 'create', 'update'],
+            ],
+            'teachers' => [
+                'label_en' => 'Teacher attendance',
+                'label_bn' => 'শিক্ষকের উপস্থিতি',
+                'actions' => ['read', 'create', 'update'],
+            ],
+        ],
+    ],
+
+    'communication' => [
+        'label_en' => 'Notices & email',
+        'label_bn' => 'নোটিশ ও ইমেইল',
+        'submodules' => [
+            'notices' => [
+                'label_en' => 'Notices',
+                'label_bn' => 'নোটিশ',
+                'actions' => ['read', 'create', 'update', 'delete'],
+            ],
+            'emails' => [
+                'label_en' => 'Send email',
+                'label_bn' => 'ইমেইল পাঠানো',
+                'actions' => ['create'],
+            ],
+            'email_logs' => [
+                'label_en' => 'Email logs',
+                'label_bn' => 'ইমেইল লগ',
+                'actions' => ['read', 'update'],
+            ],
+            'failed_jobs' => [
+                'label_en' => 'Failed email jobs',
+                'label_bn' => 'ব্যর্থ ইমেইল জব',
+                'actions' => ['read', 'update', 'delete'],
+            ],
+        ],
+    ],
+
     /*
     | Human labels for the generic actions (named extras such as approve/publish are added per module).
     */
@@ -193,10 +271,10 @@ return [
     | Entries are permission names or fnmatch patterns such as 'academic.*' or 'teachers.*.read'.
     */
     'role_defaults' => [
-        'admin' => ['dashboard.overview.read', 'admins.accounts.read', 'settings.general.read', 'settings.general.update', 'academic.*', 'teachers.*', 'routines.*'],
-        'principal' => ['dashboard.overview.read', 'academic.*.read', 'teachers.*.read', 'teachers.leaves.update', 'routines.*.read'],
-        'vice_principal' => ['dashboard.overview.read', 'academic.*.read', 'teachers.*.read', 'teachers.leaves.update', 'routines.*.read'],
-        'accountant' => ['dashboard.overview.read'],
+        'admin' => ['dashboard.overview.read', 'admins.accounts.read', 'settings.general.read', 'settings.general.update', 'academic.*', 'teachers.*', 'routines.*', 'students.*', 'guardians.*', 'attendance.*', 'communication.*'],
+        'principal' => ['dashboard.overview.read', 'academic.*.read', 'teachers.*.read', 'teachers.leaves.update', 'routines.*.read', 'students.*.read', 'guardians.*.read', 'attendance.*.read', 'communication.notices.read', 'communication.email_logs.read'],
+        'vice_principal' => ['dashboard.overview.read', 'academic.*.read', 'teachers.*.read', 'teachers.leaves.update', 'routines.*.read', 'students.*.read', 'guardians.*.read', 'attendance.*.read', 'communication.notices.read', 'communication.email_logs.read'],
+        'accountant' => ['dashboard.overview.read', 'students.profiles.read', 'guardians.profiles.read'],
         'teacher' => [],
         'student' => [],
         'guardian' => [],

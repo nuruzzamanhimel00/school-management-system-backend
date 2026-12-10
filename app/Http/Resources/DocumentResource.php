@@ -2,7 +2,10 @@
 
 namespace App\Http\Resources;
 
+use App\Models\AdmissionApplication;
 use App\Models\Document;
+use App\Models\Notice;
+use App\Models\Student;
 use App\Models\Syllabus;
 use App\Models\Teacher;
 use Illuminate\Http\Request;
@@ -21,6 +24,9 @@ class DocumentResource extends JsonResource
         $route = match ($this->documentable_type) {
             Teacher::class => 'api.v1.admin.teachers.documents.download',
             Syllabus::class => 'api.v1.admin.syllabi.documents.download',
+            Student::class => 'api.v1.admin.students.documents.download',
+            AdmissionApplication::class => 'api.v1.admin.admission-applications.documents.download',
+            Notice::class => 'api.v1.admin.notices.documents.download',
             default => null,
         };
 

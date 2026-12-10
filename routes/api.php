@@ -19,19 +19,37 @@ use App\Http\Controllers\Api\V1\Admin\Academic\SyllabusDocumentController;
 use App\Http\Controllers\Api\V1\Admin\Academic\TeacherSubjectController;
 use App\Http\Controllers\Api\V1\Admin\ActivityLogController;
 use App\Http\Controllers\Api\V1\Admin\AdminController;
+use App\Http\Controllers\Api\V1\Admin\Attendance\StudentAttendanceController;
+use App\Http\Controllers\Api\V1\Admin\Attendance\TeacherAttendanceController as AdminTeacherAttendanceController;
+use App\Http\Controllers\Api\V1\Admin\Communication\EmailComposeController;
+use App\Http\Controllers\Api\V1\Admin\Communication\EmailLogController;
+use App\Http\Controllers\Api\V1\Admin\Communication\FailedJobController;
+use App\Http\Controllers\Api\V1\Admin\Communication\NoticeController;
+use App\Http\Controllers\Api\V1\Admin\Communication\NoticeDocumentController;
 use App\Http\Controllers\Api\V1\Admin\DashboardController;
+use App\Http\Controllers\Api\V1\Admin\Guardians\GuardianController;
 use App\Http\Controllers\Api\V1\Admin\RoleController;
 use App\Http\Controllers\Api\V1\Admin\Routine\CancellationController;
 use App\Http\Controllers\Api\V1\Admin\Routine\RoutineController;
 use App\Http\Controllers\Api\V1\Admin\Routine\SubstitutionController;
 use App\Http\Controllers\Api\V1\Admin\SettingController;
+use App\Http\Controllers\Api\V1\Admin\Students\AdmissionApplicationController;
+use App\Http\Controllers\Api\V1\Admin\Students\AdmissionDocumentController;
+use App\Http\Controllers\Api\V1\Admin\Students\StudentController;
+use App\Http\Controllers\Api\V1\Admin\Students\StudentDocumentController;
+use App\Http\Controllers\Api\V1\Admin\Students\StudentPromotionController;
 use App\Http\Controllers\Api\V1\Admin\Teachers\LeaveApplicationController;
 use App\Http\Controllers\Api\V1\Admin\Teachers\TeacherController;
 use App\Http\Controllers\Api\V1\Admin\Teachers\TeacherDocumentController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
+use App\Http\Controllers\Api\V1\ParentPanel\ChildController as ParentChildController;
+use App\Http\Controllers\Api\V1\ParentPanel\DashboardController as ParentDashboardController;
+use App\Http\Controllers\Api\V1\ParentPanel\NoticeController as ParentNoticeController;
 use App\Http\Controllers\Api\V1\Teacher\AssignmentController as TeacherAssignmentController;
+use App\Http\Controllers\Api\V1\Teacher\AttendanceController as TeacherAttendanceController;
 use App\Http\Controllers\Api\V1\Teacher\DashboardController as TeacherDashboardController;
 use App\Http\Controllers\Api\V1\Teacher\LeaveController as TeacherLeaveController;
+use App\Http\Controllers\Api\V1\Teacher\NoticeController as TeacherNoticeController;
 use App\Http\Controllers\Api\V1\Teacher\ProfileController as TeacherProfileController;
 use App\Http\Controllers\Api\V1\Teacher\RoutineController as TeacherRoutineController;
 use Illuminate\Support\Facades\Route;
@@ -160,6 +178,74 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         $catalog('routine-substitutions', SubstitutionController::class, 'routines.substitutions', false);
         $catalog('routine-cancellations', CancellationController::class, 'routines.cancellations', false, ['update']);
 
+        // Students & admissions
+        Route::get('admission-applications', [AdmissionApplicationController::class, 'index'])->middleware('can:students.admissions.read')->name('admission-applications.index');
+        Route::post('admission-applications', [AdmissionApplicationController::class, 'store'])->middleware('can:students.admissions.create')->name('admission-applications.store');
+        Route::get('admission-applications/{id}', [AdmissionApplicationController::class, 'show'])->whereNumber('id')->middleware('can:students.admissions.read')->name('admission-applications.show');
+        Route::match(['put', 'patch'], 'admission-applications/{id}', [AdmissionApplicationController::class, 'update'])->whereNumber('id')->middleware('can:students.admissions.update')->name('admission-applications.update');
+        Route::delete('admission-applications/{id}', [AdmissionApplicationController::class, 'destroy'])->whereNumber('id')->middleware('can:students.admissions.delete')->name('admission-applications.destroy');
+        Route::post('admission-applications/{id}/review', [AdmissionApplicationController::class, 'review'])->whereNumber('id')->middleware('can:students.admissions.update')->name('admission-applications.review');
+        Route::post('admission-applications/{id}/approve', [AdmissionApplicationController::class, 'approve'])->whereNumber('id')->middleware('can:students.admissions.update')->name('admission-applications.approve');
+        Route::post('admission-applications/{id}/reject', [AdmissionApplicationController::class, 'reject'])->whereNumber('id')->middleware('can:students.admissions.update')->name('admission-applications.reject');
+        Route::post('admission-applications/{id}/documents', [AdmissionDocumentController::class, 'store'])->whereNumber('id')->middleware('can:students.admissions.update')->name('admission-applications.documents.store');
+        Route::delete('admission-applications/{id}/documents/{document}', [AdmissionDocumentController::class, 'destroy'])->whereNumber(['id', 'document'])->middleware('can:students.admissions.update')->name('admission-applications.documents.destroy');
+        Route::get('admission-applications/{id}/documents/{document}/download', [AdmissionDocumentController::class, 'download'])->whereNumber(['id', 'document'])->middleware('can:students.admissions.read')->name('admission-applications.documents.download');
+
+        Route::get('options/students', [StudentController::class, 'options'])->middleware('can:students.profiles.read')->name('options.students');
+        Route::get('students/promotion/preview', [StudentPromotionController::class, 'preview'])->middleware('can:students.promotions.read')->name('students.promotion.preview');
+        Route::post('students/promotion', [StudentPromotionController::class, 'promote'])->middleware('can:students.promotions.create')->name('students.promotion.store');
+        Route::get('students', [StudentController::class, 'index'])->middleware('can:students.profiles.read')->name('students.index');
+        Route::post('students', [StudentController::class, 'store'])->middleware('can:students.profiles.create')->name('students.store');
+        Route::get('students/{id}', [StudentController::class, 'show'])->whereNumber('id')->middleware('can:students.profiles.read')->name('students.show');
+        Route::match(['put', 'patch'], 'students/{id}', [StudentController::class, 'update'])->whereNumber('id')->middleware('can:students.profiles.update')->name('students.update');
+        Route::delete('students/{id}', [StudentController::class, 'destroy'])->whereNumber('id')->middleware('can:students.profiles.delete')->name('students.destroy');
+        Route::post('students/{id}/photo', [StudentController::class, 'photo'])->whereNumber('id')->middleware('can:students.profiles.update')->name('students.photo');
+        Route::put('students/{id}/status', [StudentController::class, 'status'])->whereNumber('id')->middleware('can:students.profiles.update')->name('students.status');
+        Route::put('students/{id}/placement', [StudentController::class, 'placement'])->whereNumber('id')->middleware('can:students.profiles.update')->name('students.placement');
+        Route::put('students/{id}/subjects', [StudentController::class, 'subjects'])->whereNumber('id')->middleware('can:students.profiles.update')->name('students.subjects');
+        Route::post('students/{id}/transfer', [StudentController::class, 'transfer'])->whereNumber('id')->middleware('can:students.profiles.update')->name('students.transfer');
+        Route::post('students/{id}/account', [StudentController::class, 'account'])->whereNumber('id')->middleware('can:students.profiles.update')->name('students.account');
+        Route::post('students/{id}/reset-password', [StudentController::class, 'resetPassword'])->whereNumber('id')->middleware('can:students.profiles.update')->name('students.reset-password');
+        Route::post('students/{id}/documents', [StudentDocumentController::class, 'store'])->whereNumber('id')->middleware('can:students.profiles.update')->name('students.documents.store');
+        Route::delete('students/{id}/documents/{document}', [StudentDocumentController::class, 'destroy'])->whereNumber(['id', 'document'])->middleware('can:students.profiles.update')->name('students.documents.destroy');
+        Route::get('students/{id}/documents/{document}/download', [StudentDocumentController::class, 'download'])->whereNumber(['id', 'document'])->middleware('can:students.profiles.read')->name('students.documents.download');
+
+        // Guardians
+        Route::get('guardians', [GuardianController::class, 'index'])->middleware('can:guardians.profiles.read')->name('guardians.index');
+        Route::post('guardians', [GuardianController::class, 'store'])->middleware('can:guardians.profiles.create')->name('guardians.store');
+        Route::get('guardians/{id}', [GuardianController::class, 'show'])->whereNumber('id')->middleware('can:guardians.profiles.read')->name('guardians.show');
+        Route::match(['put', 'patch'], 'guardians/{id}', [GuardianController::class, 'update'])->whereNumber('id')->middleware('can:guardians.profiles.update')->name('guardians.update');
+        Route::delete('guardians/{id}', [GuardianController::class, 'destroy'])->whereNumber('id')->middleware('can:guardians.profiles.delete')->name('guardians.destroy');
+        Route::post('guardians/{id}/account', [GuardianController::class, 'account'])->whereNumber('id')->middleware('can:guardians.profiles.update')->name('guardians.account');
+        Route::post('guardians/{id}/reset-password', [GuardianController::class, 'resetPassword'])->whereNumber('id')->middleware('can:guardians.profiles.update')->name('guardians.reset-password');
+        Route::post('guardians/{id}/students', [GuardianController::class, 'link'])->whereNumber('id')->middleware('can:guardians.profiles.update')->name('guardians.link');
+        Route::delete('guardians/{id}/students/{student}', [GuardianController::class, 'unlink'])->whereNumber(['id', 'student'])->middleware('can:guardians.profiles.update')->name('guardians.unlink');
+
+        // Attendance
+        Route::get('attendance/students/sheet', [StudentAttendanceController::class, 'sheet'])->middleware('can:attendance.students.read')->name('attendance.students.sheet');
+        Route::post('attendance/students', [StudentAttendanceController::class, 'store'])->middleware('can:attendance.students.create')->name('attendance.students.store');
+        Route::get('attendance/students/monthly', [StudentAttendanceController::class, 'monthly'])->middleware('can:attendance.students.read')->name('attendance.students.monthly');
+        Route::post('attendance/students/monthly/email', [StudentAttendanceController::class, 'emailMonthly'])->middleware('can:attendance.students.create')->name('attendance.students.monthly-email');
+        Route::get('attendance/students/records/{id}', [StudentAttendanceController::class, 'show'])->whereNumber('id')->middleware('can:attendance.students.read')->name('attendance.students.show');
+        Route::put('attendance/students/records/{id}', [StudentAttendanceController::class, 'correct'])->whereNumber('id')->middleware('can:attendance.students.update')->name('attendance.students.correct');
+        Route::get('attendance/teachers/sheet', [AdminTeacherAttendanceController::class, 'sheet'])->middleware('can:attendance.teachers.read')->name('attendance.teachers.sheet');
+        Route::post('attendance/teachers', [AdminTeacherAttendanceController::class, 'store'])->middleware('can:attendance.teachers.create')->name('attendance.teachers.store');
+        Route::get('attendance/teachers/monthly', [AdminTeacherAttendanceController::class, 'monthly'])->middleware('can:attendance.teachers.read')->name('attendance.teachers.monthly');
+
+        // Notices & e-mail
+        $catalog('notices', NoticeController::class, 'communication.notices', false);
+        Route::post('notices/{id}/publish', [NoticeController::class, 'publish'])->whereNumber('id')->middleware('can:communication.notices.update')->name('notices.publish');
+        Route::post('notices/{id}/unpublish', [NoticeController::class, 'unpublish'])->whereNumber('id')->middleware('can:communication.notices.update')->name('notices.unpublish');
+        Route::post('notices/{id}/documents', [NoticeDocumentController::class, 'store'])->whereNumber('id')->middleware('can:communication.notices.update')->name('notices.documents.store');
+        Route::delete('notices/{id}/documents/{document}', [NoticeDocumentController::class, 'destroy'])->whereNumber(['id', 'document'])->middleware('can:communication.notices.update')->name('notices.documents.destroy');
+        Route::get('notices/{id}/documents/{document}/download', [NoticeDocumentController::class, 'download'])->whereNumber(['id', 'document'])->middleware('can:communication.notices.read')->name('notices.documents.download');
+        Route::post('emails', [EmailComposeController::class, 'store'])->middleware('can:communication.emails.create')->name('emails.store');
+        Route::get('email-logs', [EmailLogController::class, 'index'])->middleware('can:communication.email_logs.read')->name('email-logs.index');
+        Route::post('email-logs/{id}/retry', [EmailLogController::class, 'retry'])->whereNumber('id')->middleware('can:communication.email_logs.update')->name('email-logs.retry');
+        Route::get('failed-jobs', [FailedJobController::class, 'index'])->middleware('can:communication.failed_jobs.read')->name('failed-jobs.index');
+        Route::post('failed-jobs/{uuid}/retry', [FailedJobController::class, 'retry'])->whereUuid('uuid')->middleware('can:communication.failed_jobs.update')->name('failed-jobs.retry');
+        Route::delete('failed-jobs/{uuid}', [FailedJobController::class, 'destroy'])->whereUuid('uuid')->middleware('can:communication.failed_jobs.delete')->name('failed-jobs.destroy');
+
         // Logs
         Route::get('activity-logs', [ActivityLogController::class, 'index'])->middleware('can:logs.activity.read')->name('activity-logs.index');
     });
@@ -174,5 +260,22 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::post('leave-applications', [TeacherLeaveController::class, 'store'])->name('leave-applications.store');
         Route::get('leave-applications/{id}', [TeacherLeaveController::class, 'show'])->whereNumber('id')->name('leave-applications.show');
         Route::post('leave-applications/{id}/cancel', [TeacherLeaveController::class, 'cancel'])->whereNumber('id')->name('leave-applications.cancel');
+        Route::get('attendance/students/sheet', [TeacherAttendanceController::class, 'sheet'])->name('attendance.students.sheet');
+        Route::post('attendance/students', [TeacherAttendanceController::class, 'store'])->name('attendance.students.store');
+        Route::get('attendance/me', [TeacherAttendanceController::class, 'me'])->name('attendance.me');
+        Route::post('attendance/check-in', [TeacherAttendanceController::class, 'checkIn'])->name('attendance.check-in');
+        Route::post('attendance/check-out', [TeacherAttendanceController::class, 'checkOut'])->name('attendance.check-out');
+        Route::get('notices', [TeacherNoticeController::class, 'index'])->name('notices.index');
+        Route::get('notices/{id}/documents/{document}/download', [TeacherNoticeController::class, 'download'])->whereNumber(['id', 'document'])->name('notices.documents.download');
+    });
+
+    // Parent panel (the signed-in guardian and their own children only)
+    Route::middleware(['auth:sanctum', 'active', 'panel:parent', 'throttle:api'])->prefix('parent')->name('parent.')->group(function (): void {
+        Route::get('dashboard', [ParentDashboardController::class, 'summary'])->name('dashboard');
+        Route::get('children', [ParentChildController::class, 'index'])->name('children.index');
+        Route::get('children/{id}', [ParentChildController::class, 'show'])->whereNumber('id')->name('children.show');
+        Route::get('children/{id}/attendance', [ParentChildController::class, 'attendance'])->whereNumber('id')->name('children.attendance');
+        Route::get('notices', [ParentNoticeController::class, 'index'])->name('notices.index');
+        Route::get('notices/{id}/documents/{document}/download', [ParentNoticeController::class, 'download'])->whereNumber(['id', 'document'])->name('notices.documents.download');
     });
 });

@@ -208,3 +208,12 @@ teachers 1─* salary_sheets 1─* salary_payments ; admission_applications 1─
 ## Estimated size
 
 Roughly 100 tables (framework + Spatie + domain). Largest growth: `student_attendances` (students × school days), `exam_marks`, `fee_invoices/payments`, `activity_logs`, `email_logs` — all indexed as above; no partitioning needed for a single institution.
+
+## 11. B3 deviations from the tables above (as built)
+
+- `admission_applications`: also `applicant_email`, `emergency_contact_name/phone`, father/mother names and phones; `student_id` is added as a foreign key after `students` exists.
+- `students`: also father/mother name and phone.
+- `student_enrollments`, `enrollment_subjects`, `student_promotions` (+`outcome`), `student_transfers` (+`destination_school`) as in §5; one active enrollment per student per session.
+- `student_attendances`: `scope_key` is `daily` or `subject:{id}` so the unique key stays one row per enrollment, date and scope.
+- `notices`: also `title_bn`, `body_bn`, `published_at`, `email_queued_at` (the e-mail goes out once per notice).
+- `email_logs`: also `locale` and a JSON `payload`; the message is rebuilt from the ids when it is sent or retried.
