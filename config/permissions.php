@@ -288,6 +288,62 @@ return [
         ],
     ],
 
+    'exams' => [
+        'label_en' => 'Examinations',
+        'label_bn' => 'পরীক্ষা',
+        'submodules' => [
+            'setup' => [
+                'label_en' => 'Exam setup',
+                'label_bn' => 'পরীক্ষা সেটআপ',
+                'actions' => ['read', 'create', 'update', 'delete'],
+            ],
+            'marks' => [
+                'label_en' => 'Marks',
+                'label_bn' => 'নম্বর',
+                'actions' => ['read', 'update', 'verify', 'approve'],
+            ],
+        ],
+    ],
+
+    'results' => [
+        'label_en' => 'Results',
+        'label_bn' => 'ফলাফল',
+        'submodules' => [
+            'grading' => [
+                'label_en' => 'Grade scales',
+                'label_bn' => 'গ্রেড পদ্ধতি',
+                'actions' => ['read', 'create', 'update', 'delete'],
+            ],
+            'processing' => [
+                'label_en' => 'Result processing',
+                'label_bn' => 'ফলাফল প্রস্তুত',
+                'actions' => ['read', 'create', 'approve', 'publish'],
+            ],
+        ],
+    ],
+
+    'certificates' => [
+        'label_en' => 'Certificates & ID cards',
+        'label_bn' => 'সনদ ও পরিচয়পত্র',
+        'submodules' => [
+            'templates' => [
+                'label_en' => 'Certificate templates',
+                'label_bn' => 'সনদের টেমপ্লেট',
+                'actions' => ['read', 'create', 'update', 'delete'],
+            ],
+            'issued' => [
+                'label_en' => 'Certificates',
+                'label_bn' => 'সনদ',
+                'actions' => ['read', 'create', 'update'],
+            ],
+            'id_cards' => [
+                'label_en' => 'ID cards',
+                'label_bn' => 'পরিচয়পত্র',
+                'actions' => ['read'],
+            ],
+        ],
+    ],
+
     /*
     | Human labels for the generic actions (named extras such as approve/publish are added per module).
     */
@@ -296,6 +352,9 @@ return [
         'create' => ['en' => 'Create', 'bn' => 'তৈরি'],
         'update' => ['en' => 'Edit', 'bn' => 'সম্পাদনা'],
         'delete' => ['en' => 'Delete', 'bn' => 'মুছে ফেলা'],
+        'verify' => ['en' => 'Verify', 'bn' => 'যাচাই'],
+        'approve' => ['en' => 'Approve', 'bn' => 'অনুমোদন'],
+        'publish' => ['en' => 'Publish', 'bn' => 'প্রকাশ'],
     ],
 
     /*
@@ -303,9 +362,9 @@ return [
     | Entries are permission names or fnmatch patterns such as 'academic.*' or 'teachers.*.read'.
     */
     'role_defaults' => [
-        'admin' => ['dashboard.overview.read', 'admins.accounts.read', 'settings.general.read', 'settings.general.update', 'academic.*', 'teachers.*', 'routines.*', 'students.*', 'guardians.*', 'attendance.*', 'communication.*', 'lessons.*'],
-        'principal' => ['dashboard.overview.read', 'academic.*.read', 'teachers.*.read', 'teachers.leaves.update', 'routines.*.read', 'students.*.read', 'guardians.*.read', 'attendance.*.read', 'communication.notices.read', 'communication.email_logs.read', 'communication.complaints.read', 'communication.meetings.read', 'students.leaves.update', 'lessons.*.read'],
-        'vice_principal' => ['dashboard.overview.read', 'academic.*.read', 'teachers.*.read', 'teachers.leaves.update', 'routines.*.read', 'students.*.read', 'guardians.*.read', 'attendance.*.read', 'communication.notices.read', 'communication.email_logs.read', 'communication.complaints.read', 'communication.meetings.read', 'students.leaves.update', 'lessons.*.read'],
+        'admin' => ['dashboard.overview.read', 'admins.accounts.read', 'settings.general.read', 'settings.general.update', 'academic.*', 'teachers.*', 'routines.*', 'students.*', 'guardians.*', 'attendance.*', 'communication.*', 'lessons.*', 'exams.*', 'results.*', 'certificates.*'],
+        'principal' => ['dashboard.overview.read', 'academic.*.read', 'teachers.*.read', 'teachers.leaves.update', 'routines.*.read', 'students.*.read', 'guardians.*.read', 'attendance.*.read', 'communication.notices.read', 'communication.email_logs.read', 'communication.complaints.read', 'communication.meetings.read', 'students.leaves.update', 'lessons.*.read', 'exams.*.read', 'exams.marks.verify', 'exams.marks.approve', 'results.*.read', 'results.processing.approve', 'certificates.*.read', 'results.processing.publish', 'certificates.issued.create'],
+        'vice_principal' => ['dashboard.overview.read', 'academic.*.read', 'teachers.*.read', 'teachers.leaves.update', 'routines.*.read', 'students.*.read', 'guardians.*.read', 'attendance.*.read', 'communication.notices.read', 'communication.email_logs.read', 'communication.complaints.read', 'communication.meetings.read', 'students.leaves.update', 'lessons.*.read', 'exams.*.read', 'exams.marks.verify', 'exams.marks.approve', 'results.*.read', 'results.processing.approve', 'certificates.*.read'],
         'accountant' => ['dashboard.overview.read', 'students.profiles.read', 'guardians.profiles.read'],
         'teacher' => [],
         'student' => [],

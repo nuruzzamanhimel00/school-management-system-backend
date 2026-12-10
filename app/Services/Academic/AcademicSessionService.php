@@ -51,6 +51,7 @@ class AcademicSessionService extends CatalogService
     protected function usage(Model $model): array
     {
         return $this->usedBy($model, [
+            'exams' => ['academic_session_id', 'exams'],
             'lessons' => ['academic_session_id', 'lessons'],
             'homeworks' => ['academic_session_id', 'homework'],
             'class_teacher_assignments' => ['academic_session_id', 'class teachers'],

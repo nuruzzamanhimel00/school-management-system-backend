@@ -37,6 +37,8 @@ class SubjectService extends CatalogService
     protected function usage(Model $model): array
     {
         return $this->usedBy($model, [
+            'exam_subjects' => ['subject_id', 'exams'],
+            'exam_result_subjects' => ['subject_id', 'results'],
             'chapters' => ['subject_id', 'chapters'],
             'lessons' => ['subject_id', 'lessons'],
             'homeworks' => ['subject_id', 'homework'],

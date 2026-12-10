@@ -29,7 +29,17 @@ PHP 8.3 (local 8.3.10) · Laravel 13.46.0 · Laravel Sanctum 4 (Bearer tokens) �
 
 ## 4. In-Progress Modules
 
-None. B4 is built and committed locally; waiting for the owner's "start" for B5.
+None. B5 is built and committed locally; waiting for the owner's "start" for B6.
+
+### B5 (built, committed locally) ✅
+
+| Item | Status | Notes |
+|---|---|---|
+| Exam types, exams, papers with component maximums, status, seat plan, invigilators, exam routine for students/parents/teachers | ✅ | time and room clash checks |
+| Marks: entry (teacher/office), submit, verify, approve, reopen, absent | ✅ | teachers only for their own class + section + subject; locks logged |
+| Grade scales, `GradeCalculator`, result processing, approval, publication, merit list, marksheet, history, result e-mail | ✅ | BD GPA 5.00 scale seeded; to be confirmed by the institution |
+| Certificate templates, testimonial / TC / character certificates with sequential numbers, revoke, ID card data, student documents | ✅ | PDF files come in B7 (screens print cleanly) |
+| Tests | ✅ | 307 Pest tests |
 
 ### B4 (built, committed locally) ✅
 
@@ -67,11 +77,14 @@ None. B4 is built and committed locally; waiting for the owner's "start" for B5.
 
 ## 5. Pending Tasks
 
-Batch order (`docs/plan.md`): B5 Exams + Results + Certificates · B6 Fees + Salary + Events · B7 Online exam + Reports (dompdf, Excel) + public API · B8 public website + hardening + final report.
+Batch order (`docs/plan.md`): B6 Fees + Salary + Events · B7 Online exam + Reports (dompdf, Excel) + public API · B8 public website + hardening + final report.
 
 Deliberately deferred: tables are added by the batch that first needs them (`number_sequences` and the later batches' tables are still to come); avatars are stored on the public disk, documents on the private disk.
 
 ## 6. Known Issues
+
+- B5: marks and GPA rules treat only the total pass mark (no separate written/MCQ pass marks) — confirm with the institution.
+- B5: a database that already exists needs the new `exams.*`, `results.*` and `certificates.*` permissions ticked, and `php artisan db:seed --class=ExamSeeder` for exam types, the grade scale and templates.
 
 - `.gitignore` excludes `CLAUDE.md`, `AGENTS.md`, `.claude/`, `.mcp.json`, `boost.json`, so the Claude configuration here is local-only unless the ignore rules change.
 - `.github/workflows/tests.yml` targets GitHub but the remote is GitLab.
@@ -105,6 +118,7 @@ Deliberately deferred: tables are added by the batch that first needs them (`num
 | 2026-12-09 | **B2 built:** academic setup, teachers (+documents, leave), class routine (+substitutions/cancellations), teacher panel API; new permissions in `config/permissions.php`; seeders (demo teachers, classes, routine); 76 more tests (155 total); `docs/api-spec.md` §3A. Smoke testing against the live API found and fixed a bug: auto-generated teacher employee IDs collided with seeded/hand-entered ones (`TeacherService::nextEmployeeId()` now skips used numbers; regression test added). | `app/**`, `database/**`, `routes/api.php`, `config/permissions.php`, `lang/**`, `tests/**`, `docs/api-spec.md` |
 | 2026-12-09 | **B3 built:** students, admission applications, promotion, guardians + parent panel API, student/teacher attendance, notices with scheduling, e-mail infrastructure (logs, retry, failed jobs, compose); new permissions (students, guardians, attendance, communication); 62 more tests (217 total); `docs/api-spec.md` §3B. Tests found one bug (teacher attendance re-save hit the unique key on SQLite), fixed with `TeacherAttendanceService::upsert`. | `app/**`, `database/**`, `routes/api.php`, `config/**`, `lang/**`, `resources/views/mail/**`, `tests/**`, `docs/api-spec.md` |
 | 2026-12-10 | **B4 built:** lessons, homework, student panel API, student leave, complaints, messages, meetings, class notices; permissions `lessons.*`, `students.leaves.*`, `communication.{complaints,meetings}.*`; demo seeders (student login `student1@school.test`); app time zone fixed to `Asia/Dhaka`; catalog delete guards cover the new tables; 31 more tests (248 total); `docs/api-spec.md` §3C. | `app/**`, `database/**`, `routes/**`, `config/**`, `lang/**`, `tests/**`, `docs/**` |
+| 2026-12-10 | **B5 built:** exams, marks, results and GPA, certificates, ID cards; permissions `exams.*`, `results.*`, `certificates.*`; `ExamSeeder` (reference data) and `ExamDemoSeeder`; 59 more tests (307 total); `docs/api-spec.md` §3D. | `app/**`, `database/**`, `routes/**`, `config/permissions.php`, `lang/**`, `resources/views/mail/**`, `tests/**`, `docs/**` |
 | 2026-12-09 | Plan revision 2 / multi-language restore / design docs (docs only). | `docs/*.md`, `CLAUDE.md` |
 
 ## 9. Testing Status
@@ -113,6 +127,8 @@ Deliberately deferred: tables are added by the batch that first needs them (`num
 |---|---|---|
 | `php artisan test --compact` | 2026-12-09 | ✅ 217 passed (B1 79 + B2 76 + B3 62) |
 | B4: `pint --dirty`, `php artisan test --compact`, `phpstan analyse`, `migrate:fresh --seed` | 2026-12-10 | ✅ 248 tests · 0 PHPStan errors |
+| B5: `pint --dirty`, `php artisan test --compact`, `phpstan analyse`, `migrate:fresh --seed` | 2026-12-10 | ✅ 307 tests · 0 PHPStan errors |
+| B5 live smoke (MySQL + built Next app) | 2026-12-10 | ✅ every new page per role in `en`/`bn`; marks submit/verify/approve, exam setup, seat plan, results reopen→publish, certificate issue/revoke, grade scale through the UI forms |
 | B4 live smoke (MySQL + built Next app) | 2026-12-10 | ✅ every new page per role in `en`/`bn`; uploads, submit, grading, message reply, leave approval through the UI forms |
 | B3 re-run: `pint --dirty`, `php artisan test --compact`, `phpstan analyse` | 2026-12-10 | ✅ pass · 217 tests · 0 PHPStan errors |
 | B3 live API smoke (MySQL) + built Next app, per role | 2026-12-10 | ✅ reads and 403/404 rules; student and teacher attendance saved twice; notice attachment upload/download. `.env` mail is a Mailtrap sandbox; delivery was not checked there |
@@ -124,6 +140,6 @@ Deliberately deferred: tables are added by the batch that first needs them (`num
 
 ## 10. Next Steps
 
-1. Owner reviews B4 (both repos committed locally on `himel`, not pushed) and says **"start"** for B5.
-2. B5: Exams (§9) + Results and grading (§10) + Certificates and ID cards (§17).
+1. Owner reviews B5 (both repos committed locally on `himel`, not pushed) and says **"start"** for B6.
+2. B6: Fees (§12) + Salary (§13) + Events (§18).
 3. On an existing database: tick the new permissions in the Roles & permissions matrix (see §6).

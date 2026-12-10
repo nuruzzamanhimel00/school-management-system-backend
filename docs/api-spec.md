@@ -405,6 +405,113 @@ Thread `unread` is a count, contacts also carry `name_bn`, and creating or reply
 | `GET teacher/class-notices` · `POST teacher/class-notices` `{section_id, title, title_bn?, body, body_bn?}` · `DELETE teacher/class-notices/{id}` | teacher's own sections; published at once, no e-mail; `Notice` shape |
 
 
+## 3D. B5 contract — exams, marks, results, certificates
+
+Conventions as in 3C: paginated lists are `{data, meta}`, everything else `{data}`; create → 201, delete → 204; business errors are `DomainException` with a `code`; someone else's record is 404. `Ref` = `{id, name, name_bn}`; `Section` = the existing SectionBrief. **Marks, points and GPA are strings** (`"72.00"`, `"4.50"`); dates `YYYY-MM-DD`; `start_time` `HH:MM`.
+
+Statuses: exam `draft → scheduled → published`; marks `draft → submitted → verified → approved`; result `draft → approved → published`.
+
+Out of scope here: PDF files (the screens are print-friendly; dompdf arrives in B7).
+
+### 3D.1 Exam types and exams (`/admin`, `exams.setup.*`)
+
+| Method & path | Request → response |
+|---|---|
+| `GET\|POST /exam-types`, `PUT\|DELETE /exam-types/{id}`, `GET /options/exam-types` | `{name, name_bn?, code, sort_order?, is_active?}`; delete blocked while exams use it (`in_use`) |
+| `GET /exams` (`search`, `filter[academic_session_id\|exam_type_id\|status]`), `GET /options/exams` | Exam |
+| `POST /exams`, `PUT /exams/{id}` | `{academic_session_id, exam_type_id, name, name_bn?, start_date, end_date, class_ids[]}`; name unique per session among live exams. Session cannot change after subjects exist; a class with subjects cannot be removed (`exam_class_in_use`) |
+| `GET /exams/{id}` · `DELETE /exams/{id}` (`exams.setup.delete`; `exam_has_marks` once marks exist) | Exam |
+| `POST /exams/{id}/status` | `{status: draft\|scheduled}`; `scheduled` needs at least one subject (`exam_no_subjects`); back to `draft` only while no marks exist |
+| `GET /exams/{id}/subjects` (`filter[school_class_id]`) | list of ExamSubject |
+| `GET /exams/{id}/subjects/defaults?school_class_id=` | suggested rows from class-subjects: `[{subject: Ref, total_marks, pass_marks}]` (100/33 when unset) |
+| `PUT /exams/{id}/subjects` | `{school_class_id, subjects: [{subject_id, exam_date?, start_time?, duration_minutes?, classroom_id?, total_marks, pass_marks, written_max?, mcq_max?, practical_max?, viva_max?, assignment_max?, attendance_max?}]}` replaces that class's rows. Component maxima must add up to `total_marks` (all zero ⇒ `written_max = total_marks`); `pass_marks ≤ total_marks`; date inside the exam dates; two subjects of one class cannot overlap (`exam_time_clash`); a room cannot hold two overlapping papers of different time slots (`exam_room_clash` when the same classroom overlaps for the same class or another exam). Removing a subject that has marks → `exam_subject_has_marks`; component maxima cannot drop below entered marks |
+| `GET /exams/{id}/seat-plan` (`classroom_id?`) | `[{id, classroom: {id, name, room_no}, seat_no, student: {id, name, name_bn, student_uid}, class: Ref, section: Section, roll_no}]` |
+| `POST /exams/{id}/seat-plan/generate` · `DELETE /exams/{id}/seat-plan` (`exams.setup.update`) | `{school_class_ids[], classroom_ids[]}` fills rooms in order up to `capacity` (a room without capacity → `classroom_no_capacity`); replaces the plan of those classes; `not_enough_seats` |
+| `GET\|POST /exams/{id}/invigilators`, `DELETE /exams/{id}/invigilators/{invigilator}` | `{classroom_id, teacher_id, date, exam_subject_id?}`; a teacher cannot be in two rooms at an overlapping time (`invigilator_clash`; without times, the same date clashes) |
+
+**Exam** = `{id, name, name_bn, exam_type: Ref, academic_session: {id, name}, start_date, end_date, status, classes: Ref[], subjects_count?, created_at}`.
+**ExamSubject** = `{id, exam_id, class: Ref, subject: {id, name, name_bn, code}, exam_date, start_time, duration_minutes, classroom: {id, name, room_no}|null, total_marks, pass_marks, written_max, mcq_max, practical_max, viva_max, assignment_max, attendance_max}`.
+
+### 3D.2 Marks (`{staff}` = `admin` with `exams.marks.*`, or `teacher`)
+
+| Method & path | Notes |
+|---|---|
+| `GET {staff}/marks/exams` | exams that are `scheduled` or `published`, newest first (a teacher only gets exams with papers of their subjects): `[{id, name, name_bn, status}]` |
+| `GET {staff}/marks/papers?exam_id=` | `[{exam_subject: ExamSubject, section: Section, candidates, entered, status: none\|draft\|submitted\|verified\|approved\|mixed}]`, one row per paper and section; a teacher only gets sections and subjects they are assigned to in the current session |
+| `GET {staff}/marks/grid?exam_subject_id=&section_id=` | `{exam: {id, name, name_bn, status}, exam_subject, section, status, can_edit, students: [{student_enrollment_id, student_id, name, name_bn, student_uid, roll_no, written, mcq, practical, viva, assignment, attendance, total, is_absent, status}]}`; a student without a mark has `status: null` |
+| `PUT {staff}/marks` | `{exam_subject_id, section_id, submit?: bool, marks: [{student_enrollment_id, is_absent?, written?, mcq?, practical?, viva?, assignment?, attendance?}]}` → grid. A component above its maximum, or sent for a component whose maximum is 0, is a `422`; absent ⇒ no components, total 0. `submit: true` requires every candidate to be entered or absent (`marks_incomplete`) |
+| `POST admin/marks/verify\|approve\|reopen` | `{exam_subject_id, section_id}` → grid. verify (`exams.marks.verify`): submitted → verified; approve (`exams.marks.approve`): verified → approved; reopen (`exams.marks.approve`): any → draft. `marks_wrong_status` when there is nothing in the required status |
+
+Teachers (`teacher/marks`) may edit only `draft` rows of their own papers (`marks_locked`, `not_your_subject`). Admins with `exams.marks.update` may edit `draft` and `submitted`. A `published` exam is locked for everyone (`exam_published`) until its results are reopened; a `draft` exam takes no marks (`exam_not_scheduled`). Candidates = `App\Services\Exams\ExamCandidates`. Every status change is logged.
+
+### 3D.3 Exam routine in the panels (only `scheduled` and `published` exams)
+
+| Method & path | Response |
+|---|---|
+| `GET student/exams` · `GET parent/children/{child}/exams` | `[{id, name, name_bn, status, start_date, end_date, papers: [{subject: {id,name,name_bn,code}, exam_date, start_time, duration_minutes, classroom: {name, room_no}|null, total_marks, pass_marks}], seat: {classroom: {name, room_no}, seat_no}|null}]` — only the child's own class and subjects |
+| `GET teacher/exams` | invigilation duties: `[{id, exam: Ref, date, start_time, duration_minutes, classroom: {name, room_no}, subject: Ref|null}]` |
+
+### 3D.4 Grade scales (`/admin/grade-scales`, `results.grading.*`)
+
+`GET` (list), `GET/{id}`, `POST`, `PUT/{id}`, `DELETE/{id}`: `{name, is_default?, optional_subject_threshold_point, is_active?, ranges: [{grade, min_percent, max_percent, grade_point, remark?}]}`. Ranges must not overlap, must start at 0 and reach 100, gaps larger than 0.01 are rejected, and at least one range has point 0 and one has a point above 0. Exactly one scale is the default. A scale used by results cannot be changed or deleted (`grade_scale_in_use`; renaming and the default flag stay editable).
+
+### 3D.5 Calculation rules (pure `GradeCalculator`)
+
+* percent = total / full marks × 100, truncated to 2 decimals; the band is the highest `min_percent ≤ percent`.
+* A paper passes when the student is present and total ≥ `pass_marks`; a failed paper is `F` / 0.00. A passed paper whose band has point 0 gets the lowest passing band.
+* GPA = (Σ compulsory points + max(0, fourth-subject point − threshold)) / number of compulsory subjects, rounded to 2 decimals and capped at the scale's top point. Only the enrollment's **fourth** subject is optional; failing it does not fail the student.
+* Any failed or absent compulsory paper ⇒ GPA 0.00, grade `F`, `fail` (`absent` when every paper was missed).
+* Overall grade = the highest band whose point ≤ GPA.
+* Positions: passed students only, by GPA then total marks, ties share a position (1, 1, 3): within class, section, and class + group (null without a group).
+
+### 3D.6 Results (`/admin/results`, `results.processing.*`)
+
+| Method & path | Notes |
+|---|---|
+| `GET /results/exams` | `scheduled`/`published` exams: `[{id, name, name_bn, status, academic_session: {id,name}, classes: Ref[]}]` |
+| `GET /results/{exam}/summary` | `[{class: Ref, candidates, processed, passed, failed, absent, status: none\|draft\|approved\|published, pending: [{subject: Ref, section: Section, status}]}]` |
+| `POST /results/{exam}/process` (`create`) | `{school_class_id?}`; every paper of every candidate must be `approved` (`marks_not_approved`), replaces draft/approved rows, needs a default scale (`no_grade_scale`); `exam_published` if already published |
+| `POST /results/{exam}/approve` (`approve`) | draft → approved (`results_not_processed`) |
+| `POST /results/{exam}/publish` (`publish`) | every exam class must be approved (`results_not_approved`); results → published, exam → published, e-mails queued to students and guardians who accept e-mail |
+| `POST /results/{exam}/reopen` (`publish`) | `{reason}`; results → draft, exam → scheduled; logged with the reason |
+| `GET /results/{exam}` (`filter[school_class_id\|section_id\|result_status]`, `search`) | paginated ResultBrief |
+| `GET /results/{exam}/merit-list?school_class_id=&section_id=&academic_group_id=` | ResultBrief ordered by position (passed students) |
+| `GET /results/records/{id}` | Marksheet |
+| `GET /results/students/{student}` | ResultBrief history of one student (all statuses) |
+
+**ResultBrief** = `{id, exam: {id, name, name_bn}, student: {id, name, name_bn, student_uid}, roll_no, class: Ref, section: Section, group: Ref|null, total_marks, gpa, grade, result_status, failed_subject_count, class_position, section_position, group_position, status, published_at}`.
+**Marksheet** = ResultBrief + `{academic_session: {id,name}, subjects: [{subject: {id,name,name_bn,code}, is_optional, is_absent, full_marks, total_marks, components: {written, mcq, practical, viva, assignment, attendance}, grade, grade_point, is_pass}], institution: {name, name_bn, address, phone, email}}`.
+
+Panels (published results only, anything else 404): `GET student/results`, `GET student/results/{id}`, `GET parent/children/{child}/results`, `GET parent/children/{child}/results/{id}`; `GET teacher/results/exams` and `GET teacher/results?exam_id=&section_id=` (published, sections the teacher is assigned to in the exam's session).
+
+### 3D.7 Certificates and ID cards
+
+| Method & path | Notes |
+|---|---|
+| `GET\|POST /admin/certificate-templates`, `GET\|PUT\|DELETE /admin/certificate-templates/{id}` (`certificates.templates.*`) | `{type, name, title, title_bn?, body, body_bn?, signatory_title?, is_active?}`; plain text with `{{placeholders}}` (unknown placeholder → 422); delete blocked once used (`in_use`). `GET /admin/certificate-templates/placeholders` → `{type: [names]}` |
+| `GET /admin/certificates` (`filter[type\|status]`, `search` = number or holder name) · `GET /admin/certificates/{id}` (`certificates.issued.read`) | Certificate |
+| `POST /admin/certificates` (`certificates.issued.create`) | `{certificate_template_id, subject_type: student\|teacher, subject_id, issued_date, transfer_reason?, destination_school?, remarks?}`; number `TC-2026-0001` / `TST-…` / `CHR-…` from `NumberGenerator`; the rendered text is stored. Testimonial, TC and character certificates are for students. TC needs an outward transfer (`student_not_transferred`), one live TC per student (`certificate_exists`) and sets `student_transfers.certificate_id` |
+| `POST /admin/certificates/{id}/revoke` (`certificates.issued.update`) | `{reason}`; no delete |
+| `GET /admin/id-cards/students?section_id=\|student_id=` · `GET /admin/id-cards/teachers?teacher_id=` (`certificates.id_cards.read`) | `{institution, cards: [{id, name, name_bn, id_no, class?, section?, roll_no?, session?, designation?, blood_group, phone, photo_url}]}` |
+| `GET student/certificates`, `GET student/certificates/{id}`, `GET student/id-card`, `GET teacher/id-card`, `GET parent/children/{child}/certificates`, `GET parent/children/{child}/certificates/{id}` | own, `issued` only; id-card = `{institution, cards: [one]}` |
+| `GET student/documents`, `GET student/documents/{id}/download` | the student's own uploaded documents (existing DocumentResource) |
+
+**Certificate** = `{id, certificate_no, type, status, issued_date, holder: {type, id, name, name_bn, id_no}, title, title_bn, body, body_bn, signatory_title, revoked_reason, institution}`.
+
+### 3D.8 B5 implementation notes (what the code does beyond the contract above)
+
+Status: **implemented in B5**.
+
+* State errors are `409`, input errors `422`, `not_your_subject` `403`. Further codes: `exam_session_locked`, `exam_class_invalid`, `exam_not_scheduled`, `class_not_in_exam`, `no_candidates`, `results_outdated` (marks changed after processing), `grade_scale_default_required`, `section_not_found`, `template_not_issuable`, `template_inactive`, `students_only`, `already_revoked`. `exam_published` also blocks exam edits, delete, status, seat plan and invigilators.
+* Exam dates that would leave a paper outside them → `422` on `start_date`. A paper's subject must be one of the class's class-subjects. Two papers of a class may overlap only when their subjects belong to different groups. A room is shared only by papers of the same exam with an identical date, start and duration; a paper without a start time is not checked.
+* Invigilator = `{id, exam_id, date, classroom, teacher, exam_subject: {id, subject, class, start_time, duration_minutes}|null}`; the date must be inside the exam and match the paper's date.
+* `PUT {staff}/marks`: a locked row anywhere in the payload rejects the whole save (`marks_locked`), so send editable rows only. A row with nothing entered deletes its draft. A submitted row cannot be left incomplete.
+* Reopening marks deletes that class's unpublished results. A teacher's marks screens cover current-session exams only; `teacher/exams` returns at most 200 duties, newest first.
+* `process`, `approve`, `publish` and `reopen` return the per-class summary. `GET admin/grade-scales` is paginated and each scale has `in_use`. A scale is also rejected when a higher mark range has a lower point.
+* A student whose only paper is the fourth subject is graded on it as a normal paper.
+* ID cards: `class` is `{id, name, name_bn}`, `section` and `session` are `{id, name}`.
+* New e-mail type `result_published`.
+
 ## 4. Endpoint catalogue by module
 
 `{r}` = resource CRUD (`index, store, show, update, destroy`). All under `/api/v1`. Permission names follow `trd.md` §5.

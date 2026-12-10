@@ -3,6 +3,7 @@
 namespace App\Services\Mail;
 
 use App\Enums\AttendanceStatus;
+use App\Enums\ResultStatus;
 use App\Enums\SystemRole;
 use App\Exceptions\DomainException;
 use App\Mail\AccountCreatedMail;
@@ -10,8 +11,10 @@ use App\Mail\AdmissionConfirmationMail;
 use App\Mail\AttendanceSummaryMail;
 use App\Mail\GenericMail;
 use App\Mail\NoticeMail;
+use App\Mail\ResultPublishedMail;
 use App\Mail\StudentAbsentMail;
 use App\Models\EmailLog;
+use App\Models\ExamResult;
 use App\Models\Notice;
 use App\Models\Student;
 use App\Models\StudentAttendance;
@@ -28,7 +31,7 @@ use Illuminate\Support\Facades\Password;
  */
 class MailFactory
 {
-    public const TYPES = ['account_created', 'admission_confirmation', 'student_absent', 'attendance_summary', 'notice', 'generic'];
+    public const TYPES = ['account_created', 'admission_confirmation', 'student_absent', 'attendance_summary', 'notice', 'generic', 'result_published'];
 
     public function __construct(private readonly SettingsRepository $settings) {}
 
@@ -46,6 +49,7 @@ class MailFactory
             'attendance_summary' => __('mail.attendance_summary.subject', ['name' => (string) ($payload['student_name'] ?? ''), 'month' => (string) ($payload['month'] ?? '')], $locale),
             'notice' => (string) ($locale === 'bn' && ! empty($payload['title_bn']) ? $payload['title_bn'] : ($payload['title'] ?? __('mail.notice.subject', [], $locale))),
             'generic' => (string) ($payload['subject'] ?? ''),
+            'result_published' => __('results.mail.subject', ['exam' => $this->localized($payload, 'exam_name', $locale), 'name' => $this->localized($payload, 'student_name', $locale)], $locale),
             default => throw new DomainException("Unknown e-mail type [$type].", 'unknown_email_type', 500),
         };
     }
@@ -62,6 +66,7 @@ class MailFactory
             'attendance_summary' => $this->attendanceSummary($log, $payload, $school),
             'notice' => $this->notice($log, $payload, $school),
             'generic' => new GenericMail((string) ($payload['subject'] ?? ''), (string) ($payload['body'] ?? ''), $school),
+            'result_published' => $this->resultPublished($log, $payload, $school),
             default => throw new DomainException("Unknown e-mail type [{$log->type}].", 'unknown_email_type', 500),
         };
 
@@ -165,6 +170,41 @@ class MailFactory
             body: $bn && $notice->body_bn ? $notice->body_bn : $notice->body,
             school: $school,
         );
+    }
+
+    /**
+     * Nothing is sent once the result has been reopened: the log keeps the reason.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private function resultPublished(EmailLog $log, array $payload, string $school): ResultPublishedMail
+    {
+        $result = ExamResult::query()->with(['exam', 'student'])->findOrFail((int) $payload['result_id']);
+
+        if ($result->status !== ResultStatus::Published) {
+            throw new DomainException(__('results.not_published'), 'results_not_published');
+        }
+
+        $bn = $log->locale === 'bn';
+
+        return new ResultPublishedMail(
+            examName: $bn && $result->exam->name_bn ? $result->exam->name_bn : $result->exam->name,
+            studentName: $bn && $result->student->name_bn ? $result->student->name_bn : $result->student->name,
+            gpa: $result->gpa,
+            grade: $result->grade,
+            outcome: __('results.outcome.'.$result->result_status->value, [], $log->locale),
+            classPosition: $result->class_position,
+            loginUrl: rtrim((string) config('app.frontend_url'), '/').'/'.$log->locale.'/login',
+            school: $school,
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function localized(array $payload, string $key, string $locale): string
+    {
+        return (string) ($locale === 'bn' && ! empty($payload[$key.'_bn']) ? $payload[$key.'_bn'] : ($payload[$key] ?? ''));
     }
 
     private function school(): string

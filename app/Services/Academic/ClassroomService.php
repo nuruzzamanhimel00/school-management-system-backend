@@ -36,7 +36,7 @@ class ClassroomService extends CatalogService
 
     protected function usage(Model $model): array
     {
-        return $this->usedBy($model, ['sections' => ['classroom_id', 'sections'], 'class_routines' => ['classroom_id', 'routines']]);
+        return $this->usedBy($model, ['sections' => ['classroom_id', 'sections'], 'class_routines' => ['classroom_id', 'routines'], 'exam_subjects' => ['classroom_id', 'exams'], 'exam_seat_plans' => ['classroom_id', 'seat plans'], 'exam_invigilators' => ['classroom_id', 'invigilation']]);
     }
 
     protected function optionLabel(Model $model): array

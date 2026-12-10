@@ -44,6 +44,7 @@ class SectionService extends CatalogService
     protected function usage(Model $model): array
     {
         return $this->usedBy($model, [
+            'exam_results' => ['section_id', 'results'],
             'lesson_sections' => ['section_id', 'lessons'],
             'homeworks' => ['section_id', 'homework'],
             'class_teacher_assignments' => ['section_id', 'class teachers'],

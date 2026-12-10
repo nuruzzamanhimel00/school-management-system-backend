@@ -281,4 +281,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
     require __DIR__.'/api/learning.php';
     require __DIR__.'/api/engagement.php';
+    require __DIR__.'/api/exams.php';
+    require __DIR__.'/api/results.php';
+    require __DIR__.'/api/certificates.php';
 });

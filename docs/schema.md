@@ -118,8 +118,8 @@ Homework attachments and submission files → `documents`.
 
 | Table | Columns / rules |
 |---|---|
-| `exam_types` | name U, code U, sort_order, is_active, ts (seed: Class Test, Weekly, Monthly, Half Yearly, Annual, Pre-Test, Test, Model Test, Practical, Viva) |
-| `exams` | academic_session_id, exam_type_id, name, start_date, end_date, status (draft/scheduled/ongoing/marks_entry/completed/published), cb, ts, sd; U(academic_session_id,name) |
+| `exam_types` | name U, name_bn null, code U, sort_order, is_active, ts (seed: Class Test, Weekly, Monthly, Half Yearly, Annual, Pre-Test, Test, Model Test, Practical, Viva) |
+| `exams` | academic_session_id, exam_type_id, name, name_bn null, start_date, end_date, status (draft/scheduled/published), cb, ts, sd; name unique per session among live rows (validation) |
 | `exam_classes` | exam_id FK(cascade), school_class_id FK; U(pair) |
 | `exam_subjects` | exam_id FK(cascade), school_class_id FK, subject_id FK, exam_date null, start_time null, duration_minutes null, classroom_id FK null, total_marks, pass_marks, written_max/mcq_max/practical_max/viva_max/assignment_max/attendance_max (default 0), ts; U(exam_id,school_class_id,subject_id) |
 | `exam_seat_plans` | exam_id, classroom_id, student_id, seat_no; U(exam_id,student_id), U(exam_id,classroom_id,seat_no) |
@@ -128,14 +128,14 @@ Homework attachments and submission files → `documents`.
 | `grade_scales` | name, is_default bool, optional_subject_threshold_point decimal(3,2) default 2.00, is_active, ts |
 | `grade_ranges` | grade_scale_id FK(cascade), grade string(4), min_percent decimal(5,2), max_percent decimal(5,2), grade_point decimal(3,2), remark null; U(grade_scale_id,grade) |
 | `exam_results` | exam_id, student_enrollment_id FK, student_id, school_class_id, section_id, academic_group_id null, grade_scale_id, total_marks decimal, gpa decimal(3,2), grade string(4), result_status (pass/fail/absent), failed_subject_count, class_position null, section_position null, group_position null, status (draft/approved/published), approved_by/at null, published_at null, ts; U(exam_id,student_enrollment_id); idx(exam_id,school_class_id,gpa) |
-| `exam_result_subjects` | exam_result_id FK(cascade), subject_id, is_optional bool, total_marks decimal, grade, grade_point, is_pass bool; U(exam_result_id,subject_id) |
+| `exam_result_subjects` | exam_result_id FK(cascade), subject_id, is_optional bool, is_absent bool, full_marks decimal, total_marks decimal, grade, grade_point, is_pass bool; U(exam_result_id,subject_id) |
 
 ## 10. Certificates (B5)
 
 | Table | Columns / rules |
 |---|---|
-| `certificate_templates` | type (student_id_card/teacher_id_card/testimonial/transfer_certificate/character_certificate), name, body (html with placeholders), is_active, ts |
-| `certificates` | certificate_template_id FK, type, certificate_no U, subject_type, subject_id (Student/Teacher), issued_date, issued_by FK, data json, status (issued/revoked), ts; idx(subject_type,subject_id) |
+| `certificate_templates` | type (student_id_card/teacher_id_card/testimonial/transfer_certificate/character_certificate), name, title, title_bn null, body (plain text with placeholders, never HTML), body_bn null, signatory_title null, is_active, ts |
+| `certificates` | certificate_template_id FK, type, certificate_no U, subject_type, subject_id (Student/Teacher), issued_date, issued_by FK, data json, status (issued/revoked), revoked_reason null, revoked_at null, ts; idx(subject_type,subject_id) |
 
 ## 11. Fees, payments, expenses, salary (B6)
 
