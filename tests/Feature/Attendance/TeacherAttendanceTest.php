@@ -2,6 +2,7 @@
 
 use App\Enums\SystemRole;
 use App\Models\TeacherAttendance;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 
 beforeEach(function () {
@@ -74,4 +75,11 @@ it('builds the monthly teacher register', function () {
 
     $rows = collect($this->getJson('/api/v1/admin/attendance/teachers/monthly?month=2030-01')->assertOk()->json('data.teachers'))->keyBy('teacher_id');
     expect($rows[$a->id]['counts']['present'])->toBe(1)->and($rows[$a->id]['counts']['absent'])->toBe(1)->and($rows[$a->id]['percentage'])->toBe(50);
+});
+
+it('records check-ins in school time, not UTC', function () {
+    actingAsTeacher();
+    $this->travelTo(Carbon::parse('2030-01-08 02:20:00', 'UTC'));
+
+    $this->postJson('/api/v1/teacher/attendance/check-in')->assertOk()->assertJsonPath('data.check_in_at', '08:20')->assertJsonPath('data.late_minutes', 20);
 });

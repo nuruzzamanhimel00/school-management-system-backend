@@ -197,6 +197,11 @@ return [
                 'label_bn' => 'পদোন্নতি',
                 'actions' => ['read', 'create'],
             ],
+            'leaves' => [
+                'label_en' => 'Student leave',
+                'label_bn' => 'শিক্ষার্থীর ছুটি',
+                'actions' => ['read', 'update'],
+            ],
         ],
     ],
 
@@ -253,6 +258,33 @@ return [
                 'label_bn' => 'ব্যর্থ ইমেইল জব',
                 'actions' => ['read', 'update', 'delete'],
             ],
+            'complaints' => [
+                'label_en' => 'Complaints & feedback',
+                'label_bn' => 'অভিযোগ ও মতামত',
+                'actions' => ['read', 'update'],
+            ],
+            'meetings' => [
+                'label_en' => 'Parent-teacher meetings',
+                'label_bn' => 'অভিভাবক-শিক্ষক সভা',
+                'actions' => ['read', 'create', 'update', 'delete'],
+            ],
+        ],
+    ],
+
+    'lessons' => [
+        'label_en' => 'Lessons & homework',
+        'label_bn' => 'পাঠ ও বাড়ির কাজ',
+        'submodules' => [
+            'lessons' => [
+                'label_en' => 'Lessons',
+                'label_bn' => 'পাঠ',
+                'actions' => ['read', 'create', 'update', 'delete'],
+            ],
+            'homeworks' => [
+                'label_en' => 'Homework',
+                'label_bn' => 'বাড়ির কাজ',
+                'actions' => ['read', 'create', 'update', 'delete'],
+            ],
         ],
     ],
 
@@ -271,9 +303,9 @@ return [
     | Entries are permission names or fnmatch patterns such as 'academic.*' or 'teachers.*.read'.
     */
     'role_defaults' => [
-        'admin' => ['dashboard.overview.read', 'admins.accounts.read', 'settings.general.read', 'settings.general.update', 'academic.*', 'teachers.*', 'routines.*', 'students.*', 'guardians.*', 'attendance.*', 'communication.*'],
-        'principal' => ['dashboard.overview.read', 'academic.*.read', 'teachers.*.read', 'teachers.leaves.update', 'routines.*.read', 'students.*.read', 'guardians.*.read', 'attendance.*.read', 'communication.notices.read', 'communication.email_logs.read'],
-        'vice_principal' => ['dashboard.overview.read', 'academic.*.read', 'teachers.*.read', 'teachers.leaves.update', 'routines.*.read', 'students.*.read', 'guardians.*.read', 'attendance.*.read', 'communication.notices.read', 'communication.email_logs.read'],
+        'admin' => ['dashboard.overview.read', 'admins.accounts.read', 'settings.general.read', 'settings.general.update', 'academic.*', 'teachers.*', 'routines.*', 'students.*', 'guardians.*', 'attendance.*', 'communication.*', 'lessons.*'],
+        'principal' => ['dashboard.overview.read', 'academic.*.read', 'teachers.*.read', 'teachers.leaves.update', 'routines.*.read', 'students.*.read', 'guardians.*.read', 'attendance.*.read', 'communication.notices.read', 'communication.email_logs.read', 'communication.complaints.read', 'communication.meetings.read', 'students.leaves.update', 'lessons.*.read'],
+        'vice_principal' => ['dashboard.overview.read', 'academic.*.read', 'teachers.*.read', 'teachers.leaves.update', 'routines.*.read', 'students.*.read', 'guardians.*.read', 'attendance.*.read', 'communication.notices.read', 'communication.email_logs.read', 'communication.complaints.read', 'communication.meetings.read', 'students.leaves.update', 'lessons.*.read'],
         'accountant' => ['dashboard.overview.read', 'students.profiles.read', 'guardians.profiles.read'],
         'teacher' => [],
         'student' => [],

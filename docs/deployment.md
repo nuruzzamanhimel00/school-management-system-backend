@@ -64,7 +64,7 @@ Never commit `.env`. Seed credentials for the first Super Admin come from enviro
 8. `php artisan storage:link` (public website images only).
 9. Optimize: `php artisan config:cache route:cache view:cache event:cache`.
 10. Permissions: `storage` and `bootstrap/cache` writable by the PHP-FPM user.
-11. Nginx: root → `public/`, `try_files $uri $uri/ /index.php?$query_string`, client_max_body_size ≥ upload limit (e.g. 20M), deny dotfiles.
+11. Nginx: root → `public/`, `try_files $uri $uri/ /index.php?$query_string`, client_max_body_size ≥ upload limit (30M: a 20 MB lesson video, or five 5 MB homework files), PHP `upload_max_filesize` ≥ 20M and `post_max_size` ≥ 30M, deny dotfiles.
 
 ### Queue worker (Supervisor)
 ```ini

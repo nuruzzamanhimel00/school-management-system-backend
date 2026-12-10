@@ -278,4 +278,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('notices', [ParentNoticeController::class, 'index'])->name('notices.index');
         Route::get('notices/{id}/documents/{document}/download', [ParentNoticeController::class, 'download'])->whereNumber(['id', 'document'])->name('notices.documents.download');
     });
+
+    require __DIR__.'/api/learning.php';
+    require __DIR__.'/api/engagement.php';
 });

@@ -12,7 +12,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 
 /**
- * Leave applications (spec §3). Teachers apply and cancel their own; admins approve or reject.
+ * Teacher leave applications (spec §3). Teachers apply and cancel their own; admins approve or reject.
+ * Student leave shares the table and is handled by App\Services\Engagement\StudentLeaveService.
  */
 class LeaveService
 {
@@ -24,13 +25,13 @@ class LeaveService
      */
     public function paginate(array $filters, int $perPage, ?User $owner = null): LengthAwarePaginator
     {
-        $query = LeaveApplication::query()->with(['applicant', 'reviewer'])->latest('id');
+        $query = LeaveApplication::query()->with(['applicant', 'reviewer'])->where('applicant_role', 'teacher')->latest('id');
 
         if ($owner !== null) {
             $query->where('applicant_user_id', $owner->id);
         }
 
-        foreach (['status', 'applicant_role', 'leave_type'] as $column) {
+        foreach (['status', 'leave_type'] as $column) {
             if (! empty($filters[$column])) {
                 $query->where($column, $filters[$column]);
             }
@@ -54,7 +55,7 @@ class LeaveService
 
     public function find(int $id, ?User $owner = null): LeaveApplication
     {
-        $query = LeaveApplication::query()->with(['applicant', 'reviewer']);
+        $query = LeaveApplication::query()->with(['applicant', 'reviewer'])->where('applicant_role', 'teacher');
 
         if ($owner !== null) {
             $query->where('applicant_user_id', $owner->id);

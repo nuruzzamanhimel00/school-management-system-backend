@@ -106,7 +106,7 @@ Notice attachments → `documents`.
 | `topics` | chapter_id FK(cascade), title, sort_order, ts |
 | `lessons` | academic_session_id, school_class_id, subject_id, teacher_id, chapter_id null, topic_id null, title, description null, publish_at null, status (draft/scheduled/published/archived), cb, ts, sd; idx(school_class_id,subject_id,status) |
 | `lesson_sections` | lesson_id FK(cascade), section_id FK; U(pair) — empty set ⇒ whole class |
-| `lesson_materials` | lesson_id FK(cascade), type (pdf/document/image/video/youtube/drive/note/lecture_sheet), title, document_id FK null (uploaded), url null (links), sort_order, ts |
+| `lesson_materials` | lesson_id FK(cascade), type (pdf/document/image/video/youtube/drive/note/lecture_sheet), title, body text null (notes), document_id FK null (uploaded), url null (links), sort_order, ts |
 | `lesson_downloads` | lesson_material_id FK, student_id FK null, user_id FK, downloaded_at |
 | `lesson_completions` | lesson_id FK, student_id FK, completed_at; U(lesson_id,student_id) |
 | `homeworks` | academic_session_id, school_class_id, section_id FK null, subject_id, teacher_id, type (homework/assignment), title, description null, total_marks null, due_at, allow_late bool, publish_at null, status (draft/published/closed), ts, sd |

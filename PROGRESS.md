@@ -29,7 +29,17 @@ PHP 8.3 (local 8.3.10) · Laravel 13.46.0 · Laravel Sanctum 4 (Bearer tokens) �
 
 ## 4. In-Progress Modules
 
-None. B3 is built and committed locally; waiting for the owner's "start" for B4.
+None. B4 is built and committed locally; waiting for the owner's "start" for B5.
+
+### B4 (built, committed locally) ✅
+
+| Item | Status | Notes |
+|---|---|---|
+| Chapters, topics, lessons, materials (upload / YouTube / Drive / note), scheduling, section access, download and completion tracking | ✅ | teachers limited to their assigned class + subject + section |
+| Homework: create, attachments, student submit/resubmit with files, late flag, grading | ✅ | |
+| Student panel API (`/student/*`) + parent routine, teachers, events | ✅ | |
+| Student leave (student/guardian apply; class teacher or office reviews), complaints, parent–teacher messages, meetings, teacher class notices | ✅ | teacher-leave endpoints now return teacher applications only |
+| Tests | ✅ | 248 Pest tests |
 
 ### B3 (built, committed locally) ✅
 
@@ -57,7 +67,7 @@ None. B3 is built and committed locally; waiting for the owner's "start" for B4.
 
 ## 5. Pending Tasks
 
-Batch order (`docs/plan.md`): B4 Lessons/homework + panels · B5 Exams + Results + Certificates · B6 Fees + Salary + Events · B7 Online exam + Reports (dompdf, Excel) + public API · B8 public website + hardening + final report.
+Batch order (`docs/plan.md`): B5 Exams + Results + Certificates · B6 Fees + Salary + Events · B7 Online exam + Reports (dompdf, Excel) + public API · B8 public website + hardening + final report.
 
 Deliberately deferred: tables are added by the batch that first needs them (`number_sequences` and the later batches' tables are still to come); avatars are stored on the public disk, documents on the private disk.
 
@@ -69,11 +79,13 @@ Deliberately deferred: tables are added by the batch that first needs them (`num
 - Legacy starter code (Inertia pages, Wayfinder) remains; the starter `ExampleTest`s were deleted (they needed a Vite build) but `tests/Pest.php` still has the starter stubs (`toBeOne`, `something()`) next to our helpers.
 - Mail delivery (reset-password notification, SMTP) has been tested with the log/array mailer only. **UNVERIFIED** against a real SMTP server.
 - B3: the public online admission form and the tracking-token endpoint belong to the public API (B7/B8); B3 covers applications entered and reviewed by the office.
-- B3: existing roles do not get the new B3 permissions automatically — re-run `php artisan db:seed` (or tick them in the Roles & permissions matrix).
+- 2026-12-10: the app time zone is now `Asia/Dhaka` (was UTC). Times typed on the screens and teacher check-ins were being read/recorded 6 hours off. Add `APP_TIMEZONE=Asia/Dhaka` to existing `.env` files (it is also the config default).
 - B3: the scheduler (`php artisan schedule:work` or a cron entry) and a queue worker (`php artisan queue:work`) must run for scheduled notices and queued e-mail in a real deployment. UNVERIFIED outside tests.
 - 2026-12-10: the admin notice list now includes `documents`, so users with read-only notice access can download attachments.
 - A `date` column compared with a plain `'Y-m-d'` string can miss on SQLite (tests) because Eloquent stores a time part; use `whereDate` for lookups (fixed in `TeacherAttendanceService::upsert`).
 - Roles are assigned through the admin create/update endpoints (`roles: [id]`, integers), not a separate endpoint.
+
+- Existing databases: role defaults are applied only when a role is first created, so `db:seed` does **not** add new permissions to existing roles. Tick them in the Roles & permissions matrix (or `migrate:fresh --seed` on a development database).
 
 ## 7. Architecture & Integration
 
@@ -92,6 +104,7 @@ Deliberately deferred: tables are added by the batch that first needs them (`num
 | 2026-12-09 | **B1 built:** Sanctum + Spatie installed; migrations (user fields, role/permission metadata, settings, activity logs); services, controllers, requests, resources, middleware; seeders; en/bn lang files; 79 tests; `docs/api-spec.md` §3. | `app/**`, `routes/api.php`, `config/**`, `database/**`, `lang/**`, `tests/**`, `docs/api-spec.md` |
 | 2026-12-09 | **B2 built:** academic setup, teachers (+documents, leave), class routine (+substitutions/cancellations), teacher panel API; new permissions in `config/permissions.php`; seeders (demo teachers, classes, routine); 76 more tests (155 total); `docs/api-spec.md` §3A. Smoke testing against the live API found and fixed a bug: auto-generated teacher employee IDs collided with seeded/hand-entered ones (`TeacherService::nextEmployeeId()` now skips used numbers; regression test added). | `app/**`, `database/**`, `routes/api.php`, `config/permissions.php`, `lang/**`, `tests/**`, `docs/api-spec.md` |
 | 2026-12-09 | **B3 built:** students, admission applications, promotion, guardians + parent panel API, student/teacher attendance, notices with scheduling, e-mail infrastructure (logs, retry, failed jobs, compose); new permissions (students, guardians, attendance, communication); 62 more tests (217 total); `docs/api-spec.md` §3B. Tests found one bug (teacher attendance re-save hit the unique key on SQLite), fixed with `TeacherAttendanceService::upsert`. | `app/**`, `database/**`, `routes/api.php`, `config/**`, `lang/**`, `resources/views/mail/**`, `tests/**`, `docs/api-spec.md` |
+| 2026-12-10 | **B4 built:** lessons, homework, student panel API, student leave, complaints, messages, meetings, class notices; permissions `lessons.*`, `students.leaves.*`, `communication.{complaints,meetings}.*`; demo seeders (student login `student1@school.test`); app time zone fixed to `Asia/Dhaka`; catalog delete guards cover the new tables; 31 more tests (248 total); `docs/api-spec.md` §3C. | `app/**`, `database/**`, `routes/**`, `config/**`, `lang/**`, `tests/**`, `docs/**` |
 | 2026-12-09 | Plan revision 2 / multi-language restore / design docs (docs only). | `docs/*.md`, `CLAUDE.md` |
 
 ## 9. Testing Status
@@ -99,6 +112,8 @@ Deliberately deferred: tables are added by the batch that first needs them (`num
 | Check | Date | Result |
 |---|---|---|
 | `php artisan test --compact` | 2026-12-09 | ✅ 217 passed (B1 79 + B2 76 + B3 62) |
+| B4: `pint --dirty`, `php artisan test --compact`, `phpstan analyse`, `migrate:fresh --seed` | 2026-12-10 | ✅ 248 tests · 0 PHPStan errors |
+| B4 live smoke (MySQL + built Next app) | 2026-12-10 | ✅ every new page per role in `en`/`bn`; uploads, submit, grading, message reply, leave approval through the UI forms |
 | B3 re-run: `pint --dirty`, `php artisan test --compact`, `phpstan analyse` | 2026-12-10 | ✅ pass · 217 tests · 0 PHPStan errors |
 | B3 live API smoke (MySQL) + built Next app, per role | 2026-12-10 | ✅ reads and 403/404 rules; student and teacher attendance saved twice; notice attachment upload/download. `.env` mail is a Mailtrap sandbox; delivery was not checked there |
 | `vendor/bin/pint --test` | 2026-12-09 | ✅ pass |
@@ -109,7 +124,6 @@ Deliberately deferred: tables are added by the batch that first needs them (`num
 
 ## 10. Next Steps
 
-1. Owner reviews B3 (both repos committed locally on `himel`, not pushed) and says **"start"** for B4.
-2. B4: Lessons/homework (§7) + Student / Parent / Teacher panel features — API + Next.js screens.
-3. Existing role grants: roles created before B2/B3 don't automatically get the new permissions — re-run `php artisan db:seed` (or tick them in the Roles & permissions matrix) on an existing database.
-4. Decide whether to un-ignore `CLAUDE.md`/`.claude` so the setup is shared.
+1. Owner reviews B4 (both repos committed locally on `himel`, not pushed) and says **"start"** for B5.
+2. B5: Exams (§9) + Results and grading (§10) + Certificates and ID cards (§17).
+3. On an existing database: tick the new permissions in the Roles & permissions matrix (see §6).

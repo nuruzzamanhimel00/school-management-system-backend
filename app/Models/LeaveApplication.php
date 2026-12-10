@@ -23,6 +23,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $reviewed_at
  * @property string|null $review_note
  * @property Carbon|null $created_at
+ * @property-read Student|null $student
  */
 #[Fillable(['applicant_user_id', 'applicant_role', 'student_id', 'leave_type', 'from_date', 'to_date', 'days', 'reason', 'status', 'reviewed_by', 'reviewed_at', 'review_note'])]
 class LeaveApplication extends Model
@@ -41,6 +42,16 @@ class LeaveApplication extends Model
     public function applicant(): BelongsTo
     {
         return $this->belongsTo(User::class, 'applicant_user_id')->withTrashed();
+    }
+
+    /**
+     * Set for student leave (applied by the student or a guardian).
+     *
+     * @return BelongsTo<Student, $this>
+     */
+    public function student(): BelongsTo
+    {
+        return $this->belongsTo(Student::class)->withTrashed();
     }
 
     /**

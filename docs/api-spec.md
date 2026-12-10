@@ -289,6 +289,122 @@ A guardian account without a profile gets `403 guardian_profile_missing`. A guar
 - The public online admission form and tracking token endpoint are part of B7/B8 (public API); B3 only handles applications entered by the office and their review.
 - New role defaults: Admin gets every B3 permission; Principal and Vice Principal read students, guardians, attendance, notices and the e-mail log; Accountant reads student and guardian profiles. Existing databases keep their role grants — re-run the permission seeder (or tick the boxes in the matrix).
 
+## 3C. B4 contract — lessons, homework, Student panel, communication
+
+Conventions: paginated lists are `{data, meta}` (`?page&per_page`), everything else `{data}`; create → 201, delete → 204; business errors are `DomainException` with a `code`. `Class`/`Subject`/`Person` = `{id, name, name_bn}`; `Section` = the existing SectionBrief; attachments = the existing `DocumentResource`. `{staff}` = `admin` or `teacher`. Someone else's record is reported as 404.
+
+Teacher scope: lessons and homework only for a class + subject + section the teacher has a subject assignment for in the current session (`not_your_subject`, 403); teachers see and change only their own records.
+
+Dates: `due_at`, `publish_at` and `scheduled_at` without an offset are school time (`Asia/Dhaka`, `APP_TIMEZONE`).
+
+### 3C.1 Chapters and topics (`{staff}`)
+| Endpoint | Notes |
+|---|---|
+| `GET {staff}/chapters?school_class_id=&subject_id=` | not paginated; `Chapter` = `{id, school_class_id, subject_id, title, sort_order, topics: [{id, title, sort_order}]}`; teachers must send both filters |
+| `POST {staff}/chapters` `{school_class_id, subject_id, title, sort_order?}` · `PUT {staff}/chapters/{id}` `{title, sort_order?}` · `DELETE {staff}/chapters/{id}` | delete → 409 `in_use` while lessons use it |
+| `POST {staff}/chapters/{id}/topics` `{title, sort_order?}` · `PUT {staff}/topics/{id}` · `DELETE {staff}/topics/{id}` | |
+
+Admin permission: `lessons.lessons.{read,create,update,delete}`.
+
+Deleting a topic keeps its lessons (they stay in the chapter).
+
+### 3C.2 Lessons
+`Lesson` = `{id, title, description, status: draft|published|archived, state: draft|scheduled|published|archived, publish_at, created_at, school_class_id, subject_id, teacher_id, chapter_id, topic_id, class, subject, teacher, sections: Section[], chapter: {id,title}|null, topic: {id,title}|null, materials_count, completed_at (student/parent only), materials (detail only)}`. A future `publish_at` on a published lesson makes `state` = `scheduled`. Empty `sections` = whole class.
+
+`Material` = `{id, type: pdf|document|image|video|youtube|drive|note|lecture_sheet, title, url, body, file: {name, mime, size}|null, sort_order, downloads_count (staff only)}`.
+
+| Endpoint | Notes |
+|---|---|
+| `GET {staff}/lessons` | `?search&filter[school_class_id]&filter[subject_id]&filter[section_id]&filter[state]` |
+| `POST {staff}/lessons` · `PUT {staff}/lessons/{id}` | `{school_class_id, subject_id, teacher_id (admin only, required), section_ids[], chapter_id?, topic_id?, title, description?, status, publish_at?}`; for a teacher an empty `section_ids` means all of their assigned sections |
+| `GET` · `DELETE {staff}/lessons/{id}` | |
+| `POST {staff}/lessons/{id}/materials` (multipart) | `{type, title, file?, url?, body?}`. File required for pdf/document/image/video/lecture_sheet (max 20480 KB; pdf: pdf; document: pdf,doc,docx,ppt,pptx,xls,xlsx,txt; image: jpg,jpeg,png,webp; video: mp4,webm; lecture_sheet: pdf,doc,docx); `url` required for youtube (youtube.com, youtu.be) and drive (drive.google.com, docs.google.com), https only; note needs `body` or a file |
+| `DELETE {staff}/lessons/{id}/materials/{material}` · `GET …/{material}/download` | |
+| `GET {staff}/lessons/{id}/progress` | `[{student_id, name, name_bn, roll_no, section, completed_at, downloads}]` |
+| `GET student/lessons` `?search&filter[subject_id]` · `GET student/lessons/{id}` | published lessons for the student's class and section only |
+| `POST` · `DELETE student/lessons/{id}/complete` | idempotent; returns the lesson |
+| `GET student/lessons/{id}/materials/{material}/download` | recorded in `lesson_downloads` |
+| `GET parent/children/{child}/lessons` · `…/lessons/{id}` · `…/lessons/{id}/materials/{material}/download` | same visibility as the child |
+
+### 3C.3 Homework
+`Homework` = `{id, title, description, type: homework|assignment, total_marks, due_at, allow_late, status: draft|published|closed, state: draft|scheduled|published|closed, is_overdue, publish_at, created_at, school_class_id, section_id, subject_id, teacher_id, class, section|null, subject, teacher, documents[], submissions_count (staff only), submission (student/parent only: Submission|null)}`.
+`Submission` = `{id, submitted_at, body, is_late, status: submitted|checked|returned, marks, feedback, checked_at, documents[]}`.
+
+| Endpoint | Notes |
+|---|---|
+| `GET {staff}/homeworks` | `?search&filter[school_class_id]&filter[subject_id]&filter[section_id]&filter[status]&filter[type]` |
+| `POST {staff}/homeworks` · `PUT {staff}/homeworks/{id}` | `{school_class_id, section_id? (required for teachers), subject_id, teacher_id (admin only, required), type, title, description?, total_marks? (1–1000), due_at, allow_late, status, publish_at?}` |
+| `GET` · `DELETE {staff}/homeworks/{id}` | delete → 409 `in_use` once there are submissions |
+| `POST {staff}/homeworks/{id}/documents` (multipart `file`, `title?`) · `DELETE …/documents/{document}` · `GET …/documents/{document}/download` | 5 MB; pdf, jpg, jpeg, png, doc, docx |
+| `GET {staff}/homeworks/{id}/submissions` | every targeted student: `[{student_id, name, name_bn, roll_no, section, submission: Submission|null}]` |
+| `PUT {staff}/homeworks/{id}/submissions/{submission}` | `{status: checked|returned, marks? (≤ total_marks), feedback?}` |
+| `GET {staff}/homeworks/{id}/submissions/{submission}/documents/{document}/download` | |
+| `GET student/homeworks` `?filter[subject_id]&filter[pending]=1` · `GET student/homeworks/{id}` | published homework for the student's class and section |
+| `POST student/homeworks/{id}/submit` (multipart `body?`, `files[]?` max 5) | body or a file required; resubmitting is allowed until it is checked; 409 `homework_closed` (closed, or past due without `allow_late`), 409 `submission_locked` (already checked) |
+| `GET student/homeworks/{id}/documents/{document}/download` · `GET student/homeworks/{id}/submission/documents/{document}/download` | own submission only |
+| `GET parent/children/{child}/homeworks` · `…/homeworks/{id}` · `…/homeworks/{id}/documents/{document}/download` | read only |
+
+Admin permission: `lessons.homeworks.{read,create,update,delete}`.
+
+Homework and submission documents have no `download_url`; clients build the paths above. A resubmission replaces the text, and new files replace the old ones; marks are cleared and earlier feedback is kept. Extra 422 codes: `chapter_mismatch`, `topic_mismatch`, `section_class_mismatch`, `marks_too_high`.
+
+### 3C.4 Student panel and parent additions
+| Endpoint | Response |
+|---|---|
+| `GET student/dashboard` | `{student: {id,name,name_bn,student_uid,photo_url}, enrollment, today_routine: [], attendance: {month, percentage, counts}, pending_homework, notices: [], events: []}` |
+| `GET student/profile` | the student resource with `enrollment` and `guardians` (read only) |
+| `GET student/subjects` | `[{subject, is_optional, is_fourth, teachers: Person[]}]` |
+| `GET student/routine?date=` · `GET parent/children/{child}/routine?date=` | the same week shape as `GET teacher/routine`, for the section |
+| `GET student/attendance?month=YYYY-MM` | the same shape as `GET parent/children/{child}/attendance` |
+| `GET student/notices` · `…/notices/{id}/documents/{document}/download` | as the parent notice endpoints |
+| `GET student/events` · `GET parent/events` | `[{id, title, title_bn, description, type, start_date, end_date}]` (published, current and upcoming) |
+| `GET parent/children/{child}/teachers` | `[{teacher: Person, user_id, subjects: Subject[], is_class_teacher}]` |
+
+### 3C.5 Student leave
+`StudentLeave` = the existing leave resource plus `student: {id, name, name_bn, roll_no, section}`. Body `{leave_type, from_date, to_date, reason}`; overlaps → `leave_overlap`.
+
+| Endpoint | Notes |
+|---|---|
+| `GET` · `POST student/leave-applications` · `POST student/leave-applications/{id}/cancel` | own |
+| `GET` · `POST parent/leave-applications` (plus `student_id`) · `POST parent/leave-applications/{id}/cancel` | linked children only |
+| `GET teacher/student-leaves` `?filter[status]` · `PUT teacher/student-leaves/{id}` `{status: approved|rejected, review_note?}` | class teacher's own sections |
+| `GET admin/student-leaves` · `PUT admin/student-leaves/{id}` | `students.leaves.{read,update}` |
+
+The existing teacher-leave endpoints return teacher applications only.
+
+Leave types and date rules are those of teacher leave (`from_date` today or later). Students and parents list and cancel only what they filed; the overlap check is per student, whoever filed. `GET admin/student-leaves` accepts `?search&filter[status]&filter[leave_type]&filter[student_id]` and has no `GET {id}`.
+
+### 3C.6 Complaints and feedback
+`Complaint` = `{id, category: complaint|feedback, subject, body, status: open|in_review|resolved|closed, response, responded_at, created_at, user: {id, name, role}, student|null, responder|null}`.
+
+| Endpoint | Notes |
+|---|---|
+| `GET` · `POST` · `GET {id}` on `student/complaints` and `parent/complaints` | `{category, subject, body, student_id? (parent)}`; own only |
+| `GET admin/complaints` `?search&filter[status]&filter[category]` · `GET` · `PUT admin/complaints/{id}` `{status, response?}` | `communication.complaints.{read,update}` |
+
+### 3C.7 Messages (parent ↔ teacher)
+Only between a guardian and a teacher of that child (`not_a_contact`, 403). `{p}` = `teacher` or `parent`.
+
+| Endpoint | Notes |
+|---|---|
+| `GET {p}/messages/contacts` | `[{user_id, name, student: {id,name,name_bn}, subjects: Subject[], is_class_teacher, relation}]` (`subjects`/`is_class_teacher` for parents, `relation` for teachers) |
+| `GET {p}/messages` | threads: `[{id, subject, with: {user_id, name}, student, last_body, last_at, unread}]` |
+| `POST {p}/messages` `{recipient_user_id, student_id, subject, body}` | → thread detail |
+| `GET {p}/messages/{id}` | `{id, subject, with, student, messages: [{id, body, sent_at, mine, read_at}]}`; marks incoming messages read |
+| `POST {p}/messages/{id}/reply` `{body}` | → thread detail |
+
+Thread `unread` is a count, contacts also carry `name_bn`, and creating or replying returns 201 with the thread. Complaint `user.role` is `student` or `guardian`. Lists of leave, complaints, threads, meetings, class notices and notices are paginated; contacts, events, subjects and a child's teachers are not. In a section routine a substituted class has status `substituted_out` with `substitute` and `regular_teacher`.
+
+### 3C.8 Parent-teacher meetings and teacher class notices
+`Meeting` = `{id, title, description, scheduled_at, ends_at, location, mode: in_person|online, meeting_url, status: scheduled|completed|cancelled, teacher: Person|null, student: Person|null}`. A meeting without a student is for every parent; without a teacher, for every teacher.
+
+| Endpoint | Notes |
+|---|---|
+| `GET` · `POST` · `GET {id}` · `PUT {id}` · `DELETE admin/meetings` | `{title, scheduled_at, ends_at?, location?, mode, meeting_url? (required online), description?, teacher_id?, student_id?, status}`; `communication.meetings.*` |
+| `GET parent/meetings` · `GET teacher/meetings` | the ones that concern the signed-in user |
+| `GET teacher/class-notices` · `POST teacher/class-notices` `{section_id, title, title_bn?, body, body_bn?}` · `DELETE teacher/class-notices/{id}` | teacher's own sections; published at once, no e-mail; `Notice` shape |
+
+
 ## 4. Endpoint catalogue by module
 
 `{r}` = resource CRUD (`index, store, show, update, destroy`). All under `/api/v1`. Permission names follow `trd.md` §5.

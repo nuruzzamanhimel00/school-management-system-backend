@@ -56,6 +56,9 @@ class SchoolClassService extends CatalogService
     protected function usage(Model $model): array
     {
         return $this->usedBy($model, [
+            'chapters' => ['school_class_id', 'chapters'],
+            'lessons' => ['school_class_id', 'lessons'],
+            'homeworks' => ['school_class_id', 'homework'],
             'sections' => ['school_class_id', 'sections'],
             'class_subjects' => ['school_class_id', 'class subjects'],
             'syllabi' => ['school_class_id', 'syllabi'],

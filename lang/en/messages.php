@@ -73,4 +73,5 @@ return [
         'expires' => 'This password reset link will expire in :count minutes.',
         'ignore' => 'If you did not request a password reset, no further action is required.',
     ],
+    'student_profile_missing' => 'Your account has no student profile.',
 ];
