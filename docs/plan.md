@@ -107,7 +107,7 @@ Tests: `FeeCalculator`, invoice totals/paid/due invariants, concurrent receipt n
 Tests: attempt window/timer/immutability, answer-leak checks, export parity, public API contract tests (shape, 422, throttling, only public data).
 
 ## B8 — Public website pages + final hardening (spec §15 front, whole system)
-- **Public site (Next.js):** pages (home, about, principal, teachers, academics, admission info/circulars, application form, track, notices, news, events, gallery, contact), bn/en, metadata/sitemap/robots, `use cache` + `cacheLife` + tag revalidation (backend publish actions trigger `revalidateTag` via a secured webhook route handler), accessible responsive UI.
+- **Public site (Next.js):** pages (home, about, principal, teachers, academics, admission info/circulars, application form, track, notices, news, events, gallery, contact), bn/en, metadata/sitemap/robots, `use cache` + `cacheLife` + tag revalidation (the admin screens are in the same Next.js app, so their Server Actions call `updateTag`; no webhook), accessible responsive UI.
 - **Hardening:** full suites in both repos; route-guard/dictionary/translation meta tests; security review (authz per route, uploads, rate limits, mass assignment, token handling); performance pass (N+1, indexes, query counts, bundle sizes); (optional, if approved) Playwright smoke tests; finalize `deployment.md`, `CLAUDE.md`, `PROGRESS.md`; seed demo data; (optionally) `.gitlab-ci.yml`.
 Exit: **final completion report** to the owner.
 

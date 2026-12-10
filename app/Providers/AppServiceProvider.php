@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
@@ -48,14 +49,26 @@ class AppServiceProvider extends ServiceProvider
     {
         RateLimiter::for('api', fn (Request $request): Limit => Limit::perMinute(120)->by($request->user()?->getAuthIdentifier() ?: $request->ip()));
 
-        RateLimiter::for('login', fn (Request $request): Limit => Limit::perMinute(5)->by(strtolower((string) $request->input('login')).'|'.$request->ip()));
+        // Per account and address; per address, so one machine cannot spray many accounts; and per account alone,
+        // so changing address does not give more guesses.
+        RateLimiter::for('login', fn (Request $request): array => [
+            Limit::perMinute(5)->by($this->throttleName($request, 'login').'|'.$request->ip()),
+            Limit::perMinute((int) config('security.limits.login_per_ip_per_minute'))->by('login-ip|'.$request->ip()),
+            Limit::perMinutes(15, (int) config('security.limits.login_per_account_per_15_minutes'))->by('login-name|'.$this->throttleName($request, 'login')),
+        ]);
 
         // The public website (no sign-in): reads and writes are limited per visitor address.
-        RateLimiter::for('public', fn (Request $request): Limit => Limit::perMinute(60)->by('public|'.$request->ip()));
+        RateLimiter::for('public', fn (Request $request): Limit => Limit::perMinute((int) config('security.limits.public_read_per_minute'))->by('public|'.$request->ip()));
 
-        RateLimiter::for('public-write', fn (Request $request): Limit => Limit::perMinute(5)->by('public-write|'.$request->ip()));
+        RateLimiter::for('public-write', fn (Request $request): array => [
+            Limit::perMinute(5)->by('public-write|'.$request->ip()),
+            Limit::perDay((int) config('security.limits.public_write_per_day'))->by('public-write-day|'.$request->ip()),
+        ]);
 
-        RateLimiter::for('password-reset', fn (Request $request): Limit => Limit::perMinute(3)->by(strtolower((string) $request->input('email')).'|'.$request->ip()));
+        RateLimiter::for('password-reset', fn (Request $request): array => [
+            Limit::perMinute(3)->by($this->throttleName($request, 'email').'|'.$request->ip()),
+            Limit::perMinute((int) config('security.limits.password_reset_per_ip_per_minute'))->by('password-reset-ip|'.$request->ip()),
+        ]);
     }
 
     /**
@@ -78,5 +91,16 @@ class AppServiceProvider extends ServiceProvider
                 ->uncompromised()
             : null,
         );
+    }
+
+    /**
+     * The typed login or e-mail as a throttle key. Accents and letter case are ignored, as the database ignores
+     * them when it looks the account up. Throttling runs before validation, so the input may not be a string.
+     */
+    private function throttleName(Request $request, string $field): string
+    {
+        $value = $request->input($field);
+
+        return is_string($value) ? Str::lower(Str::ascii($value)) : '';
     }
 }

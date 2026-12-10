@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\User;
+use App\Services\Mail\SettingsMailer;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -40,7 +41,9 @@ class ResetPasswordNotification extends ResetPassword implements ShouldQueue
 
         $minutes = (int) config('auth.passwords.'.config('auth.defaults.passwords').'.expire');
 
+        // Resolved here, in the worker, so the settings screen's SMTP server applies.
         return (new MailMessage)
+            ->mailer(app(SettingsMailer::class)->name())
             ->subject(__('messages.reset_password.subject'))
             ->line(__('messages.reset_password.intro'))
             ->action(__('messages.reset_password.action'), $url)

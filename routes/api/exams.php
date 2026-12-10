@@ -28,6 +28,7 @@ Route::middleware(['auth:sanctum', 'active', 'panel:admin', 'throttle:api'])->pr
     Route::match(['put', 'patch'], 'exams/{id}', [AdminExams\ExamController::class, 'update'])->whereNumber('id')->middleware('can:exams.setup.update')->name('exams.update');
     Route::delete('exams/{id}', [AdminExams\ExamController::class, 'destroy'])->whereNumber('id')->middleware('can:exams.setup.delete')->name('exams.destroy');
     Route::post('exams/{id}/status', [AdminExams\ExamController::class, 'status'])->whereNumber('id')->middleware('can:exams.setup.update')->name('exams.status');
+    Route::post('exams/{id}/email-schedule', [AdminExams\ExamController::class, 'emailSchedule'])->whereNumber('id')->middleware('can:exams.setup.update')->name('exams.email-schedule');
 
     // Papers
     Route::get('exams/{id}/subjects', [AdminExams\ExamSubjectController::class, 'index'])->whereNumber('id')->middleware('can:exams.setup.read')->name('exams.subjects.index');

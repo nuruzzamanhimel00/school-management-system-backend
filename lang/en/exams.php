@@ -30,4 +30,16 @@ return [
     'component_unused' => 'This paper has no marks for this component.',
     'component_too_high' => 'The mark cannot be more than :max.',
     'usage_exams' => 'exams',
+    'schedule_not_open' => 'The schedule can be e-mailed only while the exam is scheduled.',
+    'schedule_no_dates' => 'Give the papers a date before e-mailing the schedule.',
+    'mail' => [
+        'subject' => 'Exam schedule: :exam – :name',
+        'title' => 'Exam schedule: :exam',
+        'intro' => 'Here is the exam schedule of :name.',
+        'date' => 'Date',
+        'time' => 'Time',
+        'paper' => 'Subject',
+        'room' => 'Room',
+        'minutes' => 'min',
+    ],
 ];

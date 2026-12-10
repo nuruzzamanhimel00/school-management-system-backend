@@ -31,6 +31,8 @@ class SuperAdminSeeder extends Seeder
             'password' => $password,
             'status' => UserStatus::Active,
             'email_verified_at' => now(),
+            // Outside development the password came from the environment file, so it must be replaced.
+            'must_change_password' => ! $development,
         ]);
 
         if (! $user->hasRole(SystemRole::SuperAdmin->value)) {

@@ -52,6 +52,7 @@ use App\Http\Controllers\Api\V1\Teacher\LeaveController as TeacherLeaveControlle
 use App\Http\Controllers\Api\V1\Teacher\NoticeController as TeacherNoticeController;
 use App\Http\Controllers\Api\V1\Teacher\ProfileController as TeacherProfileController;
 use App\Http\Controllers\Api\V1\Teacher\RoutineController as TeacherRoutineController;
+use App\Http\Controllers\Api\V1\Teacher\StudentController as TeacherStudentController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -255,6 +256,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('profile', [TeacherProfileController::class, 'show'])->name('profile.show');
         Route::match(['put', 'post'], 'profile', [TeacherProfileController::class, 'update'])->name('profile.update');
         Route::get('assignments', [TeacherAssignmentController::class, 'index'])->name('assignments');
+        Route::get('students', [TeacherStudentController::class, 'index'])->name('students.index');
         Route::get('routine', [TeacherRoutineController::class, 'week'])->name('routine');
         Route::get('leave-applications', [TeacherLeaveController::class, 'index'])->name('leave-applications.index');
         Route::post('leave-applications', [TeacherLeaveController::class, 'store'])->name('leave-applications.store');

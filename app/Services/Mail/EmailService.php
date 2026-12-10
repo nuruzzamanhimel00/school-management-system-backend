@@ -22,6 +22,7 @@ class EmailService
     public function __construct(
         private readonly MailFactory $factory,
         private readonly ActivityLogger $logger,
+        private readonly SettingsMailer $mailer,
     ) {}
 
     /**
@@ -75,7 +76,7 @@ class EmailService
 
         try {
             $mailable = $this->factory->build($log);
-            Mail::to($log->recipient_email, $log->recipient_name)->locale($log->locale)->send($mailable);
+            Mail::mailer($this->mailer->name())->to([['email' => $log->recipient_email, 'name' => $log->recipient_name]])->locale($log->locale)->send($mailable);
         } catch (Throwable $exception) {
             $log->forceFill(['error' => mb_substr($exception->getMessage(), 0, 1000)])->save();
 

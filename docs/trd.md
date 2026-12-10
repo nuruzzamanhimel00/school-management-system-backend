@@ -99,7 +99,7 @@ app/
     (public)/…                  home, about, teachers, notices, news, events, gallery, admission, contact
     (auth)/login, forgot-password, reset-password, change-password
     admin/…  teacher/…  student/…  parent/…         panel route groups, each with layout.tsx + loading.tsx + error.tsx
-  api/                          Route Handlers (file download proxy, revalidate webhook, health)
+  api/                          Route Handlers (file download proxies)
 components/ui/                  design-system primitives
 components/<domain>/            feature components
 lib/api/                        API client + typed domain modules

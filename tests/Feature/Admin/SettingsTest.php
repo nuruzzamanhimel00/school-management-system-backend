@@ -56,8 +56,8 @@ it('stores the mail password encrypted and never returns it', function () {
     $raw = Setting::where('group', 'mail')->where('key', 'password')->value('value');
     expect($raw)->not->toBe('s3cret')->and(app(SettingsRepository::class)->get('mail', 'password'))->toBe('s3cret');
 
-    // An empty password keeps the stored secret.
-    $this->putJson('/api/v1/admin/settings/mail', ['host' => 'smtp2.test', 'password' => ''])->assertOk();
+    // An empty password keeps the stored secret, as long as the server stays the same (see Security/AccountTest).
+    $this->putJson('/api/v1/admin/settings/mail', ['host' => 'smtp.test', 'password' => '', 'port' => '465'])->assertOk();
     expect(app(SettingsRepository::class)->get('mail', 'password'))->toBe('s3cret');
 
     expect(json_encode(ActivityLog::where('module', 'settings')->pluck('properties')))->not->toContain('s3cret');

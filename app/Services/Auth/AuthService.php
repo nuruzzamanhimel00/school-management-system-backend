@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Support\ActivityLogger;
 use Carbon\CarbonInterface;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
@@ -30,7 +31,10 @@ class AuthService
             ->where(str_contains($login, '@') ? 'email' : 'phone', $login)
             ->first();
 
-        if ($user === null || ! Hash::check($password, $user->password)) {
+        // Hash even for an unknown login, so the response time does not reveal which accounts exist.
+        $matches = Hash::check($password, $user->password ?? $this->dummyHash());
+
+        if ($user === null || ! $matches) {
             $this->logger->log('auth', 'login_failed', null, null, ['login' => $login]);
 
             throw ValidationException::withMessages(['login' => [__('auth.failed')]]);
@@ -55,6 +59,11 @@ class AuthService
         $this->logger->log('auth', 'login', $user, null, userId: $user->id);
 
         return ['token' => $token->plainTextToken, 'expires_at' => $expiresAt ?? now()->addYear(), 'user' => $user];
+    }
+
+    private function dummyHash(): string
+    {
+        return (string) Cache::rememberForever('auth.dummy_hash', fn () => Hash::make(Str::random(32)));
     }
 
     /**

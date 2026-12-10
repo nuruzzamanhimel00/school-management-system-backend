@@ -14,6 +14,9 @@ return [
     'system_role_locked' => 'System roles cannot be renamed or deleted.',
     'super_admin_permissions_locked' => 'The Super Admin role always has every permission.',
     'role_in_use' => 'This role is assigned to users and cannot be deleted.',
+    'account_more_privileged' => 'You cannot change an account that has permissions you do not hold.',
+    'password_change_required' => 'Choose a new password before continuing.',
+    'mail_password_again' => 'Enter the password again when you change the mail server.',
     'cannot_grant_permission' => 'You cannot grant a permission you do not hold yourself.',
     'settings_group_unknown' => 'Unknown settings group.',
     'in_use' => 'This record is still used by :usage and cannot be deleted.',
@@ -74,4 +77,5 @@ return [
         'ignore' => 'If you did not request a password reset, no further action is required.',
     ],
     'student_profile_missing' => 'Your account has no student profile.',
+    'not_your_section' => 'You are not assigned to this section.',
 ];

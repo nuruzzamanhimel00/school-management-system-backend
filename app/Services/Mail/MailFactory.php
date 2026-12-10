@@ -3,6 +3,8 @@
 namespace App\Services\Mail;
 
 use App\Enums\AttendanceStatus;
+use App\Enums\EnrollmentStatus;
+use App\Enums\ExamStatus;
 use App\Enums\InvoiceStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\ResultStatus;
@@ -12,6 +14,7 @@ use App\Mail\AccountCreatedMail;
 use App\Mail\AdmissionConfirmationMail;
 use App\Mail\ApplicationReceivedMail;
 use App\Mail\AttendanceSummaryMail;
+use App\Mail\ExamScheduleMail;
 use App\Mail\FeeDueMail;
 use App\Mail\GenericMail;
 use App\Mail\NoticeMail;
@@ -21,14 +24,18 @@ use App\Mail\StudentAbsentMail;
 use App\Models\AdmissionApplication;
 use App\Models\AdmissionCircular;
 use App\Models\EmailLog;
+use App\Models\Exam;
 use App\Models\ExamResult;
+use App\Models\ExamSubject;
 use App\Models\FeeInvoice;
 use App\Models\Notice;
 use App\Models\Payment;
 use App\Models\Student;
 use App\Models\StudentAttendance;
+use App\Models\StudentEnrollment;
 use App\Models\User;
 use App\Services\Attendance\AttendanceCalculator;
+use App\Services\Exams\ExamSchedule;
 use App\Support\Money;
 use App\Support\SettingsRepository;
 use Illuminate\Mail\Mailable;
@@ -42,9 +49,12 @@ use Illuminate\Support\Facades\Password;
  */
 class MailFactory
 {
-    public const TYPES = ['account_created', 'admission_confirmation', 'student_absent', 'attendance_summary', 'notice', 'generic', 'result_published', 'payment_confirmation', 'fee_due', 'application_received'];
+    public const TYPES = ['account_created', 'admission_confirmation', 'student_absent', 'attendance_summary', 'notice', 'generic', 'result_published', 'payment_confirmation', 'fee_due', 'application_received', 'exam_schedule'];
 
-    public function __construct(private readonly SettingsRepository $settings) {}
+    public function __construct(
+        private readonly SettingsRepository $settings,
+        private readonly ExamSchedule $examSchedule,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $payload
@@ -64,6 +74,7 @@ class MailFactory
             'payment_confirmation' => __('fees.mail.payment.subject', ['receipt' => (string) ($payload['receipt_no'] ?? ''), 'name' => $this->localized($payload, 'student_name', $locale)], $locale),
             'fee_due' => __('fees.mail.due.subject', ['name' => $this->localized($payload, 'student_name', $locale)], $locale),
             'application_received' => __('website.mail.application.subject', ['school' => $school], $locale),
+            'exam_schedule' => __('exams.mail.subject', ['exam' => $this->localized($payload, 'exam_name', $locale), 'name' => $this->localized($payload, 'student_name', $locale)], $locale),
             default => throw new DomainException("Unknown e-mail type [$type].", 'unknown_email_type', 500),
         };
     }
@@ -84,6 +95,7 @@ class MailFactory
             'payment_confirmation' => $this->paymentConfirmation($log, $payload, $school),
             'fee_due' => $this->feeDue($log, $payload, $school),
             'application_received' => $this->applicationReceived($log, $payload, $school),
+            'exam_schedule' => $this->examSchedule($log, $payload, $school),
             default => throw new DomainException("Unknown e-mail type [{$log->type}].", 'unknown_email_type', 500),
         };
 
@@ -230,6 +242,46 @@ class MailFactory
             outcome: __('results.outcome.'.$result->result_status->value, [], $log->locale),
             classPosition: $result->class_position,
             loginUrl: rtrim((string) config('app.frontend_url'), '/').'/'.$log->locale.'/login',
+            school: $school,
+        );
+    }
+
+    /**
+     * The papers are read at send time; nothing is sent once the exam is back in draft or already published.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private function examSchedule(EmailLog $log, array $payload, string $school): ExamScheduleMail
+    {
+        $exam = Exam::query()->findOrFail((int) $payload['exam_id']);
+
+        if ($exam->status !== ExamStatus::Scheduled) {
+            throw new DomainException(__('exams.schedule_not_open'), 'exam_not_scheduled');
+        }
+
+        $enrollment = StudentEnrollment::query()->with(['student', 'subjects'])
+            ->where('student_id', (int) $payload['student_id'])
+            ->where('academic_session_id', $exam->academic_session_id)
+            ->where('status', EnrollmentStatus::Active)
+            ->firstOrFail();
+        $papers = $this->examSchedule->forEnrollment($this->examSchedule->datedPapers($exam), $enrollment);
+
+        if ($papers->isEmpty()) {
+            throw new DomainException(__('exams.schedule_no_dates'), 'exam_no_dates');
+        }
+
+        $bn = $log->locale === 'bn';
+        $student = $enrollment->student;
+
+        return new ExamScheduleMail(
+            examName: $bn && $exam->name_bn ? $exam->name_bn : $exam->name,
+            studentName: $bn && $student->name_bn ? $student->name_bn : $student->name,
+            papers: array_values($papers->map(fn (ExamSubject $paper): array => [
+                'date' => (string) $paper->exam_date?->settings(['locale' => $log->locale])->translatedFormat('d M Y, D'),
+                'time' => $paper->start_time === null ? '—' : substr($paper->start_time, 0, 5).($paper->duration_minutes ? ' ('.$paper->duration_minutes.' '.__('exams.mail.minutes', [], $log->locale).')' : ''),
+                'subject' => (string) (($bn ? $paper->subject->name_bn : null) ?: $paper->subject->name),
+                'room' => $paper->classroom === null ? '—' : ($paper->classroom->room_no ?: $paper->classroom->name),
+            ])->all()),
             school: $school,
         );
     }

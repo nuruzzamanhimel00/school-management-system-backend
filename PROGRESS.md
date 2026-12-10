@@ -29,7 +29,14 @@ PHP 8.3 (local 8.3.10) · Laravel 13.46.0 · Laravel Sanctum 4 (Bearer tokens) �
 
 ## 4. In-Progress Modules
 
-None. B7 is built and committed locally; waiting for the owner's "start" for B8.
+None. All eight batches are built and committed locally. See `docs/final-report.md`.
+
+### B8 (built, committed locally) ✅
+
+| Item | Status | Notes |
+|---|---|---|
+| Hardening | ✅ | Trusted proxy and visitor address, rate limits, API security headers, forced password change in the API, admin privilege guard, SMTP password protection |
+| Late MVP gaps | ✅ | SMTP settings now used for all mail, exam schedule e-mail, dashboard cards (§1), teacher's assigned students (§3) |
 
 ### B7 (built, committed locally) ✅
 
@@ -95,13 +102,18 @@ None. B7 is built and committed locally; waiting for the owner's "start" for B8.
 
 ## 5. Pending Tasks
 
-Remaining batch (`docs/plan.md`): B8 public website pages + online admission form + hardening + final report.
+No batch is left. Open items are the known issues below and the owner's checks in `docs/final-report.md`.
 
 Deliberately deferred: tables are added by the batch that first needs them (`number_sequences` and the later batches' tables are still to come); avatars are stored on the public disk, documents on the private disk.
 
 ## 6. Known Issues
 
-- B7: **the public rate limits are per IP, and every public call comes from the Next.js server** — all visitors share 5 writes a minute. Fix in B8 before the site is public.
+- B8: the settings `timezone`, `currency`, `working_days`, `weekend_days` and `period_minutes` are saved but not used.
+- B8: student and applicant photos are on the public disk (unguessable names only).
+- B8: the per-login-name sign-in limit lets someone block another person's sign-in for up to 15 minutes.
+- B8: gallery upload allows 20 images of 5 MB, more than the 30 MB request limit of the web app.
+- B8: set `TRUSTED_PROXIES` where the API is called by the web app, or every visitor shares the web server's address for rate limits.
+
 - B7: PDFs print the institution name from Settings; until it is set they show "Laravel".
 - B7: a database that already exists needs the new `online_exams.*`, `reports.*` and `website.*` permissions ticked. Certificate templates already in the database keep the old wording (the seeder no longer repeats "শ্রেণি").
 - B7: expired exam attempts are closed by the scheduler (`online-exams:close-expired`).
@@ -118,7 +130,6 @@ Deliberately deferred: tables are added by the batch that first needs them (`num
 - PHPStan only reports 0 errors when run from an **uppercase drive path** (`D:\laragon\www\…`); from a lowercase `d:\` path it emits ~197 false `env()` positives. Environment quirk, not code.
 - Legacy starter code (Inertia pages, Wayfinder) remains; the starter `ExampleTest`s were deleted (they needed a Vite build) but `tests/Pest.php` still has the starter stubs (`toBeOne`, `something()`) next to our helpers.
 - Mail delivery (reset-password notification, SMTP) has been tested with the log/array mailer only. **UNVERIFIED** against a real SMTP server.
-- B3: the public online admission form and the tracking-token endpoint belong to the public API (B7/B8); B3 covers applications entered and reviewed by the office.
 - 2026-12-10: the app time zone is now `Asia/Dhaka` (was UTC). Times typed on the screens and teacher check-ins were being read/recorded 6 hours off. Add `APP_TIMEZONE=Asia/Dhaka` to existing `.env` files (it is also the config default).
 - B3: the scheduler (`php artisan schedule:work` or a cron entry) and a queue worker (`php artisan queue:work`) must run for scheduled notices and queued e-mail in a real deployment. UNVERIFIED outside tests.
 - 2026-12-10: the admin notice list now includes `documents`, so users with read-only notice access can download attachments.
@@ -141,6 +152,7 @@ Deliberately deferred: tables are added by the batch that first needs them (`num
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-10 | **B8:** security hardening (`TRUSTED_PROXIES`, limits, security headers, password-change guard), SMTP settings applied to outgoing mail, exam schedule e-mail, dashboard cards, `teacher/students`, deployment guide, README, final report. 31 more tests (406 total). | `app/**`, `config/**`, `routes/**`, `database/seeders/**`, `lang/**`, `tests/**`, `docs/**` |
 | 2026-12-10 | **B7 built:** online exams and live classes, 14 reports and 17 PDFs (`mpdf/mpdf`, `maatwebsite/excel`), website management and public API; permissions `online_exams.*`, `reports.*`, `website.*`; demo seeders; certificate wording fixed; 39 more tests (375 total); `docs/api-spec.md` §3F. | `app/**`, `database/**`, `routes/**`, `resources/{fonts,views/pdf}/**`, `config/**`, `lang/**`, `composer.*`, `tests/**`, `docs/**` |
 | 2026-12-09 | **B1 built:** Sanctum + Spatie installed; migrations (user fields, role/permission metadata, settings, activity logs); services, controllers, requests, resources, middleware; seeders; en/bn lang files; 79 tests; `docs/api-spec.md` §3. | `app/**`, `routes/api.php`, `config/**`, `database/**`, `lang/**`, `tests/**`, `docs/api-spec.md` |
 | 2026-12-09 | **B2 built:** academic setup, teachers (+documents, leave), class routine (+substitutions/cancellations), teacher panel API; new permissions in `config/permissions.php`; seeders (demo teachers, classes, routine); 76 more tests (155 total); `docs/api-spec.md` §3A. Smoke testing against the live API found and fixed a bug: auto-generated teacher employee IDs collided with seeded/hand-entered ones (`TeacherService::nextEmployeeId()` now skips used numbers; regression test added). | `app/**`, `database/**`, `routes/api.php`, `config/permissions.php`, `lang/**`, `tests/**`, `docs/api-spec.md` |
@@ -154,6 +166,8 @@ Deliberately deferred: tables are added by the batch that first needs them (`num
 
 | Check | Date | Result |
 |---|---|---|
+| B8: `pint --dirty`, `php artisan test --compact`, `phpstan analyse`, `migrate:fresh --seed` | 2026-12-10 | ✅ 406 tests · 0 PHPStan errors |
+| B8 live smoke (MySQL + built Next app) | 2026-12-10 | ✅ public pages and forms, every panel menu page for seven roles, forced password change, rate limits, SMTP delivery to a local test server. **No real browser** |
 | B7: `pint --dirty`, `php artisan test --compact`, `phpstan analyse`, `migrate:fresh --seed` | 2026-12-10 | ✅ 375 tests · 0 PHPStan errors |
 | B7 live smoke (MySQL + built Next app) | 2026-12-10 | ✅ every new page per role in `en`/`bn`, 14 reports and the PDFs downloaded; question → exam → publish → student attempt → grading, live class, section, news, gallery, circular and SEO settings through the UI forms. Countdown/autosave in a real browser **not tested** |
 | `php artisan test --compact` | 2026-12-09 | ✅ 217 passed (B1 79 + B2 76 + B3 62) |
@@ -173,6 +187,5 @@ Deliberately deferred: tables are added by the batch that first needs them (`num
 
 ## 10. Next Steps
 
-1. Owner reviews B7 (both repos committed locally on `himel`, not pushed) and says **"start"** for B8.
-2. B8: public website pages + online admission form + hardening (public rate limit first) + final report.
-3. On an existing database: tick the new permissions in the Roles & permissions matrix (see §6).
+1. Owner reads `docs/final-report.md` and does the browser and print checks listed there.
+2. Go-live preparation (`docs/deployment.md`); push to the remote when the owner asks.

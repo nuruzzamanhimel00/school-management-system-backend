@@ -52,9 +52,13 @@ class AdmissionController extends Controller
         return response()->json(['data' => $this->admissions->submit($data, $request->file('photo'), $documents)], 201);
     }
 
+    /**
+     * The tracking code is read from `X-Tracking-Token`, which stays out of access logs; `?token=` still works.
+     */
     public function show(Request $request, string $applicationNo): JsonResponse
     {
-        $application = $this->admissions->track($applicationNo, $request->string('token')->toString());
+        $token = $request->header('X-Tracking-Token') ?: $request->string('token')->toString();
+        $application = $this->admissions->track($applicationNo, $token);
 
         return response()->json(['data' => [
             'application_no' => $application->application_no,

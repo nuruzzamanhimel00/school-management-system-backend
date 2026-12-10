@@ -134,6 +134,13 @@ it('accepts an online application, e-mails a receipt and tracks it by code only'
     $this->getJson("/api/v1/public/admission/applications/$number?token=$token")->assertOk()
         ->assertJsonPath('data.status', 'pending')->assertJsonPath('data.review_note', null);
     $this->getJson("/api/v1/public/admission/applications/$number?token=wrong")->assertNotFound();
+
+    // The header keeps the code out of access logs and wins over the query string.
+    $url = "/api/v1/public/admission/applications/$number";
+    $this->getJson($url, ['X-Tracking-Token' => $token])->assertOk()->assertJsonPath('data.application_no', $number);
+    $this->getJson("$url?token=$token", ['X-Tracking-Token' => 'wrong'])->assertNotFound();
+    $this->flushHeaders();
+    $this->getJson($url)->assertNotFound();
     $this->getJson("/api/v1/public/admission/applications/$number")->assertNotFound();
 
     $application->forceFill(['status' => 'rejected', 'review_note' => 'No seat'])->save();

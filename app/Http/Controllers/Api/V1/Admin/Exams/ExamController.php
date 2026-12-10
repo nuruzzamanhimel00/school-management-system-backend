@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Exams\ExamRequest;
 use App\Http\Requests\Exams\ExamStatusRequest;
 use App\Http\Resources\Exams\ExamResource;
+use App\Services\Exams\ExamScheduleNotifier;
 use App\Services\Exams\ExamService;
 use App\Support\Pagination;
 use Illuminate\Http\JsonResponse;
@@ -57,6 +58,11 @@ class ExamController extends Controller
     public function status(ExamStatusRequest $request, int $id): ExamResource
     {
         return ExamResource::make($this->exams->setStatus($this->exams->find($id), ExamStatus::from($request->validated('status'))));
+    }
+
+    public function emailSchedule(ExamScheduleNotifier $notifier, int $id): JsonResponse
+    {
+        return response()->json(['data' => $notifier->send($this->exams->find($id))], 202);
     }
 
     /**

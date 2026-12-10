@@ -30,7 +30,7 @@ Response `meta`: `{current_page, per_page, total, last_page, from, to}`; `links`
 Writes touching money, numbers or multi-row state run in one DB transaction. Double submission is guarded by uniqueness constraints; `POST /payments` etc. accept an optional `Idempotency-Key` header (stored for 24 h) — added in B6.
 
 ### Rate limits
-`public/*` read 60/min per IP, public write 5/min per IP; `auth/login` 5/min per email+IP; authenticated 120/min per user (bulk endpoints have their own limits).
+`public/*` read 300/min per IP, public write 5/min and 200/day per IP; `auth/login` 5/min per email+IP; authenticated 120/min per user (bulk endpoints have their own limits).
 
 ## 2. Route groups and required guards
 
@@ -185,6 +185,7 @@ Every endpoint works on the signed-in teacher's own profile; a teacher account w
 | `GET /teacher/profile` | `Teacher` |
 | `PUT\|POST /teacher/profile` | partial update of `name_bn, father_name, mother_name, blood_group, religion, phone, present_address, permanent_address` and multipart `photo`; employment fields and employee id cannot be changed here |
 | `GET /teacher/assignments?academic_session_id=` | `{session, sections: [{section, is_class_teacher, subjects[]}]}` (current session by default) |
+| `GET /teacher/students?section_id=&search=` | (B8) active students of the teacher's own sections in the current session, paginated: name, student ID, roll, class, section, photo. Another section is 403 `not_your_section` |
 | `GET /teacher/routine?date=` | week (Saturday–Friday) containing `date` (default today): `{session, week_start, week_end, days[], items[]}`; `Item` = `{routine_id, date, day_of_week, weekday, status, period, section, subject, classroom, regular_teacher, note, substitute}` with `status` ∈ `regular · cancelled · holiday · substituted_out` (class handed to `substitute`) `· substituting` (the teacher covers someone else's class). Dates outside the session are omitted. The same shape is returned by `GET /admin/teachers/{id}/routine` |
 | `GET\|POST /teacher/leave-applications`, `GET …/{id}`, `POST …/{id}/cancel` | see 3A.4 |
 
@@ -431,6 +432,8 @@ Out of scope here: PDF files (the screens are print-friendly; PDF files arrive i
 
 **Exam** = `{id, name, name_bn, exam_type: Ref, academic_session: {id, name}, start_date, end_date, status, classes: Ref[], subjects_count?, created_at}`.
 **ExamSubject** = `{id, exam_id, class: Ref, subject: {id, name, name_bn, code}, exam_date, start_time, duration_minutes, classroom: {id, name, room_no}|null, total_marks, pass_marks, written_max, mcq_max, practical_max, viva_max, assignment_max, attendance_max}`.
+
+**Exam schedule e-mail** (B8): `POST /admin/exams/{id}/email-schedule` (`exams.setup.update`) → `202 {data: {queued, skipped}}`. Queues `exam_schedule` to each student with a login and each guardian who accepts e-mail, with that student's dated papers. Only while the exam is `scheduled` (409 `exam_not_scheduled`); 422 `exam_no_dates`. Pressing it again skips recipients whose papers are unchanged; changed schedules and failed messages are queued again. Every outgoing e-mail uses the SMTP server saved in the `mail` settings; without a saved host the `.env` mailer is used.
 
 ### 3D.2 Marks (`{staff}` = `admin` with `exams.marks.*`, or `teacher`)
 
@@ -754,7 +757,7 @@ The student marksheet "report" is `admin/results/records/{id}/pdf`.
 
 SEO defaults are the existing settings screen: a new `seo` settings group `{meta_title, meta_description, meta_keywords}`.
 
-### 3F.8 Public API (`/api/v1/public/*`, no sign-in; read 60/min per IP, write 5/min per IP)
+### 3F.8 Public API (`/api/v1/public/*`, no sign-in; read 300/min per visitor, write 5/min and 200/day per visitor)
 
 Only published, public data; no personal details beyond what the site shows.
 
@@ -770,7 +773,7 @@ Only published, public data; no personal details beyond what the site shows.
 | `GET public/admission/circulars` | active circulars that have not ended: `[{id, title, title_bn, description, description_bn, academic_session: {id,name}, start_date, end_date, is_open, classes: [{id, name, name_bn, seats}]}]` |
 | `GET public/admission/options?circular_id=` | `{classes: [{id, name, name_bn, groups: Ref[]}], shifts: Ref[]}` |
 | `POST public/admission/applications` | multipart: `circular_id` + the applicant fields of the office admission request, `photo?`, `documents[]?` (≤ 5, pdf/jpg/png ≤ 5 MB), `website` (honeypot, must be empty) → 201 `{application_no, token}` and a confirmation e-mail (`circular_closed`, `class_not_in_circular`) |
-| `GET public/admission/applications/{application_no}?token=` | `{application_no, status, applicant_name, class: Ref, submitted_at, review_note}` (`review_note` only when rejected); a wrong token is 404 |
+| `GET public/admission/applications/{application_no}` with the tracking code in `X-Tracking-Token` (preferred: it stays out of access logs) or `?token=` | `{application_no, status, applicant_name, class: Ref, submitted_at, review_note}` (`review_note` only when rejected); a wrong or missing code is 404 |
 | `POST public/contact` | `{name, email, phone?, subject, message, website}` → 201 `{received: true}` |
 
 ### 3F.9 Permissions and roles
@@ -788,7 +791,17 @@ Only published, public data; no personal details beyond what the site shows.
 - The application receipt is a new e-mail type, `application_received`. It carries no applicant-typed text.
 - The public form does not reject an `applicant_email` that already has an account (it would reveal registered addresses). Photo ≤ 2 MB; up to 5 documents of 5 MB.
 - `public/gallery` and `public/news` are paginated; `public/teachers` lists `active` staff only.
-- **For B8:** the Next.js server makes every public call, so all visitors share one IP for `public` (60/min) and `public-write` (5/min). A trusted forwarded visitor IP or another limiter key is needed before the public site goes live.
+- The Next.js server makes every call and passes the visitor's address in `X-Forwarded-For`; the API believes it only from `TRUSTED_PROXIES` (`docs/deployment.md` §6.1). Cached public reads carry none.
+
+## 3G. B8 — security rules added during hardening
+
+- An account whose `must_change_password` is true may call only `/auth/*`; every panel route answers 403 `password_change_required`.
+- A non-Super-Admin cannot change, deactivate or delete an admin account holding permissions they lack: 403 `account_more_privileged`.
+- Changing the SMTP host while a password is stored requires the password again (422 on `password`).
+- Sign-in is also limited per address (100/min) and per login name (20 per 15 minutes); password reset also per address (20/min).
+- Every API response carries `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and a deny-all `Content-Security-Policy`; responses outside `/public/*` are `Cache-Control: no-store, private`.
+
+Dashboard (`GET admin/dashboard/summary`) added in B8, each only with its own permission: `teachers {total, active}`, `staff {total}`, `classes`, `sections`, `teacher_attendance_today`, `upcoming_exams`, `recent_admissions`.
 
 ## 4. Endpoint catalogue by module
 

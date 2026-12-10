@@ -79,7 +79,7 @@ class AdminUserService
      */
     public function update(User $user, array $data, ?array $roleIds, User $actor): User
     {
-        $this->guardSuperAdminTarget($user, $actor);
+        $this->guardTarget($user, $actor);
 
         DB::transaction(function () use ($user, $data, $roleIds, $actor): void {
             if (isset($data['status']) && $data['status'] === UserStatus::Inactive->value) {
@@ -113,7 +113,7 @@ class AdminUserService
 
     public function setStatus(User $user, UserStatus $status, User $actor): User
     {
-        $this->guardSuperAdminTarget($user, $actor);
+        $this->guardTarget($user, $actor);
 
         if ($status === UserStatus::Inactive) {
             $this->guardDeactivation($user, $actor);
@@ -132,7 +132,7 @@ class AdminUserService
 
     public function delete(User $user, User $actor): void
     {
-        $this->guardSuperAdminTarget($user, $actor);
+        $this->guardTarget($user, $actor);
 
         if ($user->is($actor)) {
             throw new DomainException(__('messages.cannot_modify_self'), 'cannot_modify_self');
@@ -192,12 +192,23 @@ class AdminUserService
     }
 
     /**
-     * Only a Super Admin may modify a Super Admin account.
+     * Only a Super Admin may modify a Super Admin account, and nobody may modify an account that can do more
+     * than they can: changing its password or e-mail would be a way to act as that person.
      */
-    private function guardSuperAdminTarget(User $target, User $actor): void
+    private function guardTarget(User $target, User $actor): void
     {
-        if ($target->isSuperAdmin() && ! $actor->isSuperAdmin()) {
+        if ($actor->isSuperAdmin() || $target->is($actor)) {
+            return;
+        }
+
+        if ($target->isSuperAdmin()) {
             throw new DomainException(__('messages.super_admin_only'), 'super_admin_only', 403);
+        }
+
+        $held = $actor->getAllPermissions()->pluck('name');
+
+        if ($target->getAllPermissions()->pluck('name')->diff($held)->isNotEmpty()) {
+            throw new DomainException(__('messages.account_more_privileged'), 'account_more_privileged', 403);
         }
     }
 
