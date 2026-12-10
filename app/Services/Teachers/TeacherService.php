@@ -151,7 +151,13 @@ class TeacherService
     {
         $used = [];
 
-        foreach (['class_teacher_assignments' => 'class teacher assignments', 'teacher_subject_assignments' => 'subject assignments', 'class_routines' => 'routines'] as $table => $label) {
+        $references = [
+            'class_teacher_assignments' => 'class teacher assignments', 'teacher_subject_assignments' => 'subject assignments',
+            'class_routines' => 'routines', 'salary_structures' => 'salary structures', 'salary_adjustments' => 'salary adjustments',
+            'salary_sheets' => 'salary sheets',
+        ];
+
+        foreach ($references as $table => $label) {
             if (DB::table($table)->where('teacher_id', $teacher->id)->exists()) {
                 $used[] = $label;
             }

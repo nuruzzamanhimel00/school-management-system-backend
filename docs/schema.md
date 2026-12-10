@@ -217,3 +217,10 @@ Roughly 100 tables (framework + Spatie + domain). Largest growth: `student_atten
 - `student_attendances`: `scope_key` is `daily` or `subject:{id}` so the unique key stays one row per enrollment, date and scope.
 - `notices`: also `title_bn`, `body_bn`, `published_at`, `email_queued_at` (the e-mail goes out once per notice).
 - `email_logs`: also `locale` and a JSON `payload`; the message is rebuilt from the ids when it is sent or retried.
+
+## 12. B6 deviations from the tables above (as built)
+
+- `fee_types`, `discounts`: also `name_bn`. Fee types are hard-deleted when unused (no soft delete), so a code can be reused.
+- `fee_structures`: unique per session + type + `scope_key` (class and group, either may be empty).
+- `fee_invoices`: also `fine_waived` and `cancel_reason`; there is no unique key on the billing month — duplicates are prevented in the service with row locks.
+- `refunds`: also `rejected_reason`. `salary_sheets`: also `paid_total`. `events`: also `title_bn` and `description_bn`.

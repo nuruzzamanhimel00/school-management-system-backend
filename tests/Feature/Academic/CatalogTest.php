@@ -8,11 +8,16 @@ use App\Models\Shift;
 it('requires the academic permission for every setup list', function () {
     signInAs(SystemRole::Accountant);
 
-    foreach (['shifts', 'departments', 'academic-groups', 'classes', 'sections', 'classrooms', 'subjects', 'class-subjects', 'periods', 'holidays', 'academic-sessions', 'syllabi'] as $uri) {
+    foreach (['shifts', 'departments', 'classrooms', 'subjects', 'class-subjects', 'periods', 'holidays', 'syllabi'] as $uri) {
         $this->getJson("/api/v1/admin/$uri")->assertForbidden();
     }
 
     $this->postJson('/api/v1/admin/shifts', ['name' => 'X'])->assertForbidden();
+
+    // Fee screens filter by session, class, section and group, so the accountant may read just those.
+    foreach (['academic-sessions', 'classes', 'sections', 'academic-groups'] as $uri) {
+        $this->getJson("/api/v1/admin/$uri")->assertOk();
+    }
 });
 
 it('lets the principal read but not change academic data', function () {

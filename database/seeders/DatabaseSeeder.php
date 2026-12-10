@@ -17,10 +17,11 @@ class DatabaseSeeder extends Seeder
             SuperAdminSeeder::class,
             AcademicSeeder::class,
             ExamSeeder::class,
+            FeeSeeder::class,
         ]);
 
         if (app()->environment('local')) {
-            $this->call([DemoUserSeeder::class, AcademicDemoSeeder::class, StudentDemoSeeder::class, LearningDemoSeeder::class, EngagementDemoSeeder::class, ExamDemoSeeder::class]);
+            $this->call([DemoUserSeeder::class, AcademicDemoSeeder::class, StudentDemoSeeder::class, LearningDemoSeeder::class, EngagementDemoSeeder::class, ExamDemoSeeder::class, FeeDemoSeeder::class, SalaryEventDemoSeeder::class]);
         }
     }
 }

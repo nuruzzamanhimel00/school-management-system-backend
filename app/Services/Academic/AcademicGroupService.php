@@ -36,6 +36,6 @@ class AcademicGroupService extends CatalogService
 
     protected function usage(Model $model): array
     {
-        return $this->usedBy($model, ['class_groups' => ['academic_group_id', 'classes'], 'class_subjects' => ['academic_group_id', 'class subjects']]);
+        return $this->usedBy($model, ['class_groups' => ['academic_group_id', 'classes'], 'class_subjects' => ['academic_group_id', 'class subjects'], 'fee_structures' => ['academic_group_id', 'fee structures']]);
     }
 }

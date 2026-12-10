@@ -57,6 +57,7 @@ class SchoolClassService extends CatalogService
     {
         return $this->usedBy($model, [
             'exam_classes' => ['school_class_id', 'exams'],
+            'fee_structures' => ['school_class_id', 'fee structures'],
             'chapters' => ['school_class_id', 'chapters'],
             'lessons' => ['school_class_id', 'lessons'],
             'homeworks' => ['school_class_id', 'homework'],

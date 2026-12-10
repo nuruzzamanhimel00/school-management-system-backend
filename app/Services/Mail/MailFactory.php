@@ -3,23 +3,30 @@
 namespace App\Services\Mail;
 
 use App\Enums\AttendanceStatus;
+use App\Enums\InvoiceStatus;
+use App\Enums\PaymentStatus;
 use App\Enums\ResultStatus;
 use App\Enums\SystemRole;
 use App\Exceptions\DomainException;
 use App\Mail\AccountCreatedMail;
 use App\Mail\AdmissionConfirmationMail;
 use App\Mail\AttendanceSummaryMail;
+use App\Mail\FeeDueMail;
 use App\Mail\GenericMail;
 use App\Mail\NoticeMail;
+use App\Mail\PaymentConfirmationMail;
 use App\Mail\ResultPublishedMail;
 use App\Mail\StudentAbsentMail;
 use App\Models\EmailLog;
 use App\Models\ExamResult;
+use App\Models\FeeInvoice;
 use App\Models\Notice;
+use App\Models\Payment;
 use App\Models\Student;
 use App\Models\StudentAttendance;
 use App\Models\User;
 use App\Services\Attendance\AttendanceCalculator;
+use App\Support\Money;
 use App\Support\SettingsRepository;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Carbon;
@@ -31,7 +38,7 @@ use Illuminate\Support\Facades\Password;
  */
 class MailFactory
 {
-    public const TYPES = ['account_created', 'admission_confirmation', 'student_absent', 'attendance_summary', 'notice', 'generic', 'result_published'];
+    public const TYPES = ['account_created', 'admission_confirmation', 'student_absent', 'attendance_summary', 'notice', 'generic', 'result_published', 'payment_confirmation', 'fee_due'];
 
     public function __construct(private readonly SettingsRepository $settings) {}
 
@@ -50,6 +57,8 @@ class MailFactory
             'notice' => (string) ($locale === 'bn' && ! empty($payload['title_bn']) ? $payload['title_bn'] : ($payload['title'] ?? __('mail.notice.subject', [], $locale))),
             'generic' => (string) ($payload['subject'] ?? ''),
             'result_published' => __('results.mail.subject', ['exam' => $this->localized($payload, 'exam_name', $locale), 'name' => $this->localized($payload, 'student_name', $locale)], $locale),
+            'payment_confirmation' => __('fees.mail.payment.subject', ['receipt' => (string) ($payload['receipt_no'] ?? ''), 'name' => $this->localized($payload, 'student_name', $locale)], $locale),
+            'fee_due' => __('fees.mail.due.subject', ['name' => $this->localized($payload, 'student_name', $locale)], $locale),
             default => throw new DomainException("Unknown e-mail type [$type].", 'unknown_email_type', 500),
         };
     }
@@ -67,6 +76,8 @@ class MailFactory
             'notice' => $this->notice($log, $payload, $school),
             'generic' => new GenericMail((string) ($payload['subject'] ?? ''), (string) ($payload['body'] ?? ''), $school),
             'result_published' => $this->resultPublished($log, $payload, $school),
+            'payment_confirmation' => $this->paymentConfirmation($log, $payload, $school),
+            'fee_due' => $this->feeDue($log, $payload, $school),
             default => throw new DomainException("Unknown e-mail type [{$log->type}].", 'unknown_email_type', 500),
         };
 
@@ -197,6 +208,76 @@ class MailFactory
             loginUrl: rtrim((string) config('app.frontend_url'), '/').'/'.$log->locale.'/login',
             school: $school,
         );
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function paymentConfirmation(EmailLog $log, array $payload, string $school): PaymentConfirmationMail
+    {
+        $payment = Payment::query()->with('student')->findOrFail((int) $payload['payment_id']);
+
+        if ($payment->status !== PaymentStatus::Approved) {
+            throw new DomainException(__('fees.payment_not_approved'), 'payment_not_approved');
+        }
+
+        $bn = $log->locale === 'bn';
+
+        return new PaymentConfirmationMail(
+            studentName: $bn && $payment->student->name_bn ? $payment->student->name_bn : $payment->student->name,
+            receiptNo: (string) $payment->receipt_no,
+            amount: $payment->amount,
+            paymentDate: $payment->payment_date->toDateString(),
+            method: __('fees.method.'.$payment->method->value, [], $log->locale),
+            due: $this->feesDue($payment->student_id)['due'],
+            loginUrl: rtrim((string) config('app.frontend_url'), '/').'/'.$log->locale.'/login',
+            school: $school,
+        );
+    }
+
+    /**
+     * The amounts are read at send time, so nothing is sent once the dues are settled.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private function feeDue(EmailLog $log, array $payload, string $school): FeeDueMail
+    {
+        $student = Student::query()->findOrFail((int) $payload['student_id']);
+        $dues = $this->feesDue($student->id);
+
+        if (Money::toCents($dues['due']) <= 0) {
+            throw new DomainException(__('fees.nothing_due'), 'nothing_due');
+        }
+
+        return new FeeDueMail(
+            studentName: $log->locale === 'bn' && $student->name_bn ? $student->name_bn : $student->name,
+            due: $dues['due'],
+            overdue: $dues['overdue'],
+            oldestDueDate: $dues['oldest'],
+            loginUrl: rtrim((string) config('app.frontend_url'), '/').'/'.$log->locale.'/login',
+            school: $school,
+        );
+    }
+
+    /**
+     * @return array{due: string, overdue: string, oldest: string}
+     */
+    private function feesDue(int $studentId): array
+    {
+        $open = FeeInvoice::query()->where('student_id', $studentId)
+            ->whereIn('status', [InvoiceStatus::Unpaid, InvoiceStatus::Partial])
+            ->orderBy('due_date')->get(['due_date', 'due_total']);
+        $today = now()->toDateString();
+        $due = 0;
+        $overdue = 0;
+
+        foreach ($open as $invoice) {
+            $cents = Money::toCents($invoice->due_total);
+            $due += $cents;
+            $overdue += $invoice->due_date->toDateString() < $today ? $cents : 0;
+        }
+
+        return ['due' => Money::fromCents($due), 'overdue' => Money::fromCents($overdue), 'oldest' => $open->first()?->due_date->toDateString() ?? ''];
     }
 
     /**

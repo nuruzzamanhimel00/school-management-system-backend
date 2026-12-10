@@ -512,6 +512,144 @@ Status: **implemented in B5**.
 * ID cards: `class` is `{id, name, name_bn}`, `section` and `session` are `{id, name}`.
 * New e-mail type `result_published`.
 
+## 3E. B6 contract — fees, expenses, teacher salary, school events
+
+Conventions as in 3C/3D: paginated lists are `{data, meta}`, everything else `{data}`; create → 201, delete → 204; business errors are `DomainException` with a `code` (state errors 409, input errors 422); someone else's record is 404. `Ref` = `{id, name, name_bn}`. **Money is a string** (`"1500.00"`), dates `YYYY-MM-DD`, months `YYYY-MM`, date-times ISO 8601 in school time. `Method` = `cash|bank|bkash|nagad|rocket` (manual recording only; no gateway). `StudentBrief` = `{id, name, name_bn, student_uid}`; `UserBrief` = `{id, name}`; `Institution` = the block already used by marksheets and certificates.
+
+Excluded (spec §12/§13): online payment, gateway integration, payment method configuration, any salary screen in the Teacher panel.
+
+### 3E.1 Fee setup (`/admin`, `fees.setup.*`)
+
+| Method & path | Request → response |
+|---|---|
+| `GET\|POST /fee-types`, `GET\|PUT\|DELETE /fee-types/{id}`, `GET /options/fee-types` | `{name, name_bn?, code, frequency: one_time\|monthly\|yearly\|per_exam\|other, is_active?}`; list `search`, `filter[frequency\|is_active]`; delete blocked once used (`in_use`). Options: `[{id, label, label_bn, frequency}]` |
+| `GET\|POST /fee-structures`, `GET\|PUT\|DELETE /fee-structures/{id}` | `{academic_session_id, fee_type_id, school_class_id?, academic_group_id?, amount, due_day? (1–28), is_active?}`; one row per session + type + class + group (422 on `fee_type_id`); `filter[academic_session_id\|fee_type_id\|school_class_id]` |
+| `GET\|POST /discounts`, `GET\|PUT\|DELETE /discounts/{id}`, `GET /options/discounts` | `{name, name_bn?, kind: discount\|scholarship\|waiver, calc: fixed\|percent, value, is_active?}`; percent ≤ 100. Options: `[{id, label, label_bn, calc, value, kind}]` |
+| `GET\|POST /fine-rules`, `GET\|PUT\|DELETE /fine-rules/{id}` | `{fee_type_id?, calc: per_day\|fixed, amount, grace_days?, max_amount?, is_active?}`; one active rule per fee type and one active general rule (422) |
+| `GET\|POST /fee-overrides`, `PUT\|DELETE /fee-overrides/{id}` (student-wise amount) | `{student_id, academic_session_id, fee_type_id, amount, reason?}`; `0` = exempt; `filter[student_id\|academic_session_id]` |
+| `GET\|POST /student-discounts`, `PUT\|DELETE /student-discounts/{id}` | `{student_id, discount_id, academic_session_id, fee_type_id?, valid_from?, valid_to?, remarks?}`; `fee_type_id` is required when the discount is `fixed`; `filter[student_id\|academic_session_id\|discount_id]` |
+
+* **FeeType** = `{id, name, name_bn, code, frequency, is_active}`
+* **FeeStructure** = `{id, academic_session: {id, name}, fee_type: {id, name, name_bn, frequency}, class: Ref|null, group: Ref|null, amount, due_day, is_active}`
+* **Discount** = `{id, name, name_bn, kind, calc, value, is_active}` · **FineRule** = `{id, fee_type: Ref|null, calc, amount, grace_days, max_amount, is_active}`
+* **FeeOverride** = `{id, student: StudentBrief, academic_session: {id,name}, fee_type: Ref, amount, reason}`
+* **StudentDiscount** = `{id, student: StudentBrief, discount: {id, name, name_bn, kind, calc, value}, academic_session: {id,name}, fee_type: Ref|null, valid_from, valid_to, remarks, approved_by: UserBrief|null}`
+
+Amount for a student and fee type: student override, else the structure for class + group, else class, else group, else the general one. No amount → the student is skipped.
+
+### 3E.2 Invoices (`/admin`, `fees.invoices.*`)
+
+| Method & path | Request → response |
+|---|---|
+| `POST /invoices/preview` · `POST /invoices/generate` (`create`) | `{academic_session_id, fee_type_ids[], school_class_id?, section_id?, student_id?, billing_month?, issue_date, due_date}`; `billing_month` is required when a monthly type is chosen. preview → `{students, billable, subtotal, discount_total, total, skipped_count, skipped: [{student: StudentBrief, reason: already_billed\|no_amount}] (first 100)}`; generate → 201 with the same plus `{created, advance_applied}` |
+| `GET /invoices` | `search` (number, student name, ID), `filter[academic_session_id\|school_class_id\|section_id\|student_id\|status\|billing_month\|overdue]` → InvoiceBrief |
+| `GET /invoices/{id}` | Invoice |
+| `POST /invoices/{id}/cancel` (`update`) | `{reason}`; blocked once money is recorded against it (`invoice_has_payments`) |
+| `POST /invoices/{id}/waive-fine` (`update`) | `{reason}`; removes the unpaid fine and stops new fines on this invoice |
+
+* **InvoiceBrief** = `{id, invoice_no, student: StudentBrief, class: Ref, section: {id, name}, roll_no, academic_session: {id, name}, billing_month, issue_date, due_date, subtotal, discount_total, fine_total, total, paid_total, due_total, pending_total, status: unpaid|partial|paid|cancelled, is_overdue}`
+* **Invoice** = InvoiceBrief + `{items: [{id, fee_type: Ref, description, amount, discount, fine, net}], payments: [{id, payment_no, receipt_no, payment_date, method, status, amount}], notes, fine_waived, cancel_reason, institution}` (`payments[].amount` = the part allocated to this invoice)
+
+A student is never billed twice for the same monthly type and month, the same yearly type in a session, or a one-time type; `per_exam`/`other` cannot repeat with the same issue date. Cancelled invoices do not count. Existing advance money is applied to new invoices.
+
+### 3E.3 Payments (`/admin`, `fees.payments.*`)
+
+| Method & path | Request → response |
+|---|---|
+| `GET /payments` | `search` (payment no, receipt no, transaction ref, student), `filter[status\|method\|student_id\|date_from\|date_to]` → Payment |
+| `GET /payments/{id}` | Payment |
+| `POST /payments` (`create`) | `{student_id, payment_date, amount, method, transaction_ref?, bank_name?, note?, allocations?: [{fee_invoice_id, amount}], approve_now?}` → 201 Payment. `transaction_ref` is required unless cash and must be unique per method (`duplicate_transaction`). Without `allocations` the oldest dues are paid first; money left over is an advance. `approve_now` needs `fees.payments.approve` |
+| `POST /payments/{id}/verify` (`verify`) | pending → verified |
+| `POST /payments/{id}/approve` (`approve`) | verified → approved; sets `receipt_no`, updates the invoices, e-mails a confirmation |
+| `POST /payments/{id}/reject` (`verify`) | `{reason}`; pending or verified → rejected |
+| `GET /payments/{id}/receipt` (`read`) | approved payments only (`payment_not_approved`) → Receipt |
+
+* **Payment** = `{id, payment_no, receipt_no, student: StudentBrief, payment_date, amount, allocated_amount, advance_amount, refunded_amount, method, transaction_ref, bank_name, note, status: pending|verified|approved|rejected, received_by: UserBrief, verified_by: UserBrief|null, verified_at, approved_by: UserBrief|null, approved_at, rejected_reason, created_at, allocations: [{fee_invoice_id, invoice_no, billing_month, amount, invoice_due_total}]}`
+* **Receipt** = `{institution, payment: Payment, student: StudentBrief & {class: Ref|null, section: {id,name}|null, roll_no}, lines: [{invoice_no, billing_month, description, amount}], balance_due}`
+
+### 3E.4 Refunds (`/admin`, `fees.refunds.*`)
+
+`GET /refunds` (`filter[status|student_id]`) · `POST /refunds` (`create`) `{payment_id, fee_invoice_id?, amount, reason}` (approved payments; not more than what is left, `refund_too_high`; without an invoice only the advance can be returned) · `POST /refunds/{id}/approve` · `POST /refunds/{id}/reject` `{reason}` · `POST /refunds/{id}/pay` `{refunded_at?}` (all `approve`). Paying a refund gives the invoice its due back.
+
+**Refund** = `{id, payment: {id, payment_no, receipt_no}, student: StudentBrief, invoice: {id, invoice_no}|null, amount, reason, status: requested|approved|rejected|paid, requested_by: UserBrief, approved_by: UserBrief|null, rejected_reason, refunded_at, created_at}`
+
+### 3E.5 History, dues, summary (`/admin`)
+
+| Method & path | Response |
+|---|---|
+| `GET /fees/students/{student}` (`fees.invoices.read`) | StudentFees |
+| `GET /fees/dues` (`fees.invoices.read`) | `filter[academic_session_id\|school_class_id\|section_id\|overdue]`, `search` → `[{student: StudentBrief, class: Ref|null, section: {id,name}|null, roll_no, invoices, due, overdue, oldest_due_date}]`, `meta.totals: {due, overdue}` |
+| `POST /fees/dues/remind` (`fees.invoices.update`) | `{student_ids[]}` → `{queued}` (e-mails to guardians and students who accept e-mail) |
+| `GET /fees/summary` (`fees.payments.read`) | `{collected_today, collected_month, pending_count, pending_amount, due_total, overdue_total}` |
+
+**StudentFees** = `{student: StudentBrief & {class, section, roll_no}, summary: {billed, discount, fine, paid, due, overdue, advance, pending}, invoices: InvoiceBrief[], payments: Payment[], overrides: FeeOverride[], discounts: StudentDiscount[]}`
+
+Panels (the signed-in student, or a guardian's own child; no `overrides`/`discounts`, no rejected payments or cancelled invoices): `GET student/fees` · `GET student/fees/invoices/{id}` · `GET student/fees/receipts/{payment}` · `GET parent/children/{child}/fees` · `…/fees/invoices/{id}` · `…/fees/receipts/{payment}`.
+
+Fines: days late = max(0, as-of − due date − grace days). `per_day` = amount × days late, `fixed` = amount once; capped at `max_amount`. A rule for a fee type applies to that item; the general rule applies once per invoice, only when no item has its own rule. Fines are refreshed daily (`fees:apply-fines`) and as of the payment date when money is recorded or approved.
+
+### 3E.6 Expenses (`/admin/expenses`, `fees.expenses.*`)
+
+`GET` (`search`, `filter[category|method|date_from|date_to]`, `meta.total_amount`) · `POST` · `GET|PUT|DELETE /{id}`: `{title, category: salary|utilities|maintenance|supplies|events|transport|other, amount, expense_date, method, reference?, note?}`. Salary payments create an expense by themselves; those cannot be edited or deleted (`expense_locked`).
+
+**Expense** = `{id, title, category, amount, expense_date, method, reference, note, source: salary_payment|null, created_by: UserBrief|null}`
+
+### 3E.7 Teacher salary (`/admin` only)
+
+| Method & path | Request → response |
+|---|---|
+| `GET /options/salary-teachers` (`salary.structures.read`) | `[{id, label, label_bn, employee_id}]` |
+| `GET\|POST /salary-structures`, `GET\|PUT\|DELETE /salary-structures/{id}` (`salary.structures.*`) | `{teacher_id, basic_salary, house_rent?, medical_allowance?, other_allowance?, effective_from, is_active?}`; `search`, `filter[teacher_id\|is_active]` |
+| `GET\|POST /salary-adjustments`, `PUT\|DELETE /salary-adjustments/{id}` (`salary.structures.*`) | `{teacher_id, month, type: bonus\|festival_bonus\|deduction, amount, reason?}`; `filter[month\|teacher_id\|type]`; locked once that month's sheet is approved or paid (`salary_sheet_locked`) |
+| `POST /salary-adjustments/bulk` (`salary.structures.create`) | `{month, type, calc: fixed\|percent_of_basic, value, reason?}` → `{created, skipped}` for every teacher with a structure |
+| `GET /salary-sheets` (`salary.sheets.read`) | `filter[month\|status\|teacher_id]`, `search`, `meta.totals: {net, paid, due}` |
+| `POST /salary-sheets/generate` (`salary.sheets.create`) | `{month, teacher_ids?}` → `{created, updated, skipped: [{teacher: TeacherBrief, reason: no_structure\|locked}]}`; `generated` and `cancelled` sheets are recalculated, approved and paid ones never change |
+| `POST /salary-sheets/approve` (`salary.sheets.approve`) | `{ids[]}` → `{approved}` (`salary_wrong_status` when none is `generated`) |
+| `POST /salary-sheets/{id}/cancel` (`salary.sheets.create`; `salary.sheets.approve` for an approved sheet) | only without payments (`salary_has_payments`) |
+| `GET /salary-sheets/{id}` (`salary.sheets.read`) | Payslip |
+| `POST /salary-sheets/{id}/payments` (`salary.payments.create`) | `{amount, payment_date, method, reference?}` → 201 Payslip; approved sheets only (`salary_not_approved`), not above the due (`salary_overpaid`); the sheet becomes `paid` when settled |
+| `GET /salary-payments` (`salary.payments.read`) | `filter[month\|teacher_id\|method]`, `search`, `meta.total_amount` |
+
+* **TeacherBrief** = `{id, name, name_bn, employee_id, designation}`
+* **SalaryStructure** = `{id, teacher: TeacherBrief, basic_salary, house_rent, medical_allowance, other_allowance, gross, effective_from, is_active}`
+* **SalaryAdjustment** = `{id, teacher: TeacherBrief, month, type, amount, reason}`
+* **SalarySheet** = `{id, teacher: TeacherBrief, month, basic, house_rent, medical, other_allowance, bonus, festival_bonus, deduction, gross, net, paid_total, due_total, status: generated|approved|paid|cancelled, approved_by: UserBrief|null, approved_at}`
+* **Payslip** = SalarySheet + `{payments: SalaryPayment[], adjustments: SalaryAdjustment[], institution}`
+* **SalaryPayment** = `{id, sheet: {id, month}, teacher: TeacherBrief, amount, payment_date, method, reference, paid_by: UserBrief|null}`
+
+`gross` = basic + allowances + bonus + festival bonus; `net` = gross − deduction (never below 0). The structure used is the latest active one with `effective_from` on or before the end of the month.
+
+### 3E.8 School events (spec §18)
+
+Separate from the academic calendar: `GET student/events` and `parent/events` keep returning calendar entries, so the panel paths here are `school-events`.
+
+| Method & path | Request → response |
+|---|---|
+| `GET /admin/events` (`events.events.read`) | `search`, `filter[category\|is_published\|when=upcoming\|past]` → SchoolEvent |
+| `GET /admin/events/{id}` · `POST /admin/events` · `PUT\|POST /admin/events/{id}` · `DELETE` | multipart: `{title, title_bn?, description, description_bn?, category: sports\|cultural\|educational\|other, start_at, end_at?, location?, is_public?, image? (jpg/png/webp, ≤ 5 MB), remove_image?}` |
+| `POST /admin/events/{id}/publish` · `/unpublish` (`events.events.update`) | |
+| `POST /admin/events/{id}/announce` (`events.events.update` **and** `communication.notices.create`) | "event notice": `{audience: all\|students\|teachers\|guardians, send_email?}` → `{notice_id}`; published events only (`event_not_published`) |
+| `GET {student\|teacher\|parent}/school-events?when=upcoming\|past` · `/{id}` | published only; paginated; default `upcoming` |
+
+**SchoolEvent** = `{id, title, title_bn, description, description_bn, category, start_at, end_at, location, image_url, is_public, is_published, created_at}`
+
+### 3E.9 Permissions and roles
+
+`fees.setup.{read,create,update,delete}`, `fees.invoices.{read,create,update}`, `fees.payments.{read,create,verify,approve}`, `fees.refunds.{read,create,approve}`, `fees.expenses.{read,create,update,delete}`, `salary.structures.{read,create,update,delete}`, `salary.sheets.{read,create,approve}`, `salary.payments.{read,create}`, `events.events.{read,create,update,delete}`. Admin gets all of them; the accountant runs fees and salary (not salary approval); the principal reads, approves refunds and salary sheets and manages events.
+
+### 3E.10 B6 implementation notes (what the code does beyond the contract above)
+
+Status: **implemented in B6**.
+
+* Further codes — 409: `invoice_cancelled`, `payment_wrong_status`, `refund_wrong_status`; 422: `invoice_not_payable`, `allocation_too_high`, `allocation_exceeds_amount`; e-mail send only: `nothing_due`. A duplicate fee structure, override or active fine rule is a validation error on `fee_type_id`.
+* `payment_date` cannot be in the future. A fine is never calculated as of a date earlier than the invoice's latest approved payment, and money already paid as fine stays. An approved refund can still be rejected before it is paid.
+* `due_day` on a fee structure is stored for reference; invoices take the `due_date` of the request. A discounted-to-zero invoice is created as `paid`.
+* `GET /fees/summary` counts approved payments gross (refunds are not subtracted). The admin dashboard summary carries the same block as `fees` for `fees.payments.read`.
+* `POST /salary-adjustments/bulk` → 201 `{created, skipped}` (both counts); `percent_of_basic` accepts up to 500. Adding, changing or deleting an adjustment recalculates that month's `generated` sheet. Salary payment and `announce` return 201.
+* `GET /options/salary-teachers` rows use `id`; `GET /options/fee-types` also repeats it as `value`; in `GET /options/discounts` `value` is the discount amount or percent.
+* New e-mail types `payment_confirmation` and `fee_due`.
+* An API request without `Accept: application/json` now gets `401` instead of a server error.
+
 ## 4. Endpoint catalogue by module
 
 `{r}` = resource CRUD (`index, store, show, update, destroy`). All under `/api/v1`. Permission names follow `trd.md` §5.

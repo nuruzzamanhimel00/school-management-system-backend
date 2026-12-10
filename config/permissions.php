@@ -344,6 +344,72 @@ return [
         ],
     ],
 
+    'fees' => [
+        'label_en' => 'Fees & accounts',
+        'label_bn' => 'ফি ও হিসাব',
+        'submodules' => [
+            'setup' => [
+                'label_en' => 'Fee setup',
+                'label_bn' => 'ফি সেটআপ',
+                'actions' => ['read', 'create', 'update', 'delete'],
+            ],
+            'invoices' => [
+                'label_en' => 'Invoices & dues',
+                'label_bn' => 'ইনভয়েস ও বকেয়া',
+                'actions' => ['read', 'create', 'update'],
+            ],
+            'payments' => [
+                'label_en' => 'Payments',
+                'label_bn' => 'পেমেন্ট',
+                'actions' => ['read', 'create', 'verify', 'approve'],
+            ],
+            'refunds' => [
+                'label_en' => 'Refunds',
+                'label_bn' => 'ফেরত',
+                'actions' => ['read', 'create', 'approve'],
+            ],
+            'expenses' => [
+                'label_en' => 'Expenses',
+                'label_bn' => 'খরচ',
+                'actions' => ['read', 'create', 'update', 'delete'],
+            ],
+        ],
+    ],
+
+    'salary' => [
+        'label_en' => 'Teacher salary',
+        'label_bn' => 'শিক্ষকের বেতন',
+        'submodules' => [
+            'structures' => [
+                'label_en' => 'Salary structures',
+                'label_bn' => 'বেতন কাঠামো',
+                'actions' => ['read', 'create', 'update', 'delete'],
+            ],
+            'sheets' => [
+                'label_en' => 'Salary sheets',
+                'label_bn' => 'বেতন শিট',
+                'actions' => ['read', 'create', 'approve'],
+            ],
+            'payments' => [
+                'label_en' => 'Salary payments',
+                'label_bn' => 'বেতন পরিশোধ',
+                'actions' => ['read', 'create'],
+            ],
+        ],
+    ],
+
+    'events' => [
+        'label_en' => 'Events',
+        'label_bn' => 'অনুষ্ঠান',
+        'submodules' => [
+            'events' => [
+                'label_en' => 'School events',
+                'label_bn' => 'প্রতিষ্ঠানের অনুষ্ঠান',
+                'actions' => ['read', 'create', 'update', 'delete'],
+            ],
+        ],
+    ],
+
     /*
     | Human labels for the generic actions (named extras such as approve/publish are added per module).
     */
@@ -362,10 +428,10 @@ return [
     | Entries are permission names or fnmatch patterns such as 'academic.*' or 'teachers.*.read'.
     */
     'role_defaults' => [
-        'admin' => ['dashboard.overview.read', 'admins.accounts.read', 'settings.general.read', 'settings.general.update', 'academic.*', 'teachers.*', 'routines.*', 'students.*', 'guardians.*', 'attendance.*', 'communication.*', 'lessons.*', 'exams.*', 'results.*', 'certificates.*'],
-        'principal' => ['dashboard.overview.read', 'academic.*.read', 'teachers.*.read', 'teachers.leaves.update', 'routines.*.read', 'students.*.read', 'guardians.*.read', 'attendance.*.read', 'communication.notices.read', 'communication.email_logs.read', 'communication.complaints.read', 'communication.meetings.read', 'students.leaves.update', 'lessons.*.read', 'exams.*.read', 'exams.marks.verify', 'exams.marks.approve', 'results.*.read', 'results.processing.approve', 'certificates.*.read', 'results.processing.publish', 'certificates.issued.create'],
-        'vice_principal' => ['dashboard.overview.read', 'academic.*.read', 'teachers.*.read', 'teachers.leaves.update', 'routines.*.read', 'students.*.read', 'guardians.*.read', 'attendance.*.read', 'communication.notices.read', 'communication.email_logs.read', 'communication.complaints.read', 'communication.meetings.read', 'students.leaves.update', 'lessons.*.read', 'exams.*.read', 'exams.marks.verify', 'exams.marks.approve', 'results.*.read', 'results.processing.approve', 'certificates.*.read'],
-        'accountant' => ['dashboard.overview.read', 'students.profiles.read', 'guardians.profiles.read'],
+        'admin' => ['dashboard.overview.read', 'admins.accounts.read', 'settings.general.read', 'settings.general.update', 'academic.*', 'teachers.*', 'routines.*', 'students.*', 'guardians.*', 'attendance.*', 'communication.*', 'lessons.*', 'exams.*', 'results.*', 'certificates.*', 'fees.*', 'salary.*', 'events.*'],
+        'principal' => ['dashboard.overview.read', 'academic.*.read', 'teachers.*.read', 'teachers.leaves.update', 'routines.*.read', 'students.*.read', 'guardians.*.read', 'attendance.*.read', 'communication.notices.read', 'communication.email_logs.read', 'communication.complaints.read', 'communication.meetings.read', 'students.leaves.update', 'lessons.*.read', 'exams.*.read', 'exams.marks.verify', 'exams.marks.approve', 'results.*.read', 'results.processing.approve', 'certificates.*.read', 'results.processing.publish', 'certificates.issued.create', 'fees.*.read', 'fees.refunds.approve', 'salary.*.read', 'salary.sheets.approve', 'events.*'],
+        'vice_principal' => ['dashboard.overview.read', 'academic.*.read', 'teachers.*.read', 'teachers.leaves.update', 'routines.*.read', 'students.*.read', 'guardians.*.read', 'attendance.*.read', 'communication.notices.read', 'communication.email_logs.read', 'communication.complaints.read', 'communication.meetings.read', 'students.leaves.update', 'lessons.*.read', 'exams.*.read', 'exams.marks.verify', 'exams.marks.approve', 'results.*.read', 'results.processing.approve', 'certificates.*.read', 'events.events.read', 'events.events.create', 'events.events.update'],
+        'accountant' => ['dashboard.overview.read', 'students.profiles.read', 'guardians.profiles.read', 'academic.sessions.read', 'academic.classes.read', 'academic.sections.read', 'academic.groups.read', 'fees.*', 'salary.structures.*', 'salary.sheets.read', 'salary.sheets.create', 'salary.payments.*', 'events.events.read'],
         'teacher' => [],
         'student' => [],
         'guardian' => [],

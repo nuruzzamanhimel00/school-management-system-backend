@@ -52,6 +52,10 @@ class AcademicSessionService extends CatalogService
     {
         return $this->usedBy($model, [
             'exams' => ['academic_session_id', 'exams'],
+            'fee_structures' => ['academic_session_id', 'fee structures'],
+            'fee_invoices' => ['academic_session_id', 'fee invoices'],
+            'student_fee_overrides' => ['academic_session_id', 'student fee amounts'],
+            'student_discounts' => ['academic_session_id', 'student discounts'],
             'lessons' => ['academic_session_id', 'lessons'],
             'homeworks' => ['academic_session_id', 'homework'],
             'class_teacher_assignments' => ['academic_session_id', 'class teachers'],

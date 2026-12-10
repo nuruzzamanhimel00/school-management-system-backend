@@ -29,7 +29,17 @@ PHP 8.3 (local 8.3.10) · Laravel 13.46.0 · Laravel Sanctum 4 (Bearer tokens) �
 
 ## 4. In-Progress Modules
 
-None. B5 is built and committed locally; waiting for the owner's "start" for B6.
+None. B6 is built and committed locally; waiting for the owner's "start" for B7.
+
+### B6 (built, committed locally) ✅
+
+| Item | Status | Notes |
+|---|---|---|
+| Fee types, class/group/student amounts, discounts and waivers, fine rules, monthly and one-off invoice generation | ✅ | daily `fees:apply-fines`; advance money applied to new invoices |
+| Manual payments (cash, bank, bKash, Nagad, Rocket), verify, approve, receipt, refunds, dues, reminders, student history, student/parent views, dashboard figures | ✅ | no online payment (spec §12) |
+| Expenses, salary structures, bonus/deduction, monthly sheets, approval, payment, payslip, history | ✅ | no teacher salary screen (spec §13); salary payments create expenses |
+| School events with image, publish, "event notice" (+ e-mail), panel lists | ✅ | separate from the academic calendar |
+| Tests | ✅ | 336 Pest tests |
 
 ### B5 (built, committed locally) ✅
 
@@ -77,11 +87,15 @@ None. B5 is built and committed locally; waiting for the owner's "start" for B6.
 
 ## 5. Pending Tasks
 
-Batch order (`docs/plan.md`): B6 Fees + Salary + Events · B7 Online exam + Reports (dompdf, Excel) + public API · B8 public website + hardening + final report.
+Batch order (`docs/plan.md`): Fees + Salary + Events · B7 Online exam + Reports (dompdf, Excel) + public API · B8 public website + hardening + final report.
 
 Deliberately deferred: tables are added by the batch that first needs them (`number_sequences` and the later batches' tables are still to come); avatars are stored on the public disk, documents on the private disk.
 
 ## 6. Known Issues
+
+- B6: fine, discount and advance rules (api-spec §3E) are defaults — confirm with the institution. "Fees collected" counts approved payments gross of refunds.
+- B6: a database that already exists needs the new `fees.*`, `salary.*` and `events.*` permissions ticked (the accountant role also needs the four academic read permissions), and `php artisan db:seed --class=FeeSeeder` for the fee types.
+- B6: fines and scheduled notices need the scheduler; payment and due e-mails need the queue worker.
 
 - B5: marks and GPA rules treat only the total pass mark (no separate written/MCQ pass marks) — confirm with the institution.
 - B5: a database that already exists needs the new `exams.*`, `results.*` and `certificates.*` permissions ticked, and `php artisan db:seed --class=ExamSeeder` for exam types, the grade scale and templates.
@@ -118,6 +132,7 @@ Deliberately deferred: tables are added by the batch that first needs them (`num
 | 2026-12-09 | **B2 built:** academic setup, teachers (+documents, leave), class routine (+substitutions/cancellations), teacher panel API; new permissions in `config/permissions.php`; seeders (demo teachers, classes, routine); 76 more tests (155 total); `docs/api-spec.md` §3A. Smoke testing against the live API found and fixed a bug: auto-generated teacher employee IDs collided with seeded/hand-entered ones (`TeacherService::nextEmployeeId()` now skips used numbers; regression test added). | `app/**`, `database/**`, `routes/api.php`, `config/permissions.php`, `lang/**`, `tests/**`, `docs/api-spec.md` |
 | 2026-12-09 | **B3 built:** students, admission applications, promotion, guardians + parent panel API, student/teacher attendance, notices with scheduling, e-mail infrastructure (logs, retry, failed jobs, compose); new permissions (students, guardians, attendance, communication); 62 more tests (217 total); `docs/api-spec.md` §3B. Tests found one bug (teacher attendance re-save hit the unique key on SQLite), fixed with `TeacherAttendanceService::upsert`. | `app/**`, `database/**`, `routes/api.php`, `config/**`, `lang/**`, `resources/views/mail/**`, `tests/**`, `docs/api-spec.md` |
 | 2026-12-10 | **B4 built:** lessons, homework, student panel API, student leave, complaints, messages, meetings, class notices; permissions `lessons.*`, `students.leaves.*`, `communication.{complaints,meetings}.*`; demo seeders (student login `student1@school.test`); app time zone fixed to `Asia/Dhaka`; catalog delete guards cover the new tables; 31 more tests (248 total); `docs/api-spec.md` §3C. | `app/**`, `database/**`, `routes/**`, `config/**`, `lang/**`, `tests/**`, `docs/**` |
+| 2026-12-10 | **B6 built:** fees, payments, refunds, dues, expenses, teacher salary, school events; dashboard fee figures; API guests get 401 without an Accept header; fixed a flaky academic-session test. | `app/**`, `database/**`, `routes/**`, `bootstrap/app.php`, `config/permissions.php`, `lang/**`, `resources/views/mail/**`, `tests/**`, `docs/**` |
 | 2026-12-10 | **B5 built:** exams, marks, results and GPA, certificates, ID cards; permissions `exams.*`, `results.*`, `certificates.*`; `ExamSeeder` (reference data) and `ExamDemoSeeder`; 59 more tests (307 total); `docs/api-spec.md` §3D. | `app/**`, `database/**`, `routes/**`, `config/permissions.php`, `lang/**`, `resources/views/mail/**`, `tests/**`, `docs/**` |
 | 2026-12-09 | Plan revision 2 / multi-language restore / design docs (docs only). | `docs/*.md`, `CLAUDE.md` |
 
@@ -128,6 +143,8 @@ Deliberately deferred: tables are added by the batch that first needs them (`num
 | `php artisan test --compact` | 2026-12-09 | ✅ 217 passed (B1 79 + B2 76 + B3 62) |
 | B4: `pint --dirty`, `php artisan test --compact`, `phpstan analyse`, `migrate:fresh --seed` | 2026-12-10 | ✅ 248 tests · 0 PHPStan errors |
 | B5: `pint --dirty`, `php artisan test --compact`, `phpstan analyse`, `migrate:fresh --seed` | 2026-12-10 | ✅ 307 tests · 0 PHPStan errors |
+| B6: `pint --dirty`, `php artisan test --compact`, `phpstan analyse`, `migrate:fresh --seed` | 2026-12-10 | ✅ 336 tests · 0 PHPStan errors |
+| B6 live smoke (MySQL + built Next app) | 2026-12-10 | ✅ every new page per role in `en`/`bn`; fee setup → generate → collect → verify → approve → refund, salary generate → approve → pay, expense, event create/publish/announce through the UI forms |
 | B5 live smoke (MySQL + built Next app) | 2026-12-10 | ✅ every new page per role in `en`/`bn`; marks submit/verify/approve, exam setup, seat plan, results reopen→publish, certificate issue/revoke, grade scale through the UI forms |
 | B4 live smoke (MySQL + built Next app) | 2026-12-10 | ✅ every new page per role in `en`/`bn`; uploads, submit, grading, message reply, leave approval through the UI forms |
 | B3 re-run: `pint --dirty`, `php artisan test --compact`, `phpstan analyse` | 2026-12-10 | ✅ pass · 217 tests · 0 PHPStan errors |
@@ -140,6 +157,6 @@ Deliberately deferred: tables are added by the batch that first needs them (`num
 
 ## 10. Next Steps
 
-1. Owner reviews B5 (both repos committed locally on `himel`, not pushed) and says **"start"** for B6.
-2. B6: Fees (§12) + Salary (§13) + Events (§18).
+1. Owner reviews B6 (both repos committed locally on `himel`, not pushed) and says **"start"** for B7.
+2. B7: Online exam (§16) + Reports (§19, PDF/Excel) + public API (§15).
 3. On an existing database: tick the new permissions in the Roles & permissions matrix (see §6).

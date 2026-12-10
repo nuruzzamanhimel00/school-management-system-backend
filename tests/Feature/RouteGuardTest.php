@@ -74,3 +74,7 @@ it('only references permissions that exist in the catalog', function () {
 
     expect($unknown)->toBe([]);
 });
+
+it('answers 401 to an unauthenticated API call even without an Accept header', function () {
+    $this->get('/api/v1/auth/me')->assertUnauthorized();
+});

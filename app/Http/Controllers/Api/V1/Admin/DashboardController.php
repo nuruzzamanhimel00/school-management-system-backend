@@ -15,6 +15,7 @@ use App\Models\Student;
 use App\Models\StudentAttendance;
 use App\Models\User;
 use App\Services\Attendance\AttendanceCalculator;
+use App\Services\Fees\StudentFeeService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -24,7 +25,7 @@ use Illuminate\Http\Request;
  */
 class DashboardController extends Controller
 {
-    public function summary(Request $request): JsonResponse
+    public function summary(Request $request, StudentFeeService $fees): JsonResponse
     {
         /** @var User $user */
         $user = $request->user();
@@ -62,6 +63,10 @@ class DashboardController extends Controller
                 StudentAttendance::query()->whereDate('date', now()->toDateString())->where('scope_key', StudentAttendance::DAILY)->pluck('status')->map(fn ($status) => $status->value),
             );
             $data['attendance_today'] = ['counts' => $counts, 'percentage' => AttendanceCalculator::percentage($counts), 'marked' => array_sum($counts)];
+        }
+
+        if ($user->can('fees.payments.read')) {
+            $data['fees'] = $fees->summary();
         }
 
         if ($user->can('logs.activity.read')) {
