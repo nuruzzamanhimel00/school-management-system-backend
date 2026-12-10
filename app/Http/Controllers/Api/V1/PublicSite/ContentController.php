@@ -15,6 +15,7 @@ use App\Services\Documents\DocumentService;
 use App\Services\PublicSite\PublicContentService;
 use App\Services\Website\GalleryService;
 use App\Support\Pagination;
+use App\Support\SchoolPreferences;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -35,6 +36,7 @@ class ContentController extends Controller
         return response()->json(['data' => [
             'institution' => $this->content->institution(),
             'seo' => $this->content->seo(),
+            'school' => app(SchoolPreferences::class)->toArray(),
             // An object even when nothing is published yet.
             'sections' => (object) $sections->all(),
         ]]);

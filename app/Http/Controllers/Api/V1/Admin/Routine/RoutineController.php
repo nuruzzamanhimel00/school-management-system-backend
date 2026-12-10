@@ -31,7 +31,7 @@ class RoutineController extends Controller
 
         return response()->json(['data' => [
             'session' => new AcademicSessionResource($grid['session']),
-            'days' => RoutineService::days(),
+            'days' => RoutineService::days($grid['entries']->pluck('day_of_week')),
             'periods' => $grid['periods']->map(fn ($period): array => [
                 'id' => $period->id,
                 'shift_id' => $period->shift_id,

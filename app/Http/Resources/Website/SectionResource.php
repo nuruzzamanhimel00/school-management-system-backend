@@ -3,7 +3,6 @@
 namespace App\Http\Resources\Website;
 
 use App\Models\WebsiteSection;
-use App\Services\Website\PublicImages;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -23,7 +22,7 @@ class SectionResource extends JsonResource
             'title_bn' => $this->title_bn,
             'content' => $this->content,
             'content_bn' => $this->content_bn,
-            'image_url' => PublicImages::url($this->image_path),
+            'image_url' => $this->imageUrl(),
             'meta_title' => $this->meta_title,
             'meta_description' => $this->meta_description,
             'is_active' => $this->is_active,

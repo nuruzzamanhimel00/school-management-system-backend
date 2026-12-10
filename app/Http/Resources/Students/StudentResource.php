@@ -9,7 +9,6 @@ use App\Models\Student;
 use App\Models\StudentEnrollment;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * @mixin Student
@@ -28,7 +27,7 @@ class StudentResource extends JsonResource
             'name' => $student->name,
             'name_bn' => $student->name_bn,
             'student_uid' => $student->student_uid,
-            'photo_url' => $student->photo_path !== null ? Storage::disk('public')->url($student->photo_path) : null,
+            'photo_url' => $student->imageUrl(),
         ];
     }
 
@@ -85,7 +84,7 @@ class StudentResource extends JsonResource
             'religion' => $this->religion,
             'birth_registration_no' => $this->birth_registration_no,
             'nationality' => $this->nationality,
-            'photo_url' => $this->photo_path !== null ? Storage::disk('public')->url($this->photo_path) : null,
+            'photo_url' => $this->imageUrl(),
             'father_name' => $this->father_name,
             'father_phone' => $this->father_phone,
             'mother_name' => $this->mother_name,

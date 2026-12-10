@@ -42,7 +42,7 @@ Local setup (frontend): `pnpm install` → create `.env.local` with `API_BASE_UR
 | `APP_DEBUG` | `false` |
 | `APP_URL` | `https://api.<domain>` (also the address of uploaded pictures, which visitors' browsers load directly) |
 | `APP_KEY` | generated once, never rotated casually (invalidates sessions/encrypted data) |
-| `APP_TIMEZONE` / settings timezone | `Asia/Dhaka` |
+| `APP_TIMEZONE` | `Asia/Dhaka`; the time zone saved under Settings → General replaces it |
 | `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | dedicated DB user with privileges only on this schema |
 | `SANCTUM_TOKEN_EXPIRATION` (minutes) | e.g. `480`; tokens are Bearer tokens held by Next.js in an httpOnly cookie |
 | `QUEUE_CONNECTION=database`, `CACHE_STORE=database` | per spec (switchable to Redis later without code change) |
@@ -65,7 +65,7 @@ Never commit `.env`. The first Super Admin comes from `SEED_ADMIN_EMAIL` and `SE
 5. No asset build is needed (API only; PDF views are server-rendered Blade).
 6. `php artisan migrate --force` (production blocks destructive commands via `DB::prohibitDestructiveCommands`).
 7. `php artisan db:seed --force` on first install only (permissions, roles, Super Admin, class and subject setup, exam and fee types). With `APP_ENV=production` no demo data is created.
-8. `php artisan storage:link` (website, event and profile pictures; documents stay private).
+8. `php artisan storage:link` (website, event and profile pictures; documents stay private). Files are kept by Media Library under `storage/app/public/media` (pictures) and `storage/app/private/media` (documents); back up both. PHP needs `ext-exif`, `ext-fileinfo` and `ext-gd`. On an installation older than 2026-12-10, back up the database and `storage/app` before step 6: it copies existing files into Media Library.
 9. Optimize: `php artisan config:cache && php artisan route:cache && php artisan view:cache && php artisan event:cache`.
 10. Permissions: `storage` and `bootstrap/cache` writable by the PHP-FPM user (mPDF writes to `storage/framework/cache/mpdf`).
 11. Nginx: root → `public/`, `try_files $uri $uri/ /index.php?$query_string`, deny dotfiles, never execute PHP under `public/storage`. Upload limits: `client_max_body_size 30M`, PHP `upload_max_filesize` ≥ 20M, `post_max_size` ≥ 30M, `max_file_uploads` ≥ 20 (the largest single file is a 20 MB lesson video; one request holds up to five 5 MB homework or admission files, or as many gallery photos as fit in 30 MB).

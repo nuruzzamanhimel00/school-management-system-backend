@@ -24,12 +24,12 @@ it('lists every section and saves one with an image', function () {
         'title' => 'About', 'content' => 'Text', 'image' => UploadedFile::fake()->image('a.jpg'),
     ], ['Accept' => 'application/json'])->assertOk()->assertJsonPath('data.is_active', true)->assertJsonPath('data.title', 'About');
 
-    expect(Storage::disk('public')->allFiles('website'))->toHaveCount(1);
+    expect(Storage::disk('public')->allFiles('media'))->toHaveCount(1);
 
     $this->putJson('/api/v1/admin/website/sections/about', ['title' => 'About', 'content' => 'Text', 'remove_image' => true])
         ->assertOk()->assertJsonPath('data.image_url', null);
 
-    expect(Storage::disk('public')->allFiles('website'))->toBe([]);
+    expect(Storage::disk('public')->allFiles('media'))->toBe([]);
 
     $this->getJson('/api/v1/admin/website/sections/unknown')->assertNotFound();
 });
@@ -75,7 +75,7 @@ it('manages albums and their photos', function () {
     expect(GalleryPhoto::query()->count())->toBe(1);
 
     $this->deleteJson("/api/v1/admin/gallery/albums/$id")->assertNoContent();
-    expect(Storage::disk('public')->allFiles("gallery/$id"))->toBe([]);
+    expect(Storage::disk('public')->allFiles('media'))->toBe([]);
 });
 
 it('works through contact messages', function () {

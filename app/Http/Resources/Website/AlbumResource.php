@@ -4,7 +4,6 @@ namespace App\Http\Resources\Website;
 
 use App\Models\GalleryAlbum;
 use App\Models\GalleryPhoto;
-use App\Services\Website\PublicImages;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -22,13 +21,13 @@ class AlbumResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'title_bn' => $this->title_bn,
-            'cover_url' => PublicImages::url($this->cover?->path),
+            'cover_url' => $this->cover?->imageUrl(),
             'is_published' => $this->is_published,
             'sort_order' => $this->sort_order,
             'photos_count' => (int) $this->getAttribute('photos_count'),
             'photos' => $this->whenLoaded('photos', fn () => $this->photos->map(fn (GalleryPhoto $photo): array => [
                 'id' => $photo->id,
-                'url' => PublicImages::url($photo->path),
+                'url' => $photo->imageUrl(),
                 'caption' => $photo->caption,
             ])->values()->all()),
         ];

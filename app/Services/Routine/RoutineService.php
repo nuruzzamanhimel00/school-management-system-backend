@@ -10,6 +10,7 @@ use App\Models\ClassRoutine;
 use App\Models\Period;
 use App\Models\Section;
 use App\Support\ActivityLogger;
+use App\Support\SchoolPreferences;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -156,10 +157,16 @@ class RoutineService
     }
 
     /**
+     * The columns of a routine grid: the school's working days, plus any off day that already holds a class.
+     *
+     * @param  iterable<array-key, int>  $used  Weekday values of the entries shown
      * @return list<array{key: string, value: int}>
      */
-    public static function days(): array
+    public static function days(iterable $used = []): array
     {
-        return array_map(fn (Weekday $day): array => ['key' => $day->key(), 'value' => $day->value], Weekday::cases());
+        $values = array_unique([...app(SchoolPreferences::class)->workingDays(), ...collect($used)->all()]);
+        sort($values);
+
+        return array_map(fn (int $value): array => ['key' => Weekday::from($value)->key(), 'value' => $value], $values);
     }
 }

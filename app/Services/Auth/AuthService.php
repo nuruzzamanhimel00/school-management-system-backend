@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\PersonalAccessToken;
@@ -91,21 +90,11 @@ class AuthService
     {
         $user->fill($data);
 
-        if ($avatar !== null) {
-            $path = $avatar->store('avatars', 'public');
-
-            if ($path === false) {
-                throw new DomainException(__('messages.upload_failed'), 'upload_failed', 500);
-            }
-
-            if ($user->avatar_path !== null) {
-                Storage::disk('public')->delete($user->avatar_path);
-            }
-
-            $user->avatar_path = $path;
-        }
-
         $user->save();
+
+        if ($avatar !== null) {
+            $user->attachImage($avatar);
+        }
 
         $this->logger->log('auth', 'profile_updated', $user, userId: $user->id);
 

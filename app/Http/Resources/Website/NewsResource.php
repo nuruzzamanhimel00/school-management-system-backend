@@ -3,7 +3,6 @@
 namespace App\Http\Resources\Website;
 
 use App\Models\NewsPost;
-use App\Services\Website\PublicImages;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -24,7 +23,7 @@ class NewsResource extends JsonResource
             'slug' => $this->slug,
             'body' => $this->body,
             'body_bn' => $this->body_bn,
-            'image_url' => PublicImages::url($this->image_path),
+            'image_url' => $this->imageUrl(),
             'meta_title' => $this->meta_title,
             'meta_description' => $this->meta_description,
             'is_published' => $this->is_published,

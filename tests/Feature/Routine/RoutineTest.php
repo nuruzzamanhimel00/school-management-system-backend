@@ -28,10 +28,10 @@ it('creates a routine entry in the current session and returns the weekly grid',
 
     $this->getJson("/api/v1/admin/routines?section_id={$fx['section']->id}")->assertOk()
         ->assertJsonPath('data.session.name', '2030')
-        ->assertJsonCount(7, 'data.days')
+        ->assertJsonCount(5, 'data.days')
         ->assertJsonCount(2, 'data.periods')
         ->assertJsonCount(1, 'data.entries')
-        ->assertJsonPath('data.days.0.key', 'saturday');
+        ->assertJsonPath('data.days.0.key', 'sunday');
 
     $this->getJson("/api/v1/admin/routines?teacher_id={$fx['teacher']->id}")->assertJsonCount(1, 'data.entries');
     $this->getJson('/api/v1/admin/routines?teacher_id='.makeTeacher()->id)->assertJsonCount(0, 'data.entries');

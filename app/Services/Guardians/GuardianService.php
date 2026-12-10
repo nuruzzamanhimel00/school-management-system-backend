@@ -31,7 +31,7 @@ class GuardianService
      */
     public function paginate(?string $search, string $sort, int $perPage, ?int $studentId = null): LengthAwarePaginator
     {
-        $query = Guardian::query()->with('user')->withCount('students')
+        $query = Guardian::query()->with(['media', 'user'])->withCount('students')
             ->when($search, fn (Builder $q, string $term) => $q->where(fn (Builder $inner) => $inner
                 ->where('name', 'like', "%$term%")->orWhere('name_bn', 'like', "%$term%")->orWhere('phone', 'like', "%$term%")
                 ->orWhere('email', 'like', "%$term%")->orWhere('nid', 'like', "%$term%")))
@@ -46,7 +46,7 @@ class GuardianService
 
     public function find(int $id): Guardian
     {
-        return Guardian::query()->with(['user', 'students.enrollments.section.schoolClass'])->withCount('students')->findOrFail($id);
+        return Guardian::query()->with(['media', 'user', 'students.media', 'students.enrollments.section.schoolClass'])->withCount('students')->findOrFail($id);
     }
 
     /**

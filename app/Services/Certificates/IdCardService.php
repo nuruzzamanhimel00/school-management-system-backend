@@ -10,7 +10,6 @@ use App\Models\Student;
 use App\Models\StudentEnrollment;
 use App\Models\Teacher;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * The data printed on student and teacher ID cards.
@@ -33,7 +32,7 @@ class IdCardService
         }
 
         return array_values(StudentEnrollment::query()
-            ->with([...self::ENROLLMENT, 'student'])
+            ->with([...self::ENROLLMENT, 'student.media'])
             ->where('academic_session_id', $session->id)->where('section_id', $sectionId)->where('status', EnrollmentStatus::Active)
             ->whereHas('student', fn (Builder $q) => $q->whereNull('deleted_at')->where('status', StudentStatus::Active))
             ->orderBy('roll_no')->orderBy('id')->get()
@@ -57,7 +56,7 @@ class IdCardService
      */
     public function teachers(?int $teacherId): array
     {
-        $query = Teacher::query()->with('user');
+        $query = Teacher::query()->with(['media', 'user']);
 
         if ($teacherId !== null) {
             $query->whereKey($teacherId);
@@ -85,7 +84,7 @@ class IdCardService
             'designation' => $teacher->designation,
             'blood_group' => $teacher->blood_group,
             'phone' => $teacher->phone,
-            'photo_url' => $this->photo($teacher->photo_path),
+            'photo_url' => $teacher->imageUrl(),
         ];
     }
 
@@ -108,12 +107,7 @@ class IdCardService
             'designation' => null,
             'blood_group' => $student->blood_group,
             'phone' => $student->emergency_contact_phone,
-            'photo_url' => $this->photo($student->photo_path),
+            'photo_url' => $student->imageUrl(),
         ];
-    }
-
-    private function photo(?string $path): ?string
-    {
-        return $path === null ? null : Storage::disk('public')->url($path);
     }
 }

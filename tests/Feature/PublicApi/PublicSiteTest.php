@@ -11,6 +11,7 @@ use App\Models\NewsPost;
 use App\Models\Notice;
 use App\Models\SchoolClass;
 use App\Models\WebsiteSection;
+use App\Services\Documents\DocumentService;
 use App\Services\Mail\MailFactory;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RoleSeeder;
@@ -82,15 +83,12 @@ it('lists staff and classes without private fields', function () {
 });
 
 it('serves only public notices and their attachments', function () {
+    Storage::fake('local');
     $base = ['body' => 'x', 'type' => 'general', 'audience' => 'all', 'is_published' => true, 'published_at' => now()];
     $public = Notice::query()->forceCreate($base + ['title' => 'Public', 'is_public' => true]);
     $private = Notice::query()->forceCreate($base + ['title' => 'Private', 'is_public' => false]);
 
-    Storage::disk('local')->put('documents/Notice/a.pdf', 'pdf');
-    $attach = fn (Notice $notice) => $notice->documents()->create([
-        'type' => 'notice', 'title' => 'File', 'disk' => 'local', 'path' => 'documents/Notice/a.pdf',
-        'original_name' => 'a.pdf', 'mime' => 'application/pdf', 'size' => 3,
-    ]);
+    $attach = fn (Notice $notice) => app(DocumentService::class)->store($notice, UploadedFile::fake()->createWithContent('a.pdf', 'pdf'), 'notice', 'File', null);
     $open = $attach($public);
     $closed = $attach($private);
 
@@ -122,7 +120,7 @@ it('accepts an online application, e-mails a receipt and tracks it by code only'
     expect($application->source)->toBe(AdmissionSource::Online)
         ->and($application->academic_session_id)->toBe($circular->academic_session_id)
         ->and($application->getAttribute('tracking_token'))->toBe(hash('sha256', $token))
-        ->and($application->photo_path)->not->toBeNull()
+        ->and($application->image())->not->toBeNull()
         ->and(Document::query()->count())->toBe(1);
 
     $log = EmailLog::query()->where('type', 'application_received')->firstOrFail();

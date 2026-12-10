@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\SystemRole;
+use App\Models\Document;
 use App\Models\HomeworkSubmission;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -95,6 +96,21 @@ it('closes submissions unless late work is allowed', function () {
     $this->postJson("/api/v1/student/homeworks/{$strict->id}/submit", ['body' => 'x'])->assertConflict()->assertJsonPath('code', 'homework_closed');
     $this->postJson("/api/v1/student/homeworks/{$closed->id}/submit", ['body' => 'x'])->assertConflict()->assertJsonPath('code', 'homework_closed');
     $this->postJson("/api/v1/student/homeworks/{$lenient->id}/submit", ['body' => 'x'])->assertOk()->assertJsonPath('data.submission.is_late', true)->assertJsonPath('data.is_overdue', true);
+});
+
+it('replaces the files on a resubmission', function () {
+    $fx = learningFixture();
+    $homework = makeHomework($fx);
+    actAsStudent($fx['a']);
+    $send = fn (string $name) => $this->post("/api/v1/student/homeworks/{$homework->id}/submit", ['files' => [UploadedFile::fake()->create($name, 5, 'application/pdf')]], ['Accept' => 'application/json'])->assertOk();
+
+    $first = $send('first.pdf')->json('data.submission.documents.0.id');
+    [, $old] = Document::query()->findOrFail($first)->storedFile();
+
+    $send('second.pdf')->assertJsonCount(1, 'data.submission.documents')->assertJsonPath('data.submission.documents.0.name', 'second.pdf');
+
+    Storage::disk('local')->assertMissing($old);
+    expect(Document::query()->count())->toBe(1)->and(Storage::disk('local')->allFiles('media'))->toHaveCount(1);
 });
 
 it('keeps submissions private to the student and their guardian', function () {

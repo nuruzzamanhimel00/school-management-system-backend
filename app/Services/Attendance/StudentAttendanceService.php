@@ -23,7 +23,6 @@ use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Student attendance (spec §8): daily and subject-wise sheets per section, corrections with history,
@@ -72,7 +71,7 @@ class StudentAttendanceService
                     'name' => $e->student->name,
                     'name_bn' => $e->student->name_bn,
                     'student_uid' => $e->student->student_uid,
-                    'photo_url' => $e->student->photo_path !== null ? Storage::disk('public')->url($e->student->photo_path) : null,
+                    'photo_url' => $e->student->imageUrl(),
                     'attendance_id' => $row?->id,
                     'status' => $row?->status->value,
                     'remarks' => $row?->remarks,
@@ -365,7 +364,7 @@ class StudentAttendanceService
      */
     private function activeEnrollments(Section $section, int $sessionId): Collection
     {
-        return StudentEnrollment::query()->with('student')
+        return StudentEnrollment::query()->with('student.media')
             ->where('academic_session_id', $sessionId)->where('section_id', $section->id)
             ->where('status', EnrollmentStatus::Active->value)->orderBy('roll_no')->get();
     }

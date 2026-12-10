@@ -4,11 +4,11 @@ use App\Enums\SystemRole;
 use App\Models\CalendarEvent;
 use App\Models\ClassRoutine;
 use App\Models\ClassTeacherAssignment;
-use App\Models\Document;
 use App\Models\Notice;
 use App\Models\StudentAttendance;
 use App\Models\TeacherSubjectAssignment;
 use App\Models\User;
+use App\Services\Documents\DocumentService;
 use Database\Seeders\AcademicDemoSeeder;
 use Database\Seeders\AcademicSeeder;
 use Database\Seeders\EngagementDemoSeeder;
@@ -102,8 +102,7 @@ it('serves only notice attachments the student may read', function () {
 
     $attach = function (string $audience) {
         $notice = Notice::factory()->create(['audience' => $audience, 'is_published' => true, 'published_at' => now()]);
-        $path = UploadedFile::fake()->create('a.pdf', 10, 'application/pdf')->store('documents/notice/'.$notice->id, 'local');
-        $document = Document::query()->create(['documentable_type' => $notice->getMorphClass(), 'documentable_id' => $notice->id, 'type' => 'other', 'title' => 'a', 'disk' => 'local', 'path' => $path, 'original_name' => 'a.pdf', 'mime' => 'application/pdf', 'size' => 10]);
+        $document = app(DocumentService::class)->store($notice, UploadedFile::fake()->create('a.pdf', 10, 'application/pdf'), 'other', 'a', null);
 
         return "/api/v1/student/notices/{$notice->id}/documents/{$document->id}/download";
     };

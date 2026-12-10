@@ -19,7 +19,7 @@ class ChildController extends ParentPanelController
 
     public function index(Request $request): AnonymousResourceCollection
     {
-        return StudentResource::collection($this->load($this->guardian($request)->students()->get()));
+        return StudentResource::collection($this->load($this->guardian($request)->students()->with('media')->get()));
     }
 
     public function show(Request $request, int $id): StudentResource

@@ -5,7 +5,6 @@ namespace App\Http\Resources\Events;
 use App\Models\SchoolEvent;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * @mixin SchoolEvent
@@ -27,7 +26,7 @@ class SchoolEventResource extends JsonResource
             'start_at' => $this->start_at->toIso8601String(),
             'end_at' => $this->end_at?->toIso8601String(),
             'location' => $this->location,
-            'image_url' => $this->image_path !== null ? Storage::disk('public')->url($this->image_path) : null,
+            'image_url' => $this->imageUrl(),
             'is_public' => $this->is_public,
             'is_published' => $this->is_published,
             'created_at' => $this->created_at?->toIso8601String(),

@@ -21,7 +21,7 @@ it('creates, publishes and shows events to the panels', function () {
 
     $id = $this->post('/api/v1/admin/events', eventPayload(['image' => UploadedFile::fake()->image('a.jpg')]), ['Accept' => 'application/json'])
         ->assertCreated()->assertJsonPath('data.is_published', false)->assertJsonPath('data.location', 'Playground')
-        ->assertJsonPath('data.image_url', fn (string $url) => str_contains($url, 'events/'))->json('data.id');
+        ->assertJsonPath('data.image_url', fn (string $url) => str_contains($url, '/storage/media/'))->json('data.id');
     $past = $this->postJson('/api/v1/admin/events', eventPayload(['title' => 'Old', 'start_at' => now()->subWeek()->format('Y-m-d H:i')]))->assertCreated()->json('data.id');
 
     $this->postJson("/api/v1/admin/events/$id/announce", ['audience' => 'all'])->assertStatus(409)->assertJsonPath('code', 'event_not_published');

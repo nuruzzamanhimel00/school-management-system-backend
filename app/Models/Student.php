@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\Gender;
 use App\Enums\StudentStatus;
+use App\Models\Concerns\HasImage;
 use Database\Factories\StudentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Spatie\MediaLibrary\HasMedia;
 
 /**
  * @property int $id
@@ -29,7 +31,6 @@ use Illuminate\Support\Carbon;
  * @property string|null $religion
  * @property string|null $birth_registration_no
  * @property string $nationality
- * @property string|null $photo_path
  * @property string|null $father_name
  * @property string|null $father_phone
  * @property string|null $mother_name
@@ -49,14 +50,14 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable([
     'user_id', 'admission_no', 'student_uid', 'registration_no', 'name', 'name_bn', 'date_of_birth', 'gender', 'blood_group',
-    'religion', 'birth_registration_no', 'nationality', 'photo_path', 'father_name', 'father_phone', 'mother_name', 'mother_phone',
+    'religion', 'birth_registration_no', 'nationality', 'father_name', 'father_phone', 'mother_name', 'mother_phone',
     'present_address', 'permanent_address', 'emergency_contact_name', 'emergency_contact_phone', 'previous_school',
     'previous_class', 'previous_result', 'admission_date', 'status', 'admission_application_id',
 ])]
-class Student extends Model
+class Student extends Model implements HasMedia
 {
     /** @use HasFactory<StudentFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, HasImage, SoftDeletes;
 
     /**
      * @return array<string, string>

@@ -12,10 +12,10 @@ use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 
 /**
- * Institution events (spec §18). Images are on the public disk, like profile photos.
+ * Institution events (spec §18). Images are kept by Media Library, like profile photos.
  */
 class SchoolEventService
 {
@@ -32,7 +32,7 @@ class SchoolEventService
      */
     public function paginate(array $filters, ?string $search, int $perPage): LengthAwarePaginator
     {
-        $query = SchoolEvent::query()
+        $query = SchoolEvent::query()->with('media')
             ->when($filters['category'] ?? null, fn (Builder $q, mixed $value) => $q->where('category', $value))
             ->when($search, fn (Builder $q, string $term) => $q->where(fn (Builder $inner) => $inner
                 ->where('title', 'like', "%$term%")->orWhere('title_bn', 'like', "%$term%")->orWhere('location', 'like', "%$term%")));
@@ -53,7 +53,7 @@ class SchoolEventService
      */
     public function published(string $when, int $perPage): LengthAwarePaginator
     {
-        return $this->ordered(SchoolEvent::query()->where('is_published', true), $when)->paginate($perPage);
+        return $this->ordered(SchoolEvent::query()->with('media')->where('is_published', true), $when)->paginate($perPage);
     }
 
     public function find(int $id): SchoolEvent
@@ -71,10 +71,15 @@ class SchoolEventService
      */
     public function create(array $data, ?UploadedFile $image, User $actor): SchoolEvent
     {
-        $event = SchoolEvent::query()->create($this->fields($data) + [
-            'image_path' => $image !== null ? $this->storeImage($image) : null,
-            'created_by' => $actor->id,
-        ]);
+        $event = DB::transaction(function () use ($data, $image, $actor): SchoolEvent {
+            $event = SchoolEvent::query()->create($this->fields($data) + ['created_by' => $actor->id]);
+
+            if ($image !== null) {
+                $event->attachImage($image);
+            }
+
+            return $event;
+        });
 
         $this->logger->log('events', 'created', $event, "Created event #{$event->id}");
 
@@ -86,20 +91,15 @@ class SchoolEventService
      */
     public function update(SchoolEvent $event, array $data, ?UploadedFile $image): SchoolEvent
     {
-        $old = $event->image_path;
-        $event->fill($this->fields($data));
+        DB::transaction(function () use ($event, $data, $image): void {
+            $event->fill($this->fields($data))->save();
 
-        if ($image !== null) {
-            $event->image_path = $this->storeImage($image);
-        } elseif (filter_var($data['remove_image'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
-            $event->image_path = null;
-        }
-
-        $event->save();
-
-        if ($old !== null && $old !== $event->image_path) {
-            Storage::disk('public')->delete($old);
-        }
+            if ($image !== null) {
+                $event->attachImage($image);
+            } elseif (filter_var($data['remove_image'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+                $event->removeImage();
+            }
+        });
 
         $this->logger->log('events', 'updated', $event, "Updated event #{$event->id}", ['fields' => array_keys($data)]);
 
@@ -177,17 +177,6 @@ class SchoolEventService
             'past' => $query->past()->orderByDesc('start_at')->orderByDesc('id'),
             default => $query->orderByDesc('start_at')->orderByDesc('id'),
         };
-    }
-
-    private function storeImage(UploadedFile $image): string
-    {
-        $path = $image->store('events', 'public');
-
-        if ($path === false) {
-            throw new DomainException(__('messages.upload_failed'), 'upload_failed', 500);
-        }
-
-        return $path;
     }
 
     /**

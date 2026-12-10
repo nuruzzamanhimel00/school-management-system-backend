@@ -19,7 +19,6 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Student profiles and academic placement (spec §5): profile edits, section/roll/group changes, optional
@@ -53,7 +52,7 @@ class StudentService
         $sessionId = ! empty($filters['academic_session_id']) ? (int) $filters['academic_session_id'] : AcademicSession::current()?->id;
         $sectionId = ! empty($filters['section_id']) ? (int) $filters['section_id'] : null;
 
-        $query = Student::query()->with(['user', 'enrollments.section.schoolClass', 'enrollments.section.shift', 'enrollments.group', 'enrollments.academicSession'])
+        $query = Student::query()->with(['media', 'user', 'enrollments.section.schoolClass', 'enrollments.section.shift', 'enrollments.group', 'enrollments.academicSession'])
             ->when($search, fn (Builder $q, string $term) => $q->where(fn (Builder $inner) => $inner
                 ->where('name', 'like', "%$term%")->orWhere('name_bn', 'like', "%$term%")->orWhere('student_uid', 'like', "%$term%")
                 ->orWhere('admission_no', 'like', "%$term%")->orWhere('registration_no', 'like', "%$term%")
@@ -122,18 +121,7 @@ class StudentService
 
     public function storePhoto(Student $student, UploadedFile $photo): Student
     {
-        $path = $photo->store('students', 'public');
-
-        if ($path === false) {
-            throw new DomainException(__('messages.upload_failed'), 'upload_failed', 500);
-        }
-
-        $old = $student->photo_path;
-        $student->forceFill(['photo_path' => $path])->save();
-
-        if ($old !== null) {
-            Storage::disk('public')->delete($old);
-        }
+        $student->attachImage($photo);
 
         $this->logger->log('students', 'photo_updated', $student, "Updated photo of {$student->student_uid}");
 

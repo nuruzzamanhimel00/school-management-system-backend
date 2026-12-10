@@ -97,6 +97,16 @@ Status: **implemented in B1**. Success bodies are `{data: …}` (lists add `meta
 - Locale precedence: `Accept-Language` (`en`\|`bn`) → user preference → `settings.general.default_locale`; responses carry `Content-Language`.
 - Deviations from the earlier draft: `admin/users/{id}/roles` is replaced by the `roles` field of `PUT /admin/admins/{id}`; `documents`, `number_sequences` and `email_logs` tables are created in the batch that first uses them (B2/B3), not B1.
 
+### 3.5 School preferences
+
+`school` is part of `Session` (`POST /auth/login`, `GET /auth/me`) and of `GET public/site`:
+
+```json
+{ "timezone": "Asia/Dhaka", "currency": "BDT", "currency_symbol": "৳", "working_days": [1, 2, 3, 4, 5], "period_minutes": 45 }
+```
+
+`working_days` uses the routine's weekday numbers (0 = Saturday … 6 = Friday) with weekly off days removed. A day is off when it is in `weekend_days`, or `working_days` is set and does not contain it. Settings rules: `currency` is three capital letters; `working_days` and `weekend_days` are comma-separated `sun`…`sat`, and one day cannot be in both. Attendance follows the off-day rule; a routine entry on an off day is `422` on `day_of_week`; routine grids list working days and any day that already has entries; a period's `end_time` is optional and defaults to `start_time` + `period_minutes`. Timestamps carry the school time zone's offset.
+
 ## 3A. B2 — implemented endpoints (academic, teachers, routine)
 
 Status: **implemented in B2**. Same envelope, auth and locale rules as §3. IDs are integers in the path (`{id}`); non-numeric ids are 404. Times are `HH:MM` (24 h); dates `YYYY-MM-DD`. Route names `api.v1.admin.*` / `api.v1.teacher.*`.
@@ -118,7 +128,7 @@ Every list below supports `GET /admin/{list}` (paginated, `?search=&sort=&filter
 | `class-subjects` (options) | `academic.class_subjects` | `school_class_id`, `subject_id`, `academic_group_id?` (must be offered by the class), `is_optional?`, `full_marks?`, `pass_marks?` (≤ full), `sort_order?`, `is_active?` | (class, subject, group) unique — compulsory vs optional is `is_optional`. `filter[school_class_id\|subject_id\|academic_group_id\|is_optional]` |
 | `class-teachers` | `academic.assignments` | `academic_session_id`, `section_id` (one class teacher per section + session), `teacher_id` (active) | `session`, `section`, `teacher` objects |
 | `teacher-subject-assignments` | `academic.assignments` | `academic_session_id`, `section_id`, `subject_id` (must be a subject of the section's class; unique per section + session), `teacher_id` (active) | `filter[academic_session_id\|section_id\|teacher_id\|subject_id]` |
-| `periods` (options) | `academic.periods` | `shift_id`, `name`, `start_time`, `end_time`, `sort_order` (unique per shift), `is_break?` | periods of one shift must not overlap (422 on `start_time`); `filter[shift_id]` |
+| `periods` (options) | `academic.periods` | `shift_id`, `name`, `start_time`, `end_time?` (§3.5), `sort_order` (unique per shift), `is_break?` | periods of one shift must not overlap (422 on `start_time`); `filter[shift_id]` |
 | `holidays` | `academic.calendar` | `academic_session_id?`, `title`, `title_bn?`, `start_date`, `end_date`, `type` (`public\|institution\|exam\|other`), `description?` | `filter[from]`, `filter[to]` (overlap window) |
 | `calendar-events` | `academic.calendar` | `academic_session_id`, `title`, `title_bn?`, `type` (`event\|exam\|holiday\|other`), `start_date`, `end_date?`, `description?` | |
 | `syllabi` | `academic.syllabi` | `academic_session_id`, `school_class_id`, `subject_id`, `title` (unique per session+class+subject), `description?`, `nctb_reference?` | resource includes `session`, `class`, `subject`, `documents[]`. `filter[academic_session_id\|school_class_id\|subject_id]` |

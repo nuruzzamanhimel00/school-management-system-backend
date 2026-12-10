@@ -88,7 +88,7 @@ class SectionRoutineService
             'session' => $session ? ['id' => $session->id, 'name' => $session->name] : null,
             'week_start' => $start->toDateString(),
             'week_end' => $end->toDateString(),
-            'days' => RoutineService::days(),
+            'days' => RoutineService::days(array_column($items, 'day_of_week')),
             'items' => $items,
         ];
     }

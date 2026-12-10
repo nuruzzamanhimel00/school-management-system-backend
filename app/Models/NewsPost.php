@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasImage;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Spatie\MediaLibrary\HasMedia;
 
 /**
  * @property int $id
@@ -15,7 +17,6 @@ use Illuminate\Support\Carbon;
  * @property string $slug
  * @property string $body
  * @property string|null $body_bn
- * @property string|null $image_path
  * @property string|null $meta_title
  * @property string|null $meta_description
  * @property bool $is_published
@@ -23,10 +24,10 @@ use Illuminate\Support\Carbon;
  * @property int|null $created_by
  * @property Carbon|null $created_at
  */
-#[Fillable(['title', 'title_bn', 'slug', 'body', 'body_bn', 'image_path', 'meta_title', 'meta_description', 'is_published', 'published_at', 'created_by'])]
-class NewsPost extends Model
+#[Fillable(['title', 'title_bn', 'slug', 'body', 'body_bn', 'meta_title', 'meta_description', 'is_published', 'published_at', 'created_by'])]
+class NewsPost extends Model implements HasMedia
 {
-    use SoftDeletes;
+    use HasImage, SoftDeletes;
 
     /**
      * @return array<string, string>
@@ -42,5 +43,10 @@ class NewsPost extends Model
     public function scopeVisible(Builder $query): void
     {
         $query->where('is_published', true);
+    }
+
+    public function imageCollection(): string
+    {
+        return 'image';
     }
 }

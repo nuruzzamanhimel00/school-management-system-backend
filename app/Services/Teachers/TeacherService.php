@@ -14,7 +14,6 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Teacher profiles (spec §3): the teacher + login account are created together in one transaction.
@@ -40,7 +39,7 @@ class TeacherService
      */
     public function paginate(array $filters, ?string $search, string $sort, int $perPage): LengthAwarePaginator
     {
-        $query = Teacher::query()->with(['user', 'department'])
+        $query = Teacher::query()->with(['media', 'user', 'department'])
             ->when($search, function (Builder $q, string $term): void {
                 $q->where(fn (Builder $inner) => $inner
                     ->where('employee_id', 'like', "%$term%")
@@ -209,18 +208,7 @@ class TeacherService
 
     public function storePhoto(Teacher $teacher, UploadedFile $photo): Teacher
     {
-        $path = $photo->store('teachers', 'public');
-
-        if ($path === false) {
-            throw new DomainException(__('messages.upload_failed'), 'upload_failed', 500);
-        }
-
-        $old = $teacher->photo_path;
-        $teacher->forceFill(['photo_path' => $path])->save();
-
-        if ($old !== null) {
-            Storage::disk('public')->delete($old);
-        }
+        $teacher->attachImage($photo);
 
         $this->logger->log('teachers', 'photo_updated', $teacher, "Updated photo of {$teacher->employee_id}");
 

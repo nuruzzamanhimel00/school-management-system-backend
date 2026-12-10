@@ -6,6 +6,7 @@ use App\Enums\Locale;
 use App\Enums\Panel;
 use App\Enums\SystemRole;
 use App\Enums\UserStatus;
+use App\Models\Concerns\HasImage;
 use App\Notifications\ResetPasswordNotification;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -18,6 +19,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Laravel\Sanctum\HasApiTokens;
+use Spatie\MediaLibrary\HasMedia;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
@@ -29,7 +31,6 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string $password
  * @property UserStatus $status
  * @property string $locale
- * @property string|null $avatar_path
  * @property bool $must_change_password
  * @property Carbon|null $last_login_at
  * @property string|null $remember_token
@@ -37,12 +38,12 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
  */
-#[Fillable(['name', 'email', 'phone', 'password', 'status', 'locale', 'avatar_path', 'must_change_password'])]
+#[Fillable(['name', 'email', 'phone', 'password', 'status', 'locale', 'must_change_password'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements HasMedia
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, HasRoles, Notifiable, SoftDeletes;
+    use HasApiTokens, HasFactory, HasImage, HasRoles, Notifiable, SoftDeletes;
 
     /**
      * Get the attributes that should be cast.
@@ -139,5 +140,10 @@ class User extends Authenticatable
     public function sendPasswordResetNotification($token): void
     {
         $this->notify(new ResetPasswordNotification($token));
+    }
+
+    public function imageCollection(): string
+    {
+        return 'avatar';
     }
 }

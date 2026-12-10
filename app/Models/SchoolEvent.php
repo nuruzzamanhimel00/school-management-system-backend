@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use App\Enums\SchoolEventCategory;
+use App\Models\Concerns\HasImage;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Spatie\MediaLibrary\HasMedia;
 
 /**
  * An institution event (spec §18). Not the academic calendar, which is {@see CalendarEvent}.
@@ -21,15 +23,14 @@ use Illuminate\Support\Carbon;
  * @property Carbon $start_at
  * @property Carbon|null $end_at
  * @property string|null $location
- * @property string|null $image_path
  * @property bool $is_public
  * @property bool $is_published
  * @property int|null $created_by
  */
-#[Fillable(['title', 'title_bn', 'description', 'description_bn', 'category', 'start_at', 'end_at', 'location', 'image_path', 'is_public', 'is_published', 'created_by'])]
-class SchoolEvent extends Model
+#[Fillable(['title', 'title_bn', 'description', 'description_bn', 'category', 'start_at', 'end_at', 'location', 'is_public', 'is_published', 'created_by'])]
+class SchoolEvent extends Model implements HasMedia
 {
-    use SoftDeletes;
+    use HasImage, SoftDeletes;
 
     protected $table = 'events';
 
@@ -64,5 +65,10 @@ class SchoolEvent extends Model
     {
         $query->where(fn (Builder $q) => $q->where('end_at', '<', now())
             ->orWhere(fn (Builder $open) => $open->whereNull('end_at')->where('start_at', '<', now()->startOfDay())));
+    }
+
+    public function imageCollection(): string
+    {
+        return 'image';
     }
 }

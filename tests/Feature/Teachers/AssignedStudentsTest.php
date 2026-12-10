@@ -14,9 +14,9 @@ it('lists only the students of the sections the teacher is responsible for', fun
     ClassTeacherAssignment::query()->create(['academic_session_id' => $fx['session']->id, 'section_id' => $fx['section']->id, 'teacher_id' => $teacher->id]);
     TeacherSubjectAssignment::query()->create(['academic_session_id' => $fx['session']->id, 'section_id' => $b->id, 'subject_id' => $fx['subject']->id, 'teacher_id' => $teacher->id]);
 
-    enrollStudent($fx, ['name' => 'Alpha', 'father_name' => 'Secret Father'], 1);
-    enrollStudent(['session' => $fx['session'], 'section' => $b], ['name' => 'Beta'], 77);
-    enrollStudent(['session' => $fx['session'], 'section' => $c], ['name' => 'Gamma'], 3);
+    enrollStudent($fx, ['name' => 'Alpha', 'father_name' => 'Secret Father', 'student_uid' => 'STD-000001'], 1);
+    enrollStudent(['session' => $fx['session'], 'section' => $b], ['name' => 'Beta', 'student_uid' => 'STD-000002'], 77);
+    enrollStudent(['session' => $fx['session'], 'section' => $c], ['name' => 'Gamma', 'student_uid' => 'STD-000003'], 3);
     enrollStudent($fx, ['name' => 'Left'], 9)->update(['status' => EnrollmentStatus::Transferred]);
     enrollStudent($fx, ['name' => 'Deleted'], 11)->student->delete();
 

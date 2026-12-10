@@ -25,7 +25,7 @@ class RoutineController extends TeacherPanelController
             'session' => $week['session'] ? ['id' => $week['session']->id, 'name' => $week['session']->name] : null,
             'week_start' => $week['week_start'],
             'week_end' => $week['week_end'],
-            'days' => RoutineService::days(),
+            'days' => RoutineService::days(array_column($week['items'], 'day_of_week')),
             'items' => $week['items'],
         ]]);
     }

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\EmploymentStatus;
 use App\Enums\Gender;
 use App\Enums\TeacherType;
+use App\Models\Concerns\HasImage;
 use Database\Factories\TeacherFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Spatie\MediaLibrary\HasMedia;
 
 /**
  * @property int $id
@@ -30,7 +32,6 @@ use Illuminate\Support\Carbon;
  * @property string|null $nid
  * @property string|null $present_address
  * @property string|null $permanent_address
- * @property string|null $photo_path
  * @property Carbon $joining_date
  * @property string $designation
  * @property int|null $department_id
@@ -40,13 +41,13 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable([
     'user_id', 'employee_id', 'name_bn', 'father_name', 'mother_name', 'date_of_birth', 'gender', 'blood_group',
-    'religion', 'phone', 'nid', 'present_address', 'permanent_address', 'photo_path', 'joining_date', 'designation',
+    'religion', 'phone', 'nid', 'present_address', 'permanent_address', 'joining_date', 'designation',
     'department_id', 'teacher_type', 'employment_status',
 ])]
-class Teacher extends Model
+class Teacher extends Model implements HasMedia
 {
     /** @use HasFactory<TeacherFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, HasImage, SoftDeletes;
 
     /**
      * @return array<string, string>

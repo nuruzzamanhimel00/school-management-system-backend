@@ -134,9 +134,10 @@ it('prints a payslip only with the salary permission', function () {
 it('prints ID cards with photos from local storage', function () {
     Storage::fake('public');
     $fx = routineFixture();
-    $photo = UploadedFile::fake()->image('p.jpg', 600, 700)->store('photos', 'public');
-    $student = enrollStudent($fx, ['name_bn' => 'রহিম', 'photo_path' => $photo])->student;
-    enrollStudent($fx, ['photo_path' => 'photos/missing.jpg']);
+    $student = enrollStudent($fx, ['name_bn' => 'রহিম'])->student;
+    $student->attachImage(UploadedFile::fake()->image('p.jpg', 600, 700));
+    $missing = enrollStudent($fx)->student->attachImage(UploadedFile::fake()->image('gone.jpg'));
+    Storage::disk('public')->delete($missing->getPathRelativeToRoot());
     signInAs(SystemRole::Admin);
 
     $withPhoto = assertPdf($this->get("/api/v1/admin/id-cards/students/pdf?section_id={$fx['section']->id}"));

@@ -8,6 +8,7 @@ use App\Support\ActivityLogger;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class NewsService
@@ -15,7 +16,6 @@ class NewsService
     private const FIELDS = ['title', 'title_bn', 'body', 'body_bn', 'meta_title', 'meta_description'];
 
     public function __construct(
-        private readonly PublicImages $images,
         private readonly ActivityLogger $logger,
     ) {}
 
@@ -25,7 +25,7 @@ class NewsService
      */
     public function paginate(array $filters, ?string $search, int $perPage): LengthAwarePaginator
     {
-        $query = NewsPost::query()
+        $query = NewsPost::query()->with('media')
             ->when($search, fn (Builder $q, string $term) => $q->where(fn (Builder $inner) => $inner
                 ->where('title', 'like', "%$term%")->orWhere('title_bn', 'like', "%$term%")));
 
@@ -48,11 +48,18 @@ class NewsService
      */
     public function create(array $data, ?UploadedFile $image, User $actor): NewsPost
     {
-        $post = NewsPost::query()->create($this->fields($data) + [
-            'slug' => ! empty($data['slug']) ? (string) $data['slug'] : $this->freeSlug((string) $data['title']),
-            'image_path' => $image !== null ? $this->images->store($image, 'news') : null,
-            'created_by' => $actor->id,
-        ]);
+        $post = DB::transaction(function () use ($data, $image, $actor): NewsPost {
+            $post = NewsPost::query()->create($this->fields($data) + [
+                'slug' => ! empty($data['slug']) ? (string) $data['slug'] : $this->freeSlug((string) $data['title']),
+                'created_by' => $actor->id,
+            ]);
+
+            if ($image !== null) {
+                $post->attachImage($image);
+            }
+
+            return $post;
+        });
 
         $this->logger->log('website', 'news_created', $post, "Created news #{$post->id}");
 
@@ -64,24 +71,21 @@ class NewsService
      */
     public function update(NewsPost $post, array $data, ?UploadedFile $image): NewsPost
     {
-        $old = $post->image_path;
         $post->fill($this->fields($data));
 
         if (! empty($data['slug'])) {
             $post->slug = (string) $data['slug'];
         }
 
-        if ($image !== null) {
-            $post->image_path = $this->images->store($image, 'news');
-        } elseif (filter_var($data['remove_image'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
-            $post->image_path = null;
-        }
+        DB::transaction(function () use ($post, $data, $image): void {
+            $post->save();
 
-        $post->save();
-
-        if ($old !== $post->image_path) {
-            $this->images->delete($old);
-        }
+            if ($image !== null) {
+                $post->attachImage($image);
+            } elseif (filter_var($data['remove_image'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+                $post->removeImage();
+            }
+        });
 
         $this->logger->log('website', 'news_updated', $post, "Updated news #{$post->id}");
 

@@ -3,6 +3,7 @@
 namespace App\Services\Pdf;
 
 use App\Support\Money;
+use App\Support\SchoolPreferences;
 use Illuminate\Support\Carbon;
 
 /**
@@ -31,10 +32,11 @@ final class PdfFormat
     }
 
     /**
-     * Taka with the South Asian grouping used by the panels: ৳12,34,567.00.
+     * Money in the school's currency, grouped as the panels do it: ৳12,34,567.00 or $1,234,567.00.
      */
     public static function money(string|int|float|null $value): string
     {
+        $school = app(SchoolPreferences::class);
         $cents = Money::toCents($value ?? 0);
         $sign = $cents < 0 ? '-' : '';
         $cents = abs($cents);
@@ -43,10 +45,11 @@ final class PdfFormat
         $head = substr($whole, 0, -3);
 
         if ($head !== '') {
-            $whole = preg_replace('/\B(?=(\d{2})+(?!\d))/', ',', $head).','.substr($whole, -3);
+            $group = $school->usesSouthAsianGrouping() ? '/\B(?=(\d{2})+(?!\d))/' : '/\B(?=(\d{3})+(?!\d))/';
+            $whole = preg_replace($group, ',', $head).','.substr($whole, -3);
         }
 
-        return $sign.'৳'.self::number($whole.'.'.str_pad((string) ($cents % 100), 2, '0', STR_PAD_LEFT));
+        return $sign.$school->currencySymbol().self::number($whole.'.'.str_pad((string) ($cents % 100), 2, '0', STR_PAD_LEFT));
     }
 
     /**

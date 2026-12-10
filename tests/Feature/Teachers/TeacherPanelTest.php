@@ -34,7 +34,7 @@ it('shows and edits only the allowed own profile fields', function () {
     expect($teacher->user->fresh()->phone)->toBe('01987654321');
 
     $this->post('/api/v1/teacher/profile', ['photo' => UploadedFile::fake()->image('p.png', 100, 100)], ['Accept' => 'application/json'])->assertOk();
-    Storage::disk('public')->assertExists($teacher->fresh()->photo_path);
+    Storage::disk('public')->assertExists($teacher->fresh()->image()->getPathRelativeToRoot());
 
     $other = makeTeacher(['phone' => '01555555555']);
     $other->user->update(['phone' => '01555555555']);

@@ -3,7 +3,6 @@
 namespace App\Http\Resources\PublicSite;
 
 use App\Models\Teacher;
-use App\Services\Website\PublicImages;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -26,7 +25,7 @@ class PublicTeacherResource extends JsonResource
             'department' => $this->department !== null
                 ? ['id' => $this->department->id, 'name' => $this->department->name, 'name_bn' => $this->department->name_bn]
                 : null,
-            'photo_url' => PublicImages::url($this->photo_path),
+            'photo_url' => $this->imageUrl(),
         ];
     }
 }

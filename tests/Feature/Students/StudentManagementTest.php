@@ -66,7 +66,7 @@ it('stores a photo and private documents', function () {
     signInAs(SystemRole::Admin);
 
     $this->post("/api/v1/admin/students/$id/photo", ['photo' => UploadedFile::fake()->image('p.png', 100, 100)], ['Accept' => 'application/json'])->assertOk();
-    Storage::disk('public')->assertExists(Student::query()->find($id)->photo_path);
+    Storage::disk('public')->assertExists(Student::query()->find($id)->image()->getPathRelativeToRoot());
 
     $doc = $this->post("/api/v1/admin/students/$id/documents", ['file' => UploadedFile::fake()->create('birth.pdf', 100, 'application/pdf'), 'type' => 'birth_certificate'], ['Accept' => 'application/json'])
         ->assertCreated()->assertJsonPath('data.type', 'birth_certificate')->json('data');

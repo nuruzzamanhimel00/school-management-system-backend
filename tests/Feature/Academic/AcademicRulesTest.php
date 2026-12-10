@@ -151,13 +151,13 @@ it('keeps syllabus files private and removes them with the syllabus', function (
         ->assertCreated()->assertJsonPath('data.title', 'Term 1 PDF')->json('data');
 
     expect($doc)->not->toHaveKey('path')->and($doc['download_url'])->toContain("/syllabi/$id/documents/{$doc['id']}/download");
-    Storage::disk('local')->assertExists(Document::query()->find($doc['id'])->path);
+    Storage::disk('local')->assertExists(Document::query()->find($doc['id'])->storedFile()[1]);
 
     $this->get("/api/v1/admin/syllabi/$id/documents/{$doc['id']}/download")->assertOk()->assertDownload('term1.pdf');
 
     $this->post("/api/v1/admin/syllabi/$id/documents", ['file' => UploadedFile::fake()->create('virus.exe', 10)], ['Accept' => 'application/json'])->assertUnprocessable();
 
-    $path = Document::query()->find($doc['id'])->path;
+    $path = Document::query()->find($doc['id'])->storedFile()[1];
     $this->deleteJson("/api/v1/admin/syllabi/$id")->assertNoContent();
     Storage::disk('local')->assertMissing($path);
     expect(Syllabus::query()->count())->toBe(0);

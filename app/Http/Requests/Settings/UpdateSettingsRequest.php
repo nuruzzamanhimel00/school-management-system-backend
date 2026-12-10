@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Settings;
 
+use App\Support\SchoolPreferences;
 use App\Support\SettingsRepository;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
@@ -36,22 +37,46 @@ class UpdateSettingsRequest extends FormRequest
     }
 
     /**
-     * The stored SMTP password must not follow the settings to another server.
-     *
      * @return list<Closure>
      */
     public function after(): array
     {
-        return [function (Validator $validator): void {
-            if ($this->route('group') !== 'mail' || $this->filled('password') || ! $this->filled('host')) {
-                return;
-            }
+        return [$this->mailPasswordFollowsHost(...), $this->daysDoNotOverlap(...)];
+    }
 
-            $settings = app(SettingsRepository::class);
+    /**
+     * A day cannot be both a working day and a weekend day. The list not sent is taken from the settings.
+     */
+    private function daysDoNotOverlap(Validator $validator): void
+    {
+        $sent = array_values(array_filter(['weekend_days', 'working_days'], fn (string $key): bool => $this->exists($key)));
 
-            if ($settings->group('mail')['password_set'] && $this->input('host') !== $settings->get('mail', 'host')) {
-                $validator->errors()->add('password', __('messages.mail_password_again'));
-            }
-        }];
+        if ($this->route('group') !== 'academic' || $sent === [] || $validator->errors()->isNotEmpty()) {
+            return;
+        }
+
+        $days = fn (string $key): array => SchoolPreferences::parseDays((string) ($this->exists($key)
+            ? $this->input($key)
+            : app(SettingsRepository::class)->get('academic', $key)));
+
+        if (array_intersect($days('working_days'), $days('weekend_days')) !== []) {
+            $validator->errors()->add($sent[0], __('messages.days_overlap'));
+        }
+    }
+
+    /**
+     * The stored SMTP password must not follow the settings to another server.
+     */
+    private function mailPasswordFollowsHost(Validator $validator): void
+    {
+        if ($this->route('group') !== 'mail' || $this->filled('password') || ! $this->filled('host')) {
+            return;
+        }
+
+        $settings = app(SettingsRepository::class);
+
+        if ($settings->group('mail')['password_set'] && $this->input('host') !== $settings->get('mail', 'host')) {
+            $validator->errors()->add('password', __('messages.mail_password_again'));
+        }
     }
 }

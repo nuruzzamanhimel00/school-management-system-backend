@@ -19,6 +19,7 @@ use App\Support\ActivityLogger;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Admission applications (spec §5): record, review, then approve — which creates the student, enrollment,
@@ -183,7 +184,6 @@ class StudentAdmissionService
                 'blood_group' => $locked->blood_group,
                 'religion' => $locked->religion,
                 'birth_registration_no' => $locked->birth_registration_no,
-                'photo_path' => $locked->photo_path,
                 'father_name' => $locked->father_name,
                 'father_phone' => $locked->father_phone,
                 'mother_name' => $locked->mother_name,
@@ -236,6 +236,9 @@ class StudentAdmissionService
             return $student;
         });
 
+        // After the commit, so a refused enrollment leaves no file behind.
+        DB::afterCommit(fn () => $this->copyPhoto($application, $student));
+
         $this->logger->log('students', 'admitted', $student, "Admitted {$student->name} ({$student->student_uid})");
 
         foreach ($newUsers as [$user, $role]) {
@@ -245,6 +248,18 @@ class StudentAdmissionService
         $this->sendConfirmation($student);
 
         return $student;
+    }
+
+    /**
+     * The student gets their own copy of the applicant's photo; the application keeps its record.
+     */
+    private function copyPhoto(AdmissionApplication $application, Student $student): void
+    {
+        $photo = $application->image();
+
+        if ($photo !== null && Storage::disk($photo->disk)->exists($photo->getPathRelativeToRoot())) {
+            rescue(fn () => $photo->copy($student, $student->imageCollection(), $photo->disk));
+        }
     }
 
     private function sendConfirmation(Student $student): void

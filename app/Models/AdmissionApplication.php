@@ -5,12 +5,14 @@ namespace App\Models;
 use App\Enums\AdmissionSource;
 use App\Enums\AdmissionStatus;
 use App\Enums\Gender;
+use App\Models\Concerns\HasImage;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Spatie\MediaLibrary\HasMedia;
 
 /**
  * @property int $id
@@ -28,7 +30,6 @@ use Illuminate\Support\Carbon;
  * @property string|null $blood_group
  * @property string|null $religion
  * @property string|null $birth_registration_no
- * @property string|null $photo_path
  * @property string $father_name
  * @property string|null $father_phone
  * @property string $mother_name
@@ -56,14 +57,14 @@ use Illuminate\Support\Carbon;
 #[Fillable([
     'application_no', 'tracking_token', 'source', 'academic_session_id', 'school_class_id', 'academic_group_id', 'shift_id',
     'applicant_name', 'name_bn', 'applicant_email', 'date_of_birth', 'gender', 'blood_group', 'religion', 'birth_registration_no',
-    'photo_path', 'father_name', 'father_phone', 'mother_name', 'mother_phone', 'guardian_name', 'guardian_relation',
+    'father_name', 'father_phone', 'mother_name', 'mother_phone', 'guardian_name', 'guardian_relation',
     'guardian_phone', 'guardian_email', 'guardian_nid', 'guardian_occupation', 'present_address', 'permanent_address',
     'emergency_contact_name', 'emergency_contact_phone', 'previous_school', 'previous_class', 'previous_result', 'status',
     'reviewed_by', 'reviewed_at', 'review_note', 'student_id',
 ])]
-class AdmissionApplication extends Model
+class AdmissionApplication extends Model implements HasMedia
 {
-    use SoftDeletes;
+    use HasImage, SoftDeletes;
 
     /**
      * @return array<string, string>

@@ -23,8 +23,8 @@ it('updates the own profile including locale and avatar', function () {
         ->assertJsonPath('data.locale', 'bn');
 
     $user->refresh();
-    expect($user->avatar_path)->not->toBeNull();
-    Storage::disk('public')->assertExists($user->avatar_path);
+    expect($user->image())->not->toBeNull();
+    Storage::disk('public')->assertExists($user->image()->getPathRelativeToRoot());
 });
 
 it('rejects a non-image avatar and a duplicate phone', function () {

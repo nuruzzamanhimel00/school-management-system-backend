@@ -6,7 +6,6 @@ use App\Http\Resources\DocumentResource;
 use App\Models\Teacher;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * @mixin Teacher
@@ -51,7 +50,7 @@ class TeacherResource extends JsonResource
             'nid' => $this->nid,
             'present_address' => $this->present_address,
             'permanent_address' => $this->permanent_address,
-            'photo_url' => $this->photo_path !== null ? Storage::disk('public')->url($this->photo_path) : null,
+            'photo_url' => $this->imageUrl(),
             'joining_date' => $this->joining_date->toDateString(),
             'designation' => $this->designation,
             'department_id' => $this->department_id,

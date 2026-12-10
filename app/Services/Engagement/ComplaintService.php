@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class ComplaintService
 {
-    private const WITH = ['user.student', 'user.guardian', 'student', 'responder'];
+    private const WITH = ['user.student', 'user.guardian', 'student.media', 'responder'];
 
     public function __construct(private readonly ActivityLogger $logger) {}
 

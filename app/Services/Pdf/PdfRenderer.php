@@ -81,7 +81,12 @@ class PdfRenderer
             ini_set('memory_limit', '512M');
         }
 
-        set_time_limit(180);
+        // Only raise an existing limit: on the command line there is none, and setting one would stop long runs.
+        $timeLimit = (int) ini_get('max_execution_time');
+
+        if ($timeLimit > 0 && $timeLimit < 180) {
+            set_time_limit(180);
+        }
     }
 
     /**

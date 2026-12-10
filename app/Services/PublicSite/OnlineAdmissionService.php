@@ -10,7 +10,6 @@ use App\Models\AdmissionCircular;
 use App\Services\Documents\DocumentService;
 use App\Services\Mail\EmailService;
 use App\Services\Students\StudentAdmissionService;
-use App\Services\Website\PublicImages;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Crypt;
@@ -27,7 +26,6 @@ class OnlineAdmissionService
     public function __construct(
         private readonly StudentAdmissionService $admissions,
         private readonly DocumentService $documents,
-        private readonly PublicImages $images,
         private readonly EmailService $emails,
     ) {}
 
@@ -64,18 +62,16 @@ class OnlineAdmissionService
                 // The session always comes from the circular, never from the applicant.
                 $application = $this->admissions->create(['academic_session_id' => $circular->academic_session_id] + $data, null, AdmissionSource::Online);
 
-                $attributes = ['tracking_token' => hash('sha256', $token)];
+                $application->forceFill(['tracking_token' => hash('sha256', $token)])->save();
 
                 if ($photo !== null) {
-                    $attributes['photo_path'] = $this->images->store($photo, 'students/applicants');
-                    $storedFiles[] = ['public', $attributes['photo_path']];
+                    $media = $application->attachImage($photo);
+                    $storedFiles[] = [$media->disk, $media->getPathRelativeToRoot()];
                 }
-
-                $application->forceFill($attributes)->save();
 
                 foreach ($files as $file) {
                     $document = $this->documents->store($application, $file, 'admission', null, null);
-                    $storedFiles[] = [$document->disk, $document->path];
+                    $storedFiles[] = $document->storedFile();
                 }
 
                 $this->sendReceipt($application, $circular, $token);
@@ -83,7 +79,7 @@ class OnlineAdmissionService
                 return $application;
             });
         } catch (\Throwable $exception) {
-            foreach ($storedFiles as [$disk, $path]) {
+            foreach (array_filter($storedFiles) as [$disk, $path]) {
                 Storage::disk($disk)->delete($path);
             }
 

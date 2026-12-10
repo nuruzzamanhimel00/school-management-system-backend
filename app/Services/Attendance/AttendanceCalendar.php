@@ -2,21 +2,20 @@
 
 namespace App\Services\Attendance;
 
+use App\Enums\Weekday;
 use App\Exceptions\DomainException;
 use App\Models\AcademicSession;
 use App\Models\Holiday;
-use App\Support\SettingsRepository;
+use App\Support\SchoolPreferences;
 use Carbon\CarbonInterface;
 
 /**
  * Which dates may carry attendance: not in the future, inside the current session, not a weekly off day
- * (settings `academic.weekend_days`) and not a holiday.
+ * (settings `academic.weekend_days` and `academic.working_days`) and not a holiday.
  */
 class AttendanceCalendar
 {
-    private const DAYS = ['sun' => 0, 'mon' => 1, 'tue' => 2, 'wed' => 3, 'thu' => 4, 'fri' => 5, 'sat' => 6];
-
-    public function __construct(private readonly SettingsRepository $settings) {}
+    public function __construct(private readonly SchoolPreferences $school) {}
 
     /**
      * @throws DomainException
@@ -47,12 +46,7 @@ class AttendanceCalendar
 
     public function isWeekend(CarbonInterface $date): bool
     {
-        $off = array_filter(array_map(
-            fn (string $day): ?int => self::DAYS[strtolower(trim($day))] ?? null,
-            explode(',', (string) $this->settings->get('academic', 'weekend_days')),
-        ), fn (?int $day): bool => $day !== null);
-
-        return in_array($date->dayOfWeek, $off, true);
+        return $this->school->isOffDay(Weekday::fromDate($date));
     }
 
     public function isHoliday(CarbonInterface $date): bool

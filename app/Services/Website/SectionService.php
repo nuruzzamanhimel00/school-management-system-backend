@@ -6,6 +6,7 @@ use App\Enums\WebsiteSectionKey;
 use App\Models\WebsiteSection;
 use App\Support\ActivityLogger;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 
 /**
  * The fixed text blocks of the website. A key that was never saved reads as an empty, inactive section.
@@ -15,7 +16,6 @@ class SectionService
     private const FIELDS = ['title', 'title_bn', 'content', 'content_bn', 'meta_title', 'meta_description', 'is_active'];
 
     public function __construct(
-        private readonly PublicImages $images,
         private readonly ActivityLogger $logger,
     ) {}
 
@@ -26,7 +26,7 @@ class SectionService
      */
     public function all(): array
     {
-        $stored = WebsiteSection::query()->get()->keyBy('key');
+        $stored = WebsiteSection::query()->with('media')->get()->keyBy('key');
 
         return array_map(fn (string $key): WebsiteSection => $stored->get($key) ?? $this->blank($key), WebsiteSectionKey::values());
     }
@@ -42,8 +42,6 @@ class SectionService
     public function save(string $key, array $data, ?UploadedFile $image): WebsiteSection
     {
         $section = $this->find($key);
-        $old = $section->image_path;
-
         $section->fill(array_intersect_key($data, array_flip(self::FIELDS)));
         $section->sort_order = (int) array_search($key, WebsiteSectionKey::values(), true);
 
@@ -51,17 +49,15 @@ class SectionService
             $section->is_active = true;
         }
 
-        if ($image !== null) {
-            $section->image_path = $this->images->store($image, 'website');
-        } elseif (filter_var($data['remove_image'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
-            $section->image_path = null;
-        }
+        DB::transaction(function () use ($section, $data, $image): void {
+            $section->save();
 
-        $section->save();
-
-        if ($old !== $section->image_path) {
-            $this->images->delete($old);
-        }
+            if ($image !== null) {
+                $section->attachImage($image);
+            } elseif (filter_var($data['remove_image'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+                $section->removeImage();
+            }
+        });
 
         $this->logger->log('website', 'section_saved', $section, "Saved website section {$key}");
 

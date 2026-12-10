@@ -150,7 +150,7 @@ it('uploads a teacher photo to the public disk', function () {
         ->assertOk()->json('data.photo_url');
 
     expect($url)->not->toBeNull();
-    Storage::disk('public')->assertExists($teacher->fresh()->photo_path);
+    Storage::disk('public')->assertExists($teacher->fresh()->image()->getPathRelativeToRoot());
 
     $this->post("/api/v1/admin/teachers/{$teacher->id}/photo", ['photo' => UploadedFile::fake()->create('a.pdf', 10, 'application/pdf')], ['Accept' => 'application/json'])->assertUnprocessable();
 });

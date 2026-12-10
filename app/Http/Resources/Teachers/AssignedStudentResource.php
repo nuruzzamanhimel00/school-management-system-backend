@@ -6,7 +6,6 @@ use App\Http\Resources\Academic\SectionBrief;
 use App\Models\StudentEnrollment;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * What a teacher needs to recognise a student: no contact, family or other private details.
@@ -28,7 +27,7 @@ class AssignedStudentResource extends JsonResource
             'roll_no' => $this->roll_no,
             'class' => ['id' => $this->schoolClass->id, 'name' => $this->schoolClass->name, 'name_bn' => $this->schoolClass->name_bn],
             'section' => SectionBrief::make($this->section),
-            'photo_url' => $this->student->photo_path !== null ? Storage::disk('public')->url($this->student->photo_path) : null,
+            'photo_url' => $this->student->imageUrl(),
         ];
     }
 }

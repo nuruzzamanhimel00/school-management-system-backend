@@ -34,7 +34,7 @@ class AdminUserService
 
         return User::query()
             ->adminSide()
-            ->with('roles')
+            ->with(['media', 'roles'])
             ->when($filters['search'] ?? null, function (Builder $query, string $search): void {
                 $query->where(fn (Builder $q) => $q
                     ->where('name', 'like', "%$search%")

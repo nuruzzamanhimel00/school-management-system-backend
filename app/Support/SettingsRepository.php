@@ -80,7 +80,7 @@ class SettingsRepository
                 continue;
             }
 
-            $value = $values[$key];
+            $value = $values[$key] ?? (($schema['keep_empty'] ?? false) ? '' : null);
             $encrypted = $schema['encrypted'] ?? false;
 
             if ($encrypted && ($value === null || $value === '')) {
@@ -99,6 +99,10 @@ class SettingsRepository
         }
 
         Cache::forget(self::CACHE_KEY);
+
+        if ($group === 'general' && in_array('timezone', $written, true)) {
+            app(SchoolPreferences::class)->applyTimezone();
+        }
 
         return $written;
     }

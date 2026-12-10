@@ -124,19 +124,20 @@ class DocumentPdfs
     {
         $ids = array_column($cards, 'id');
         $query = $kind === 'student' ? Student::query() : Teacher::query();
-        $paths = $query->whereKey($ids)->whereNotNull('photo_path')->pluck('photo_path', 'id');
-        $disk = Storage::disk('public');
+        $owners = $query->with('media')->whereKey($ids)->get();
         $photos = [];
 
-        foreach ($paths as $id => $path) {
-            if (! $disk->exists($path)) {
+        foreach ($owners as $owner) {
+            $media = $owner->image();
+
+            if ($media === null || ! Storage::disk($media->disk)->exists($media->getPathRelativeToRoot())) {
                 continue;
             }
 
-            $uri = $this->thumbnail((string) $disk->get($path));
+            $uri = $this->thumbnail((string) Storage::disk($media->disk)->get($media->getPathRelativeToRoot()));
 
             if ($uri !== null) {
-                $photos[(int) $id] = $uri;
+                $photos[(int) $owner->id] = $uri;
             }
         }
 

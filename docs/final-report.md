@@ -47,12 +47,19 @@ The running-app checks used scripts that fetch pages and post the forms. **No re
 
 ## 4. Known limitations
 
-- **Settings that are saved but have no effect:** timezone (the system runs on Asia/Dhaka), currency (taka), working days, weekend days and period length. The date format is used on certificates only.
-- Files are handled by the application's own document service, not Laravel Media Library (named in §22). Adding it needs the owner's approval.
+- **Time zone:** set it before entering data. Times are stored as school wall-clock time, so changing the zone later reads existing times in the new zone.
+- **Currency** changes only the symbol and digit grouping; amounts are not converted.
+- Leave days are counted as calendar days, including weekly off days and holidays.
+- The date format setting is used on certificates only.
 - Student and applicant photos are on the public disk, protected only by unguessable file names.
 - Twenty failed sign-ins on one login name in 15 minutes blocks that name for the rest of the window, so a stranger can lock a person out for a while.
 - A gallery upload accepts up to 20 images of 5 MB, but one request is capped at 30 MB.
 - Fine, discount and advance rules, and the pass rule (total mark only), are defaults for the institution to confirm.
+
+## 4A. Changes after the first release (2026-12-10)
+
+- The time zone, currency, working days, weekend days and period length settings now take effect.
+- Files and pictures are kept with Laravel Media Library (spec §22). Upgrading an installation runs `php artisan migrate`, which copies existing files into it; back up the database and `storage/app` first. The old files under `storage/app/public` and `storage/app/private/documents` are kept and can be removed by hand after checking.
 
 ## 5. Before going live
 

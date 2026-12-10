@@ -108,7 +108,8 @@ Deliberately deferred: tables are added by the batch that first needs them (`num
 
 ## 6. Known Issues
 
-- B8: the settings `timezone`, `currency`, `working_days`, `weekend_days` and `period_minutes` are saved but not used.
+- 2026-12-10: the time zone setting reinterprets stored times if changed after data exists; leave days still count off days and holidays.
+- 2026-12-10: pictures and documents are in Media Library; the files from before the move are left in place.
 - B8: student and applicant photos are on the public disk (unguessable names only).
 - B8: the per-login-name sign-in limit lets someone block another person's sign-in for up to 15 minutes.
 - B8: gallery upload allows 20 images of 5 MB, more than the 30 MB request limit of the web app.
@@ -152,6 +153,7 @@ Deliberately deferred: tables are added by the batch that first needs them (`num
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-10 | Settings time zone, currency, working/weekend days and period length take effect (`school` in the session and public site); pictures and documents moved to `spatie/laravel-medialibrary` with data migrations. | `app/**`, `config/**`, `database/migrations/**`, `tests/**`, `docs/**` |
 | 2026-12-10 | **B8:** security hardening (`TRUSTED_PROXIES`, limits, security headers, password-change guard), SMTP settings applied to outgoing mail, exam schedule e-mail, dashboard cards, `teacher/students`, deployment guide, README, final report. 31 more tests (406 total). | `app/**`, `config/**`, `routes/**`, `database/seeders/**`, `lang/**`, `tests/**`, `docs/**` |
 | 2026-12-10 | **B7 built:** online exams and live classes, 14 reports and 17 PDFs (`mpdf/mpdf`, `maatwebsite/excel`), website management and public API; permissions `online_exams.*`, `reports.*`, `website.*`; demo seeders; certificate wording fixed; 39 more tests (375 total); `docs/api-spec.md` §3F. | `app/**`, `database/**`, `routes/**`, `resources/{fonts,views/pdf}/**`, `config/**`, `lang/**`, `composer.*`, `tests/**`, `docs/**` |
 | 2026-12-09 | **B1 built:** Sanctum + Spatie installed; migrations (user fields, role/permission metadata, settings, activity logs); services, controllers, requests, resources, middleware; seeders; en/bn lang files; 79 tests; `docs/api-spec.md` §3. | `app/**`, `routes/api.php`, `config/**`, `database/**`, `lang/**`, `tests/**`, `docs/api-spec.md` |

@@ -9,13 +9,13 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class GalleryService
 {
     private const FIELDS = ['title', 'title_bn', 'is_published', 'sort_order'];
 
     public function __construct(
-        private readonly PublicImages $images,
         private readonly ActivityLogger $logger,
     ) {}
 
@@ -24,7 +24,7 @@ class GalleryService
      */
     public function paginate(?string $search, int $perPage, bool $publishedOnly = false): LengthAwarePaginator
     {
-        return GalleryAlbum::query()->with('cover')->withCount('photos')
+        return GalleryAlbum::query()->with('cover.media')->withCount('photos')
             ->when($publishedOnly, fn (Builder $q) => $q->where('is_published', true))
             ->when($search, fn (Builder $q, string $term) => $q->where(fn (Builder $inner) => $inner
                 ->where('title', 'like', "%$term%")->orWhere('title_bn', 'like', "%$term%")))
@@ -34,7 +34,7 @@ class GalleryService
 
     public function find(int $id, bool $publishedOnly = false): GalleryAlbum
     {
-        return GalleryAlbum::query()->with(['cover', 'photos'])->withCount('photos')
+        return GalleryAlbum::query()->with(['cover.media', 'photos.media'])->withCount('photos')
             ->when($publishedOnly, fn (Builder $q) => $q->where('is_published', true))
             ->findOrFail($id);
     }
@@ -65,11 +65,12 @@ class GalleryService
 
     public function delete(GalleryAlbum $album): void
     {
-        $paths = GalleryPhoto::query()->where('gallery_album_id', $album->id)->pluck('path');
+        // The database removes the photo rows with the album, so their files are removed here.
+        $photos = GalleryPhoto::query()->with('media')->where('gallery_album_id', $album->id)->get();
         $album->delete();
 
-        foreach ($paths as $path) {
-            $this->images->delete((string) $path);
+        foreach ($photos as $photo) {
+            $photo->removeImage();
         }
 
         $this->logger->log('website', 'album_deleted', $album, "Deleted album #{$album->id}");
@@ -80,6 +81,7 @@ class GalleryService
      */
     public function addPhotos(GalleryAlbum $album, array $files, ?string $caption): GalleryAlbum
     {
+        /** @var list<Media> $stored */
         $stored = [];
 
         try {
@@ -87,14 +89,15 @@ class GalleryService
                 $order = (int) GalleryPhoto::query()->where('gallery_album_id', $album->id)->lockForUpdate()->max('sort_order');
 
                 foreach ($files as $file) {
-                    $stored[] = $path = $this->images->store($file, "gallery/{$album->id}");
+                    $photo = GalleryPhoto::query()->create(['gallery_album_id' => $album->id, 'caption' => $caption, 'sort_order' => ++$order]);
 
-                    GalleryPhoto::query()->create(['gallery_album_id' => $album->id, 'path' => $path, 'caption' => $caption, 'sort_order' => ++$order]);
+                    $stored[] = $photo->attachImage($file);
                 }
             });
         } catch (\Throwable $exception) {
-            foreach ($stored as $path) {
-                $this->images->delete($path);
+            // The rows are rolled back; the files are not.
+            foreach ($stored as $media) {
+                $media->delete();
             }
 
             throw $exception;
@@ -109,7 +112,6 @@ class GalleryService
     {
         $photo = GalleryPhoto::query()->where('gallery_album_id', $album->id)->findOrFail($photoId);
         $photo->delete();
-        $this->images->delete($photo->path);
 
         $this->logger->log('website', 'photo_deleted', $album, "Deleted a photo of album #{$album->id}");
     }

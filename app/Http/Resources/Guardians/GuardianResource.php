@@ -7,7 +7,6 @@ use App\Http\Resources\Students\StudentResource;
 use App\Models\Guardian;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * @mixin Guardian
@@ -30,7 +29,7 @@ class GuardianResource extends JsonResource
             'occupation' => $this->occupation,
             'address' => $this->address,
             'emergency_contact' => $this->emergency_contact,
-            'photo_url' => $this->photo_path !== null ? Storage::disk('public')->url($this->photo_path) : null,
+            'photo_url' => $this->imageUrl(),
             'has_account' => $this->user_id !== null,
             'account_status' => $this->whenLoaded('user', fn () => $this->user?->status->value),
             'students_count' => $this->whenCounted('students'),

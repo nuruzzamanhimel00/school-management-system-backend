@@ -48,7 +48,7 @@ class PublicContentService
      */
     public function sections(): Collection
     {
-        return WebsiteSection::query()->where('is_active', true)->orderBy('sort_order')->get();
+        return WebsiteSection::query()->with('media')->where('is_active', true)->orderBy('sort_order')->get();
     }
 
     /**
@@ -56,7 +56,7 @@ class PublicContentService
      */
     public function teachers(): Collection
     {
-        return Teacher::query()->with(['user', 'department'])
+        return Teacher::query()->with(['media', 'user', 'department'])
             ->where('employment_status', EmploymentStatus::Active->value)
             ->orderBy('joining_date')->orderBy('id')
             ->get();
@@ -108,7 +108,7 @@ class PublicContentService
      */
     public function news(int $perPage): LengthAwarePaginator
     {
-        return NewsPost::query()->visible()->orderByDesc('published_at')->orderByDesc('id')->paginate($perPage);
+        return NewsPost::query()->with('media')->visible()->orderByDesc('published_at')->orderByDesc('id')->paginate($perPage);
     }
 
     public function newsBySlug(string $slug): NewsPost
@@ -121,7 +121,7 @@ class PublicContentService
      */
     public function events(string $when, int $perPage): LengthAwarePaginator
     {
-        $query = $this->publicEvents();
+        $query = $this->publicEvents()->with('media');
 
         return ($when === 'past'
             ? $query->past()->orderByDesc('start_at')->orderByDesc('id')

@@ -5,8 +5,9 @@
 | System settings schema
 |--------------------------------------------------------------------------
 |
-| group → key → {default, rules, encrypted?}. SettingsRepository only reads and
-| writes keys declared here; the settings API validates with these rules.
+| group → key → {default, rules, encrypted?, keep_empty?}. SettingsRepository only
+| reads and writes keys declared here; the settings API validates with these rules.
+| `keep_empty` stores a cleared value as "" instead of falling back to the default.
 |
 */
 
@@ -24,8 +25,8 @@ return [
     ],
 
     'academic' => [
-        'working_days' => ['default' => 'sun,mon,tue,wed,thu', 'rules' => ['nullable', 'string', 'max:40']],
-        'weekend_days' => ['default' => 'fri,sat', 'rules' => ['nullable', 'string', 'max:40']],
+        'working_days' => ['default' => 'sun,mon,tue,wed,thu', 'rules' => ['nullable', 'string', 'max:40', 'regex:/^\\s*(sun|mon|tue|wed|thu|fri|sat)(\\s*,\\s*(sun|mon|tue|wed|thu|fri|sat))*\\s*$/i'], 'keep_empty' => true],
+        'weekend_days' => ['default' => 'fri,sat', 'rules' => ['nullable', 'string', 'max:40', 'regex:/^\\s*(sun|mon|tue|wed|thu|fri|sat)(\\s*,\\s*(sun|mon|tue|wed|thu|fri|sat))*\\s*$/i'], 'keep_empty' => true],
         'period_minutes' => ['default' => '45', 'rules' => ['nullable', 'integer', 'min:10', 'max:180']],
         'teacher_start_time' => ['default' => '08:00', 'rules' => ['nullable', 'date_format:H:i']],
         'teacher_end_time' => ['default' => '15:00', 'rules' => ['nullable', 'date_format:H:i']],
@@ -35,7 +36,7 @@ return [
     'general' => [
         'timezone' => ['default' => 'Asia/Dhaka', 'rules' => ['required', 'timezone:all']],
         'date_format' => ['default' => 'DD/MM/YYYY', 'rules' => ['required', 'in:DD/MM/YYYY,YYYY-MM-DD,MM/DD/YYYY']],
-        'currency' => ['default' => 'BDT', 'rules' => ['required', 'string', 'max:5']],
+        'currency' => ['default' => 'BDT', 'rules' => ['required', 'string', 'regex:/^[A-Z]{3}$/']],
         'default_locale' => ['default' => 'en', 'rules' => ['required', 'in:en,bn']],
     ],
 

@@ -31,7 +31,7 @@ class AssignedStudentService
         }
 
         return StudentEnrollment::query()
-            ->with(['student', 'schoolClass', 'section.schoolClass', 'section.shift'])
+            ->with(['student.media', 'schoolClass', 'section.schoolClass', 'section.shift'])
             ->where('academic_session_id', $session?->id)
             ->whereIn('section_id', $sectionId === null ? $sectionIds : [$sectionId])
             ->where('status', EnrollmentStatus::Active->value)

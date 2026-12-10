@@ -24,7 +24,7 @@ class DashboardController extends ParentPanelController
         $month = $today->format('Y-m');
         $sessionId = AcademicSession::current()?->id;
 
-        $children = $guardian->students()->with(['enrollments.section.schoolClass', 'enrollments.section.shift'])->get()
+        $children = $guardian->students()->with(['media', 'enrollments.section.schoolClass', 'enrollments.section.shift'])->get()
             ->map(function (Student $student) use ($today, $month, $sessionId): array {
                 $enrollment = $student->enrollments->firstWhere('academic_session_id', $sessionId);
 

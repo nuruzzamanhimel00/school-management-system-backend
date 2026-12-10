@@ -262,15 +262,18 @@ class HomeworkService
             ])->save();
 
             if ($files !== []) {
-                $submission->documents()->get()->each(fn (Document $document) => $this->documents->delete($document));
+                $replaced = $submission->documents()->get();
 
                 foreach ($files as $file) {
                     $this->documents->store($submission, $file, 'homework_submission', null, $actor);
                 }
+
+                // Removing a file cannot be rolled back, so the old ones go only once the new ones are committed.
+                DB::afterCommit(fn () => $replaced->each(fn (Document $document) => $this->documents->delete($document)));
             }
 
-            return $submission->load('documents');
-        });
+            return $submission;
+        })->load('documents');
     }
 
     /**

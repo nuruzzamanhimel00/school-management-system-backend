@@ -3,16 +3,19 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Support\SchoolPreferences;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Throwable;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -32,6 +35,25 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->configureAuthorization();
         $this->configureRateLimiting();
+        $this->configureTimezone();
+    }
+
+    /**
+     * The school's time zone (settings) rules every request, command and queued job. A queue worker lives long,
+     * so it reads the setting again before each job.
+     */
+    protected function configureTimezone(): void
+    {
+        $apply = function (): void {
+            try {
+                $this->app->make(SchoolPreferences::class)->applyTimezone();
+            } catch (Throwable) {
+                // No database or settings table yet (installation, first migration): keep APP_TIMEZONE.
+            }
+        };
+
+        $apply();
+        Queue::before($apply);
     }
 
     /**

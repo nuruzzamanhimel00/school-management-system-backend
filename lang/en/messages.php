@@ -78,4 +78,6 @@ return [
     ],
     'student_profile_missing' => 'Your account has no student profile.',
     'not_your_section' => 'You are not assigned to this section.',
+    'routine_off_day' => 'This is a weekly off day. Choose a working day.',
+    'days_overlap' => 'A day cannot be both a working day and a weekend day.',
 ];
