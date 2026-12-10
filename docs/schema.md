@@ -218,6 +218,11 @@ Roughly 100 tables (framework + Spatie + domain). Largest growth: `student_atten
 - `notices`: also `title_bn`, `body_bn`, `published_at`, `email_queued_at` (the e-mail goes out once per notice).
 - `email_logs`: also `locale` and a JSON `payload`; the message is rebuilt from the ids when it is sent or retried.
 
+## 13. B7 deviations from the tables above (as built)
+
+- `question_categories`, `online_exams`, `live_classes`: also `created_by`. `questions.question_category_id` is optional.
+- `website_sections`, `news_posts`: as in §12. `gallery_albums`: also `title_bn`; there is no `cover_path` column. `admission_circulars`: also `title_bn`, `description_bn`.
+
 ## 12. B6 deviations from the tables above (as built)
 
 - `fee_types`, `discounts`: also `name_bn`. Fee types are hard-deleted when unused (no soft delete), so a code can be reused.

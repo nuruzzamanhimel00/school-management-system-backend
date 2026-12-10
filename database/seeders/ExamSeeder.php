@@ -66,14 +66,14 @@ class ExamSeeder extends Seeder
     {
         $templates = [
             [CertificateType::Testimonial, 'Testimonial', 'প্রশংসাপত্র',
-                'This is to certify that {{name}}, child of {{father_name}} and {{mother_name}}, student ID {{student_uid}}, is a student of class {{class}} (section {{section}}) of {{institution_name}} in the {{session}} session. To the best of my knowledge, the student bears a good moral character and did not take part in any activity against the discipline of the institution. I wish the student every success in life.',
-                'এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, {{name}}, পিতা: {{father_name}}, মাতা: {{mother_name}}, শিক্ষার্থী আইডি {{student_uid}}, {{institution_name}}-এর {{session}} শিক্ষাবর্ষে {{class}} শ্রেণির ({{section}} শাখা) শিক্ষার্থী। আমার জানা মতে তার স্বভাব-চরিত্র ভালো এবং সে প্রতিষ্ঠানের শৃঙ্খলা বিরোধী কোনো কাজে অংশ নেয়নি। আমি তার সার্বিক সাফল্য কামনা করি।'],
+                'This is to certify that {{name}}, child of {{father_name}} and {{mother_name}}, student ID {{student_uid}}, is a student of {{class}} (section {{section}}) of {{institution_name}} in the {{session}} session. To the best of my knowledge, the student bears a good moral character and did not take part in any activity against the discipline of the institution. I wish the student every success in life.',
+                'এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, {{name}}, পিতা: {{father_name}}, মাতা: {{mother_name}}, শিক্ষার্থী আইডি {{student_uid}}, {{institution_name}}-এর {{session}} শিক্ষাবর্ষে {{class}}-এর ({{section}} শাখা) শিক্ষার্থী। আমার জানা মতে তার স্বভাব-চরিত্র ভালো এবং সে প্রতিষ্ঠানের শৃঙ্খলা বিরোধী কোনো কাজে অংশ নেয়নি। আমি তার সার্বিক সাফল্য কামনা করি।'],
             [CertificateType::TransferCertificate, 'Transfer Certificate', 'ছাড়পত্র',
-                'This is to certify that {{name}}, child of {{father_name}} and {{mother_name}}, date of birth {{date_of_birth}}, student ID {{student_uid}}, was a student of class {{class}} of {{institution_name}}. The student left the institution on {{transfer_date}} to join {{destination_school}}. Reason: {{transfer_reason}}.',
-                'এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, {{name}}, পিতা: {{father_name}}, মাতা: {{mother_name}}, জন্ম তারিখ {{date_of_birth}}, শিক্ষার্থী আইডি {{student_uid}}, {{institution_name}}-এর {{class}} শ্রেণির শিক্ষার্থী ছিল। সে {{transfer_date}} তারিখে {{destination_school}}-এ ভর্তির উদ্দেশ্যে এ প্রতিষ্ঠান ত্যাগ করেছে। কারণ: {{transfer_reason}}।'],
+                'This is to certify that {{name}}, child of {{father_name}} and {{mother_name}}, date of birth {{date_of_birth}}, student ID {{student_uid}}, was a student of {{class}} of {{institution_name}}. The student left the institution on {{transfer_date}} to join {{destination_school}}. Reason: {{transfer_reason}}.',
+                'এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, {{name}}, পিতা: {{father_name}}, মাতা: {{mother_name}}, জন্ম তারিখ {{date_of_birth}}, শিক্ষার্থী আইডি {{student_uid}}, {{institution_name}}-এর {{class}}-এর শিক্ষার্থী ছিল। সে {{transfer_date}} তারিখে {{destination_school}}-এ ভর্তির উদ্দেশ্যে এ প্রতিষ্ঠান ত্যাগ করেছে। কারণ: {{transfer_reason}}।'],
             [CertificateType::CharacterCertificate, 'Character Certificate', 'চারিত্রিক সনদ',
-                'This is to certify that {{name}}, student ID {{student_uid}}, of class {{class}} of {{institution_name}} is known to be of good moral character.',
-                'এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, {{name}}, শিক্ষার্থী আইডি {{student_uid}}, {{institution_name}}-এর {{class}} শ্রেণির শিক্ষার্থী এবং তার চরিত্র ভালো।'],
+                'This is to certify that {{name}}, student ID {{student_uid}}, of {{class}} of {{institution_name}} is known to be of good moral character.',
+                'এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, {{name}}, শিক্ষার্থী আইডি {{student_uid}}, {{institution_name}}-এর {{class}}-এর শিক্ষার্থী এবং তার চরিত্র ভালো।'],
         ];
 
         foreach ($templates as [$type, $title, $titleBn, $body, $bodyBn]) {

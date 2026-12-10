@@ -13,3 +13,6 @@ Schedule::command('notices:publish-due')->everyMinute()->withoutOverlapping();
 
 // Late fines grow by the day.
 Schedule::command('fees:apply-fines')->dailyAt('00:15')->withoutOverlapping();
+
+// Attempts left open past their deadline are submitted with what was saved.
+Schedule::command('online-exams:close-expired')->everyMinute()->withoutOverlapping();

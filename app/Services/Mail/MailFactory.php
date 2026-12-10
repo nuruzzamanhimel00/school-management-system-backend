@@ -10,6 +10,7 @@ use App\Enums\SystemRole;
 use App\Exceptions\DomainException;
 use App\Mail\AccountCreatedMail;
 use App\Mail\AdmissionConfirmationMail;
+use App\Mail\ApplicationReceivedMail;
 use App\Mail\AttendanceSummaryMail;
 use App\Mail\FeeDueMail;
 use App\Mail\GenericMail;
@@ -17,6 +18,8 @@ use App\Mail\NoticeMail;
 use App\Mail\PaymentConfirmationMail;
 use App\Mail\ResultPublishedMail;
 use App\Mail\StudentAbsentMail;
+use App\Models\AdmissionApplication;
+use App\Models\AdmissionCircular;
 use App\Models\EmailLog;
 use App\Models\ExamResult;
 use App\Models\FeeInvoice;
@@ -30,6 +33,7 @@ use App\Support\Money;
 use App\Support\SettingsRepository;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Password;
 
 /**
@@ -38,7 +42,7 @@ use Illuminate\Support\Facades\Password;
  */
 class MailFactory
 {
-    public const TYPES = ['account_created', 'admission_confirmation', 'student_absent', 'attendance_summary', 'notice', 'generic', 'result_published', 'payment_confirmation', 'fee_due'];
+    public const TYPES = ['account_created', 'admission_confirmation', 'student_absent', 'attendance_summary', 'notice', 'generic', 'result_published', 'payment_confirmation', 'fee_due', 'application_received'];
 
     public function __construct(private readonly SettingsRepository $settings) {}
 
@@ -59,6 +63,7 @@ class MailFactory
             'result_published' => __('results.mail.subject', ['exam' => $this->localized($payload, 'exam_name', $locale), 'name' => $this->localized($payload, 'student_name', $locale)], $locale),
             'payment_confirmation' => __('fees.mail.payment.subject', ['receipt' => (string) ($payload['receipt_no'] ?? ''), 'name' => $this->localized($payload, 'student_name', $locale)], $locale),
             'fee_due' => __('fees.mail.due.subject', ['name' => $this->localized($payload, 'student_name', $locale)], $locale),
+            'application_received' => __('website.mail.application.subject', ['school' => $school], $locale),
             default => throw new DomainException("Unknown e-mail type [$type].", 'unknown_email_type', 500),
         };
     }
@@ -78,6 +83,7 @@ class MailFactory
             'result_published' => $this->resultPublished($log, $payload, $school),
             'payment_confirmation' => $this->paymentConfirmation($log, $payload, $school),
             'fee_due' => $this->feeDue($log, $payload, $school),
+            'application_received' => $this->applicationReceived($log, $payload, $school),
             default => throw new DomainException("Unknown e-mail type [{$log->type}].", 'unknown_email_type', 500),
         };
 
@@ -121,6 +127,24 @@ class MailFactory
             sectionName: $enrollment?->section->name ?? '',
             rollNo: $enrollment?->roll_no,
             sessionName: $enrollment?->academicSession->name ?? '',
+            school: $school,
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function applicationReceived(EmailLog $log, array $payload, string $school): ApplicationReceivedMail
+    {
+        $application = AdmissionApplication::query()->with('schoolClass')->findOrFail((int) $payload['application_id']);
+        $circular = AdmissionCircular::query()->find((int) ($payload['circular_id'] ?? 0));
+        $bangla = $log->locale === 'bn';
+
+        return new ApplicationReceivedMail(
+            applicationNo: $application->application_no,
+            trackingCode: Crypt::decryptString((string) $payload['code']),
+            className: (string) (($bangla ? $application->schoolClass->name_bn : null) ?? $application->schoolClass->name),
+            circularTitle: (string) (($bangla ? $circular?->title_bn : null) ?? $circular->title ?? ''),
             school: $school,
         );
     }

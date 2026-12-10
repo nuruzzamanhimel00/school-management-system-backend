@@ -39,6 +39,12 @@ return [
         'default_locale' => ['default' => 'en', 'rules' => ['required', 'in:en,bn']],
     ],
 
+    'seo' => [
+        'meta_title' => ['default' => '', 'rules' => ['nullable', 'string', 'max:160']],
+        'meta_description' => ['default' => '', 'rules' => ['nullable', 'string', 'max:300']],
+        'meta_keywords' => ['default' => '', 'rules' => ['nullable', 'string', 'max:300']],
+    ],
+
     'mail' => [
         'host' => ['default' => '', 'rules' => ['nullable', 'string', 'max:160']],
         'port' => ['default' => '587', 'rules' => ['nullable', 'integer', 'min:1', 'max:65535']],

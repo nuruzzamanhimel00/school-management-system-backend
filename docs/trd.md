@@ -13,7 +13,7 @@ Companion to `prd.md` and `api-spec.md`. Describes *how* the system is built so 
 | Queue / cache | `database` drivers (initial, per spec). `sessions` table unused by the API (stateless) |
 | Mail | SMTP (log driver locally) |
 | Files | local disk (`storage/app/private` for protected files) |
-| PDF / Excel | `barryvdh/laravel-dompdf`, `maatwebsite/excel` (added in B7) |
+| PDF / Excel | `mpdf/mpdf` (Bengali shaping; bundled Hind Siliguri font), `maatwebsite/excel` (added in B7) |
 | Frontend | **Next.js 16.5** App Router (`cacheComponents`, `partialPrefetching`), React 19, TypeScript 5.9 strict, Tailwind CSS 4, pnpm 10, Node 22 — **public site + all four panels** |
 
 The backend repo still contains the unused Inertia/React starter (assumption A20). It is not part of the product and is not extended.
@@ -183,7 +183,7 @@ Teacher/Student/Parent roles get panel-scoped permissions (e.g. `teacher.attenda
 | Settings | `SettingsRepository::get('institution.name', default)` cached; `set()` busts the cache |
 | Email | Mailables implement `ShouldQueue`; `EmailDispatcher` creates `email_logs` (`queued`), listeners update to `sent`/`failed`; retries `tries=3`, backoff 60/300/900 s; admin screen retries failed rows |
 | Files | `FileStorage` validates mime+size per context, stores under `private/<context>/<yyyy>/<mm>/<uuid>.<ext>`, records in `documents`; download via authorized endpoint `GET /…/documents/{id}/download` (streamed). Website images use the public disk (whitelisted types) |
-| PDF | `PdfRenderer` wraps dompdf with Blade templates under `resources/views/pdf/*` (PDF only — the one place Blade is used); heavy/bulk PDFs queued |
+| PDF | `PdfRenderer` wraps mPDF with Blade templates under `resources/views/pdf/*` (PDF only — the one place Blade is used); heavy/bulk PDFs queued |
 | Excel | `maatwebsite/excel` export classes under `app/Exports`, streamed/chunked |
 | i18n | Locale from `Accept-Language` (`en`\|`bn`) → user preference → `settings.general.default_locale`; `SetLocale` middleware; backend translates validation errors and domain messages only |
 | Exceptions | `DomainException` → JSON `{message, code}` 409/422; unhandled → generic 500 (no trace in production). The handler renders JSON for every `api/*` request |

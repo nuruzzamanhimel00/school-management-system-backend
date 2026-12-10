@@ -29,7 +29,15 @@ PHP 8.3 (local 8.3.10) · Laravel 13.46.0 · Laravel Sanctum 4 (Bearer tokens) �
 
 ## 4. In-Progress Modules
 
-None. B6 is built and committed locally; waiting for the owner's "start" for B7.
+None. B7 is built and committed locally; waiting for the owner's "start" for B8.
+
+### B7 (built, committed locally) ✅
+
+| Item | Status | Notes |
+|---|---|---|
+| Online exam (§16) | ✅ | Question bank, exams, timed attempts with autosave, auto-submit command, grading, live class links |
+| Reports (§19) | ✅ | 14 reports (screen, PDF, Excel) and 17 document PDFs, English and Bangla (mPDF) |
+| Public API + website management (§15) | ✅ | 17 public routes, sections, news, gallery, contact messages, admission circulars |
 
 ### B6 (built, committed locally) ✅
 
@@ -87,12 +95,17 @@ None. B6 is built and committed locally; waiting for the owner's "start" for B7.
 
 ## 5. Pending Tasks
 
-Batch order (`docs/plan.md`): Fees + Salary + Events · B7 Online exam + Reports (dompdf, Excel) + public API · B8 public website + hardening + final report.
+Remaining batch (`docs/plan.md`): B8 public website pages + online admission form + hardening + final report.
 
 Deliberately deferred: tables are added by the batch that first needs them (`number_sequences` and the later batches' tables are still to come); avatars are stored on the public disk, documents on the private disk.
 
 ## 6. Known Issues
 
+- B7: **the public rate limits are per IP, and every public call comes from the Next.js server** — all visitors share 5 writes a minute. Fix in B8 before the site is public.
+- B7: PDFs print the institution name from Settings; until it is set they show "Laravel".
+- B7: a database that already exists needs the new `online_exams.*`, `reports.*` and `website.*` permissions ticked. Certificate templates already in the database keep the old wording (the seeder no longer repeats "শ্রেণি").
+- B7: expired exam attempts are closed by the scheduler (`online-exams:close-expired`).
+- B7: render time and memory for very large PDF (2000-row limit) or Excel reports are unmeasured; no XLSX was opened in Excel; printing was not tried.
 - B6: fine, discount and advance rules (api-spec §3E) are defaults — confirm with the institution. "Fees collected" counts approved payments gross of refunds.
 - B6: a database that already exists needs the new `fees.*`, `salary.*` and `events.*` permissions ticked (the accountant role also needs the four academic read permissions), and `php artisan db:seed --class=FeeSeeder` for the fee types.
 - B6: fines and scheduled notices need the scheduler; payment and due e-mails need the queue worker.
@@ -128,6 +141,7 @@ Deliberately deferred: tables are added by the batch that first needs them (`num
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-10 | **B7 built:** online exams and live classes, 14 reports and 17 PDFs (`mpdf/mpdf`, `maatwebsite/excel`), website management and public API; permissions `online_exams.*`, `reports.*`, `website.*`; demo seeders; certificate wording fixed; 39 more tests (375 total); `docs/api-spec.md` §3F. | `app/**`, `database/**`, `routes/**`, `resources/{fonts,views/pdf}/**`, `config/**`, `lang/**`, `composer.*`, `tests/**`, `docs/**` |
 | 2026-12-09 | **B1 built:** Sanctum + Spatie installed; migrations (user fields, role/permission metadata, settings, activity logs); services, controllers, requests, resources, middleware; seeders; en/bn lang files; 79 tests; `docs/api-spec.md` §3. | `app/**`, `routes/api.php`, `config/**`, `database/**`, `lang/**`, `tests/**`, `docs/api-spec.md` |
 | 2026-12-09 | **B2 built:** academic setup, teachers (+documents, leave), class routine (+substitutions/cancellations), teacher panel API; new permissions in `config/permissions.php`; seeders (demo teachers, classes, routine); 76 more tests (155 total); `docs/api-spec.md` §3A. Smoke testing against the live API found and fixed a bug: auto-generated teacher employee IDs collided with seeded/hand-entered ones (`TeacherService::nextEmployeeId()` now skips used numbers; regression test added). | `app/**`, `database/**`, `routes/api.php`, `config/permissions.php`, `lang/**`, `tests/**`, `docs/api-spec.md` |
 | 2026-12-09 | **B3 built:** students, admission applications, promotion, guardians + parent panel API, student/teacher attendance, notices with scheduling, e-mail infrastructure (logs, retry, failed jobs, compose); new permissions (students, guardians, attendance, communication); 62 more tests (217 total); `docs/api-spec.md` §3B. Tests found one bug (teacher attendance re-save hit the unique key on SQLite), fixed with `TeacherAttendanceService::upsert`. | `app/**`, `database/**`, `routes/api.php`, `config/**`, `lang/**`, `resources/views/mail/**`, `tests/**`, `docs/api-spec.md` |
@@ -140,6 +154,8 @@ Deliberately deferred: tables are added by the batch that first needs them (`num
 
 | Check | Date | Result |
 |---|---|---|
+| B7: `pint --dirty`, `php artisan test --compact`, `phpstan analyse`, `migrate:fresh --seed` | 2026-12-10 | ✅ 375 tests · 0 PHPStan errors |
+| B7 live smoke (MySQL + built Next app) | 2026-12-10 | ✅ every new page per role in `en`/`bn`, 14 reports and the PDFs downloaded; question → exam → publish → student attempt → grading, live class, section, news, gallery, circular and SEO settings through the UI forms. Countdown/autosave in a real browser **not tested** |
 | `php artisan test --compact` | 2026-12-09 | ✅ 217 passed (B1 79 + B2 76 + B3 62) |
 | B4: `pint --dirty`, `php artisan test --compact`, `phpstan analyse`, `migrate:fresh --seed` | 2026-12-10 | ✅ 248 tests · 0 PHPStan errors |
 | B5: `pint --dirty`, `php artisan test --compact`, `phpstan analyse`, `migrate:fresh --seed` | 2026-12-10 | ✅ 307 tests · 0 PHPStan errors |
@@ -157,6 +173,6 @@ Deliberately deferred: tables are added by the batch that first needs them (`num
 
 ## 10. Next Steps
 
-1. Owner reviews B6 (both repos committed locally on `himel`, not pushed) and says **"start"** for B7.
-2. B7: Online exam (§16) + Reports (§19, PDF/Excel) + public API (§15).
+1. Owner reviews B7 (both repos committed locally on `himel`, not pushed) and says **"start"** for B8.
+2. B8: public website pages + online admission form + hardening (public rate limit first) + final report.
 3. On an existing database: tick the new permissions in the Roles & permissions matrix (see §6).

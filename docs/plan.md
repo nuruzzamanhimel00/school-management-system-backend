@@ -16,7 +16,7 @@ References: `00-mvp-analysis.md` (assumptions), `prd.md` (acceptance criteria), 
 |---|---|---|---|
 | backend | `laravel/sanctum` (via `php artisan install:api`) | B1 | spec §22 token auth |
 | backend | `spatie/laravel-permission` | B1 | dynamic roles/permissions (spec §20) |
-| backend | `barryvdh/laravel-dompdf`, `maatwebsite/excel` | B7 | PDF/Excel export (spec §19) |
+| backend | `mpdf/mpdf` (replaced dompdf, owner's choice), `maatwebsite/excel` | B7 | PDF/Excel export (spec §19) |
 | frontend | `vitest` (dev only) | B1 | unit tests for `lib/` logic (assumption A21) — optional; say "no tests lib" to skip |
 
 Nothing else is added without asking. (No UI kit, form, state or data-fetching library in the frontend.)
@@ -102,7 +102,7 @@ Tests: `FeeCalculator`, invoice totals/paid/due invariants, concurrent receipt n
 
 ## B7 — Online exam & e-learning, Reports & export, Public API (spec §16, §19, §15 backend)
 - **Online exam (§16):** question bank/categories, online exams, attempts with server-enforced timer, randomization, auto/manual marking, history, live classes (URL-based, encrypted password); student exam-runner screen.
-- **Reports (§19):** student, attendance, exam, financial (incl. expenses), teacher reports; PDF (dompdf), Excel (maatwebsite/excel), print views; PDFs for marksheet/report card/ID card/receipt/payslip/certificate; download via Route Handler proxy. (Approved dependencies: dompdf, maatwebsite/excel.)
+- **Reports (§19):** student, attendance, exam, financial (incl. expenses), teacher reports; PDF (mPDF), Excel (maatwebsite/excel), print views; PDFs for marksheet/report card/ID card/receipt/payslip/certificate; download via Route Handler proxy. (Approved dependencies: mpdf/mpdf, maatwebsite/excel.)
 - **Public API + website admin (§15):** `public/*` endpoints with throttling and only-public-data guarantee; admin screens for website sections, news, gallery, circulars, contact messages; admission submit/track endpoints reusing the admission pre-step.
 Tests: attempt window/timer/immutability, answer-leak checks, export parity, public API contract tests (shape, 422, throttling, only public data).
 

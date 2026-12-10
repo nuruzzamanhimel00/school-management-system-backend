@@ -411,7 +411,7 @@ Conventions as in 3C: paginated lists are `{data, meta}`, everything else `{data
 
 Statuses: exam `draft → scheduled → published`; marks `draft → submitted → verified → approved`; result `draft → approved → published`.
 
-Out of scope here: PDF files (the screens are print-friendly; dompdf arrives in B7).
+Out of scope here: PDF files (the screens are print-friendly; PDF files arrive in B7, see §3F.5).
 
 ### 3D.1 Exam types and exams (`/admin`, `exams.setup.*`)
 
@@ -649,6 +649,146 @@ Status: **implemented in B6**.
 * `GET /options/salary-teachers` rows use `id`; `GET /options/fee-types` also repeats it as `value`; in `GET /options/discounts` `value` is the discount amount or percent.
 * New e-mail types `payment_confirmation` and `fee_due`.
 * An API request without `Accept: application/json` now gets `401` instead of a server error.
+
+## 3F. B7 contract — online exams, live classes, PDF/Excel reports, website management, public API
+
+Conventions as in 3E. `{staff}` = `admin` (with the permission) or `teacher` (own class + subject of the current session). `Ref` = `{id, name, name_bn}`, `UserBrief` = `{id, name}`, `StudentBrief` = `{id, name, name_bn, student_uid}`. Date-times are ISO 8601 in school time. State errors 409, input errors 422, someone else's record 404.
+
+Already built in B4 and counted for spec §16: online assignments/submission/evaluation (homework), recorded video classes (lesson materials) and learning progress (lesson completion). Zoom/Meet API integration is excluded (spec §16): URLs are typed in by hand.
+
+### 3F.1 Question bank (`{staff}`, `online_exams.questions.*`)
+
+| Method & path | Request → response |
+|---|---|
+| `GET\|POST {staff}/question-categories`, `PUT\|DELETE {staff}/question-categories/{id}` | `{name, subject_id?, school_class_id?}` → `{id, name, subject: Ref\|null, class: Ref\|null, questions_count, can_edit}`; the list is not paginated; delete blocked while questions use it (`in_use`) |
+| `GET {staff}/questions` | `search`, `filter[question_category_id\|subject_id\|school_class_id\|type\|difficulty\|is_active]` → Question (paginated) |
+| `GET\|PUT\|DELETE {staff}/questions/{id}` · `POST {staff}/questions` | `{question_category_id?, school_class_id, subject_id, type: mcq\|short, body, marks, difficulty: easy\|medium\|hard, explanation?, is_active?, options?: [{text, is_correct}]}`; an MCQ needs 2–6 options with exactly one correct |
+| `GET {staff}/question-bank/options` | `{classes: [{id, name, name_bn, subjects: Ref[], sections: [{id, name}]}]}` — what this user may write questions and exams for (current session) |
+
+**Question** = `{id, category: {id,name}|null, class: Ref, subject: Ref, type, body, marks, difficulty, explanation, is_active, options: [{id, text, is_correct}], created_by: UserBrief|null, in_use, can_edit}`. Once a student has attempted an exam with the question, its type, marks and options are locked (`question_in_use`). A teacher sees all questions of their classes and subjects but edits only their own (`not_your_question`, 403).
+
+### 3F.2 Online exams (`{staff}`, `online_exams.exams.*`)
+
+| Method & path | Request → response |
+|---|---|
+| `GET {staff}/online-exams` | `search`, `filter[status\|school_class_id\|subject_id]` → OnlineExam (paginated) |
+| `GET {staff}/online-exams/{id}` | OnlineExam with `questions: [{question_id, body, type, marks, sort_order}]` |
+| `POST {staff}/online-exams` · `PUT\|DELETE {staff}/online-exams/{id}` | `{school_class_id, subject_id, section_ids?: [], title, instructions?, starts_at, ends_at, duration_minutes, pass_marks, randomize_questions?, show_result?}`; no sections = the whole class; delete only without attempts (`exam_has_attempts`) |
+| `PUT {staff}/online-exams/{id}/questions` | `{questions: [{question_id, marks?}]}` in the wanted order; same class and subject; `total_marks` is their sum; locked once there are attempts |
+| `POST {staff}/online-exams/{id}/publish` · `/unpublish` · `/close` | publish needs a question, `pass_marks ≤ total_marks` and `ends_at` in the future; unpublish only without attempts |
+| `GET {staff}/online-exams/{id}/attempts` | `[{id, student: StudentBrief, roll_no, section: {id,name}\|null, status: in_progress\|submitted\|graded, started_at, submitted_at, score, needs_grading}]` |
+| `GET {staff}/online-exams/{id}/attempts/{attempt}` | `{attempt: <row above>, answers: [{question_id, body, type, marks, options: [{id,text,is_correct}], selected_option_id, answer_text, is_correct, marks_awarded}]}` |
+| `PUT {staff}/online-exams/{id}/attempts/{attempt}/grade` | `{answers: [{question_id, marks_awarded}]}` short answers only, 0..marks; the attempt becomes `graded` when none is left |
+
+**OnlineExam** = `{id, title, instructions, class: Ref, subject: Ref, sections: [{id,name}], academic_session: {id,name}, starts_at, ends_at, duration_minutes, total_marks, pass_marks, randomize_questions, show_result, status: draft|published|closed, questions_count, attempts_count, created_by: UserBrief|null, can_edit}`
+
+MCQ answers are marked automatically on submit; an exam with only MCQs is `graded` immediately.
+
+### 3F.3 Student online exams (`/student`)
+
+| Method & path | Request → response |
+|---|---|
+| `GET /online-exams` | `[{id, title, subject: Ref, starts_at, ends_at, duration_minutes, total_marks, pass_marks, questions_count, state: upcoming\|open\|closed, attempt: {id, status, score}\|null}]` — published or closed exams of the student's class/section (history included; `score` only when `show_result` and graded) |
+| `GET /online-exams/{id}` | list row + `instructions` |
+| `POST /online-exams/{id}/start` | → Paper; resumes an unfinished attempt (`exam_not_open`, `already_submitted`) |
+| `GET /online-exams/{id}/paper` | Paper of the unfinished attempt (404 when there is none) |
+| `PUT /online-exams/{id}/answers` | autosave `{answers: [{question_id, question_option_id?, answer_text?}]}` → `{saved, seconds_left}` (`attempt_expired`) |
+| `POST /online-exams/{id}/submit` | `{answers?: [...]}` → Result |
+| `GET /online-exams/{id}/result` | Result |
+
+**Paper** = `{attempt_id, exam: {id, title, instructions, total_marks, duration_minutes}, expires_at, server_time, seconds_left, questions: [{question_id, body, type, marks, options: [{id, text}], selected_option_id, answer_text}]}` — never contains the correct answer.
+**Result** = `{status, submitted_at, total_marks, pass_marks, score, passed, answers: [{question_id, body, type, marks, options: [{id,text,is_correct}], selected_option_id, answer_text, is_correct, marks_awarded, explanation}]|null}` — `score`/`passed` only when `show_result` and graded; `answers` only when `show_result` **and** `ends_at` has passed.
+
+`expires_at` = the earlier of start + duration and `ends_at`; answers are accepted until 30 seconds after it. Expired attempts are submitted on the next access and by `online-exams:close-expired` (every minute). One attempt per student.
+
+### 3F.4 Live classes (`online_exams.live_classes.*`)
+
+| Method & path | Request → response |
+|---|---|
+| `GET {staff}/live-classes` | `filter[status\|school_class_id\|when=upcoming\|past]` → LiveClass (paginated) |
+| `GET\|PUT\|DELETE {staff}/live-classes/{id}` · `POST {staff}/live-classes` | `{school_class_id, section_id?, subject_id, teacher_id (admin only; a teacher is always themselves), title, description?, scheduled_at, duration_minutes?, platform: zoom\|google_meet\|other, meeting_url, meeting_password?, status?: scheduled\|live\|completed\|cancelled}`; `meeting_url` must be https |
+| `GET student/live-classes?when=upcoming\|past` | own class/section; `meeting_url`/`meeting_password` are null for completed and cancelled classes |
+
+**LiveClass** = `{id, title, description, class: Ref, section: {id,name}|null, subject: Ref, teacher: {id,name,name_bn}, scheduled_at, duration_minutes, platform, meeting_url, meeting_password, status, can_edit}`
+
+### 3F.5 PDF downloads (mPDF, Bengali-capable; language from `Accept-Language`)
+
+Each has the same permission/ownership rule as the JSON endpoint beside it and returns `application/pdf` as an attachment:
+
+`admin/results/records/{id}/pdf` · `student/results/{id}/pdf` · `parent/children/{child}/results/{id}/pdf` · `admin/certificates/{id}/pdf` · `student/certificates/{id}/pdf` · `parent/children/{child}/certificates/{id}/pdf` · `admin/payments/{id}/receipt/pdf` · `student/fees/receipts/{payment}/pdf` · `parent/children/{child}/fees/receipts/{payment}/pdf` · `admin/invoices/{id}/pdf` · `student/fees/invoices/{id}/pdf` · `parent/children/{child}/fees/invoices/{id}/pdf` · `admin/salary-sheets/{id}/pdf` · `admin/id-cards/students/pdf?section_id=|student_id=` · `admin/id-cards/teachers/pdf?teacher_id=` · `student/id-card/pdf` · `teacher/id-card/pdf`
+
+### 3F.6 Reports (`/admin/reports`, `reports.{students|attendance|exams|financial|teachers}.read`)
+
+`GET /admin/reports` → the reports this user may run: `[{group, report, label, filters: [{name, label, type: session|class|section|exam|date|month|year|select, required, options?: [{value, label}]}]}]` (labels follow `Accept-Language`; `session`/`class`/`section`/`exam` filters come with their `options`, a section option also has `class_id`).
+
+`GET /admin/reports/{group}/{report}?<filters>` → `{title, filters: [{label, value}], columns: [{key, label, align: left|right}], rows: [{<key>: string|number|null}], summary: [{label, value}]}`; `&format=pdf|xlsx` returns the file instead. A PDF above 2000 rows → `report_too_large` (use Excel). "Print" = the browser printing the screen.
+
+| group/report | filters |
+|---|---|
+| `students/list` | `academic_session_id?`, `school_class_id?`, `section_id?`, `status?` |
+| `students/class-wise` | `academic_session_id?` |
+| `students/admissions` | `from`, `to` |
+| `attendance/daily` | `date`, `school_class_id?` |
+| `attendance/monthly` | `month`, `section_id` |
+| `attendance/teachers` | `month` |
+| `exams/results` | `exam_id`, `school_class_id`, `section_id?` |
+| `exams/merit-list` | `exam_id`, `school_class_id`, `section_id?` |
+| `financial/collection` | `from`, `to`, `method?` |
+| `financial/dues` | `academic_session_id?`, `school_class_id?` |
+| `financial/income` (monthly income) | `year` |
+| `financial/expense` (monthly expense by category) | `year` |
+| `teachers/list` | — |
+| `teachers/assignments` | `academic_session_id?` |
+
+The student marksheet "report" is `admin/results/records/{id}/pdf`.
+
+### 3F.7 Website management (`/admin`, `website.*`)
+
+| Method & path | Request → response |
+|---|---|
+| `GET website/sections` · `GET\|PUT\|POST website/sections/{key}` (`website.content.{read,update}`) | keys `home_hero, about, principal_message, academic_info, admission_info, contact`; multipart `{title, title_bn?, content, content_bn?, meta_title?, meta_description?, is_active?, image?, remove_image?}` → `{key, title, title_bn, content, content_bn, image_url, meta_title, meta_description, is_active, updated_at}` (a section that was never saved comes back empty and inactive) |
+| `GET\|POST news`, `GET\|PUT\|POST\|DELETE news/{id}`, `POST news/{id}/publish`, `/unpublish` (`website.news.{read,create,update,delete}`) | `{title, title_bn?, slug?, body, body_bn?, meta_title?, meta_description?, image?, remove_image?}` → `{id, title, title_bn, slug, body, body_bn, image_url, meta_title, meta_description, is_published, published_at, created_at}` |
+| `GET\|POST gallery/albums`, `GET\|PUT\|DELETE gallery/albums/{id}`, `POST gallery/albums/{id}/photos`, `DELETE gallery/albums/{id}/photos/{photo}` (`website.gallery.{read,create,update,delete}`) | album `{title, title_bn?, is_published?, sort_order?}`; photos multipart `images[]` (≤ 20, jpg/png/webp ≤ 5 MB), `caption?`. Album = `{id, title, title_bn, cover_url, is_published, sort_order, photos_count, photos?: [{id, url, caption}]}` (`photos` in the single view) |
+| `GET contact-messages` (`filter[status]`, `search`), `GET contact-messages/{id}` (marks it read), `PUT contact-messages/{id}/status`, `DELETE` (`website.messages.{read,update,delete}`) | `{id, name, email, phone, subject, message, status: new\|read\|replied, created_at}` |
+| `GET\|POST admission-circulars`, `GET\|PUT\|DELETE admission-circulars/{id}` (`website.circulars.{read,create,update,delete}`) | `{academic_session_id, title, title_bn?, description, description_bn?, start_date, end_date, is_active?, classes: [{school_class_id, seats?}]}` → the same with `{id, academic_session: {id,name}, classes: [{school_class_id, name, name_bn, seats}], is_open}` |
+
+SEO defaults are the existing settings screen: a new `seo` settings group `{meta_title, meta_description, meta_keywords}`.
+
+### 3F.8 Public API (`/api/v1/public/*`, no sign-in; read 60/min per IP, write 5/min per IP)
+
+Only published, public data; no personal details beyond what the site shows.
+
+| Method & path | Response |
+|---|---|
+| `GET public/site` | `{institution: {name, name_bn, short_name, eiin, address, phone, email}, seo: {meta_title, meta_description, meta_keywords}, sections: {<key>: Section}}` (active sections only) |
+| `GET public/teachers` | `[{name, name_bn, designation, department: Ref\|null, photo_url}]` active teachers |
+| `GET public/classes` | `[{id, name, name_bn, stage, groups: Ref[], subjects: Ref[]}]` |
+| `GET public/notices`, `/{id}`, `/{id}/documents/{document}/download` | notices that are public, published and not expired; paginated; detail has `documents: [{id, title, original_name, size}]` |
+| `GET public/news`, `/{slug}` | published news, paginated |
+| `GET public/events?when=upcoming\|past`, `/{id}` | events that are public and published |
+| `GET public/gallery`, `/{id}` | published albums; the detail has the photos |
+| `GET public/admission/circulars` | active circulars that have not ended: `[{id, title, title_bn, description, description_bn, academic_session: {id,name}, start_date, end_date, is_open, classes: [{id, name, name_bn, seats}]}]` |
+| `GET public/admission/options?circular_id=` | `{classes: [{id, name, name_bn, groups: Ref[]}], shifts: Ref[]}` |
+| `POST public/admission/applications` | multipart: `circular_id` + the applicant fields of the office admission request, `photo?`, `documents[]?` (≤ 5, pdf/jpg/png ≤ 5 MB), `website` (honeypot, must be empty) → 201 `{application_no, token}` and a confirmation e-mail (`circular_closed`, `class_not_in_circular`) |
+| `GET public/admission/applications/{application_no}?token=` | `{application_no, status, applicant_name, class: Ref, submitted_at, review_note}` (`review_note` only when rejected); a wrong token is 404 |
+| `POST public/contact` | `{name, email, phone?, subject, message, website}` → 201 `{received: true}` |
+
+### 3F.9 Permissions and roles
+
+`online_exams.{questions,exams,live_classes}.{read,create,update,delete}`, `reports.{students,attendance,exams,financial,teachers}.read`, `website.content.{read,update}`, `website.{news,gallery,circulars}.{read,create,update,delete}`, `website.messages.{read,update,delete}`. Admin: all. Principal: all reports, online exams read, website read + content update + news/gallery. Vice principal: reports except financial, online exams read, website read. Accountant: financial reports. Teachers use the teacher panel (no permission needed, scoped by assignment).
+
+### 3F.10 Implementation notes (as built, 2026-12-10)
+
+- Marks (`marks`, `total_marks`, `pass_marks`, `score`, `marks_awarded`) and money in report rows are decimal strings (`"5.00"`); counts and percentages are numbers.
+- Correct answers appear 30 seconds after `ends_at` (the submit grace period). Closing a running exam sets `ends_at` to now.
+- A teacher who sends no `section_ids` and does not teach every section of the class gets the exam saved with their own sections; a live class then needs `section_id`.
+- The admin "new question / exam / live class" screens take class and subject from `question-bank/options`, so a custom role also needs `online_exams.questions.read`.
+- Extra codes: 403 `not_your_subject`, `not_your_exam`, `not_your_question`, `student_profile_missing`; 409 `exam_published`, `exam_closed`, `exam_wrong_status`, `attempt_in_progress`; 422 `exam_has_no_questions`, `pass_marks_too_high`, `exam_end_in_past`, `no_current_session`, `class_not_in_circular`; 500 `upload_failed`.
+- `GET /admin/reports` is guarded by `dashboard.overview.read`; the list is filtered by `reports.*`.
+- The application receipt is a new e-mail type, `application_received`. It carries no applicant-typed text.
+- The public form does not reject an `applicant_email` that already has an account (it would reveal registered addresses). Photo ≤ 2 MB; up to 5 documents of 5 MB.
+- `public/gallery` and `public/news` are paginated; `public/teachers` lists `active` staff only.
+- **For B8:** the Next.js server makes every public call, so all visitors share one IP for `public` (60/min) and `public-write` (5/min). A trusted forwarded visitor IP or another limiter key is needed before the public site goes live.
 
 ## 4. Endpoint catalogue by module
 

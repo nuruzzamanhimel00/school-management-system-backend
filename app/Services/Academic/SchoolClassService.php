@@ -56,6 +56,10 @@ class SchoolClassService extends CatalogService
     protected function usage(Model $model): array
     {
         return $this->usedBy($model, [
+            'online_exams' => ['school_class_id', 'online exams'],
+            'questions' => ['school_class_id', 'questions'],
+            'live_classes' => ['school_class_id', 'live classes'],
+            'admission_circular_classes' => ['school_class_id', 'admission circulars'],
             'exam_classes' => ['school_class_id', 'exams'],
             'fee_structures' => ['school_class_id', 'fee structures'],
             'chapters' => ['school_class_id', 'chapters'],

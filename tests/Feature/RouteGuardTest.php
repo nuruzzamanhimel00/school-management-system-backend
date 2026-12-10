@@ -12,6 +12,24 @@ it('guards every api/v1 route', function () {
         'api.v1.auth.login' => 'throttle:login',
         'api.v1.auth.forgot-password' => 'throttle:password-reset',
         'api.v1.auth.reset-password' => 'throttle:password-reset',
+        // The public website (docs/api-spec.md §3F.8): anonymous by design.
+        'api.v1.public.site' => 'throttle:public',
+        'api.v1.public.teachers' => 'throttle:public',
+        'api.v1.public.classes' => 'throttle:public',
+        'api.v1.public.notices.index' => 'throttle:public',
+        'api.v1.public.notices.show' => 'throttle:public',
+        'api.v1.public.notices.documents.download' => 'throttle:public',
+        'api.v1.public.news.index' => 'throttle:public',
+        'api.v1.public.news.show' => 'throttle:public',
+        'api.v1.public.events.index' => 'throttle:public',
+        'api.v1.public.events.show' => 'throttle:public',
+        'api.v1.public.gallery.index' => 'throttle:public',
+        'api.v1.public.gallery.show' => 'throttle:public',
+        'api.v1.public.admission.circulars' => 'throttle:public',
+        'api.v1.public.admission.options' => 'throttle:public',
+        'api.v1.public.admission.applications.show' => 'throttle:public',
+        'api.v1.public.admission.applications.store' => 'throttle:public-write',
+        'api.v1.public.contact' => 'throttle:public-write',
     ];
 
     $problems = [];

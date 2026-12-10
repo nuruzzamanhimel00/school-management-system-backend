@@ -50,6 +50,11 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('login', fn (Request $request): Limit => Limit::perMinute(5)->by(strtolower((string) $request->input('login')).'|'.$request->ip()));
 
+        // The public website (no sign-in): reads and writes are limited per visitor address.
+        RateLimiter::for('public', fn (Request $request): Limit => Limit::perMinute(60)->by('public|'.$request->ip()));
+
+        RateLimiter::for('public-write', fn (Request $request): Limit => Limit::perMinute(5)->by('public-write|'.$request->ip()));
+
         RateLimiter::for('password-reset', fn (Request $request): Limit => Limit::perMinute(3)->by(strtolower((string) $request->input('email')).'|'.$request->ip()));
     }
 

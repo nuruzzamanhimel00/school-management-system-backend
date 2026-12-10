@@ -21,7 +21,7 @@ class DocumentService
 
     public function __construct(private readonly ActivityLogger $logger) {}
 
-    public function store(Model $owner, UploadedFile $file, string $type, ?string $title, User $actor): Document
+    public function store(Model $owner, UploadedFile $file, string $type, ?string $title, ?User $actor): Document
     {
         $path = $file->store('documents/'.strtolower(class_basename($owner)).'/'.$owner->getKey(), self::DISK);
 
@@ -37,7 +37,7 @@ class DocumentService
             'original_name' => mb_substr($file->getClientOriginalName(), 0, 255),
             'mime' => $file->getClientMimeType(),
             'size' => (int) $file->getSize(),
-            'uploaded_by' => $actor->getKey(),
+            'uploaded_by' => $actor?->getKey(),
         ]);
 
         $this->logger->log('documents', 'uploaded', $owner, "Uploaded {$document->original_name}", ['document_id' => $document->id]);

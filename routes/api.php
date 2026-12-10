@@ -287,4 +287,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
     require __DIR__.'/api/fees.php';
     require __DIR__.'/api/salary.php';
     require __DIR__.'/api/events.php';
+    require __DIR__.'/api/online-exams.php';
+    require __DIR__.'/api/reports.php';
+    require __DIR__.'/api/website.php';
+    require __DIR__.'/api/public.php';
 });

@@ -154,7 +154,7 @@ class TeacherService
         $references = [
             'class_teacher_assignments' => 'class teacher assignments', 'teacher_subject_assignments' => 'subject assignments',
             'class_routines' => 'routines', 'salary_structures' => 'salary structures', 'salary_adjustments' => 'salary adjustments',
-            'salary_sheets' => 'salary sheets',
+            'salary_sheets' => 'salary sheets', 'live_classes' => 'live classes',
         ];
 
         foreach ($references as $table => $label) {
