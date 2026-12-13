@@ -83,6 +83,10 @@ Status: **implemented in B1**. Success bodies are `{data: …}` (lists add `meta
 | `DELETE /admin/roles/{id}` | `admins.roles.delete` | – | `204`; `409 system_role_locked` / `role_in_use` |
 | `GET /admin/settings/{group}` | `settings.general.read` | group ∈ `institution, academic, general, mail` | `{data: {key: value}}`; the mail password is never returned — `password_set: bool` instead |
 | `PUT /admin/settings/{group}` | `settings.general.update` | any subset of the group's keys (unknown keys ignored); empty `password` keeps the stored secret | `{data: {…}}`; `422` per key |
+| `POST /admin/settings/institution/{asset}` | `settings.general.update` | `asset` ∈ `logo, favicon`; multipart `file` (logo: jpg/png/webp ≤ 2 MB; favicon: png/ico/jpg/webp ≤ 512 KB; replaces the old one) | `{data: {logo_url, favicon_url}}`; `422` |
+| `DELETE /admin/settings/institution/{asset}` | `settings.general.update` | — (back to the built-in default picture) | `{data: {logo_url, favicon_url}}` |
+
+The institution group also returns `logo_url` and `favicon_url` (`""` while nothing is uploaded); `/auth/me` carries `school.logo_url` and `/public/site` carries `institution.logo_url` / `institution.favicon_url` (`null` = clients show their built-in default).
 | `GET /admin/activity-logs` | `logs.activity.read` | `?filter[module]=&filter[action]=&filter[user_id]=&filter[from]=&filter[to]=&search=&page=&per_page=` | paginated `{id, module, action, description, subject_type, subject_id, properties, ip_address, user: {id, name}\|null, created_at}` |
 
 ### 3.3 Domain error codes (B1)

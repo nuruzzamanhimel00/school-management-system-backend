@@ -11,6 +11,7 @@ use App\Models\SchoolEvent;
 use App\Models\Shift;
 use App\Models\Teacher;
 use App\Models\WebsiteSection;
+use App\Support\InstitutionBranding;
 use App\Support\SettingsRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -25,14 +26,16 @@ class PublicContentService
 
     private const SEO = ['meta_title', 'meta_description', 'meta_keywords'];
 
-    public function __construct(private readonly SettingsRepository $settings) {}
+    public function __construct(private readonly SettingsRepository $settings, private readonly InstitutionBranding $branding) {}
 
     /**
-     * @return array<string, string>
+     * The institution details; `logo_url` / `favicon_url` are null while the default picture is used.
+     *
+     * @return array<string, string|null>
      */
     public function institution(): array
     {
-        return $this->settingValues('institution', self::INSTITUTION);
+        return [...$this->settingValues('institution', self::INSTITUTION), ...$this->branding->urls()];
     }
 
     /**

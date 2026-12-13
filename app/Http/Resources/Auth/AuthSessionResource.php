@@ -4,6 +4,7 @@ namespace App\Http\Resources\Auth;
 
 use App\Models\Permission;
 use App\Models\User;
+use App\Support\InstitutionBranding;
 use App\Support\SchoolPreferences;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
@@ -41,7 +42,7 @@ class AuthSessionResource extends JsonResource
             'panel' => $this->panel()?->value,
             'locale' => $this->locale,
             'must_change_password' => $this->must_change_password,
-            'school' => app(SchoolPreferences::class)->toArray(),
+            'school' => [...app(SchoolPreferences::class)->toArray(), 'logo_url' => app(InstitutionBranding::class)->url('logo')],
         ];
     }
 }

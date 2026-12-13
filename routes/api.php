@@ -28,6 +28,7 @@ use App\Http\Controllers\Api\V1\Admin\Communication\NoticeController;
 use App\Http\Controllers\Api\V1\Admin\Communication\NoticeDocumentController;
 use App\Http\Controllers\Api\V1\Admin\DashboardController;
 use App\Http\Controllers\Api\V1\Admin\Guardians\GuardianController;
+use App\Http\Controllers\Api\V1\Admin\InstitutionBrandingController;
 use App\Http\Controllers\Api\V1\Admin\RoleController;
 use App\Http\Controllers\Api\V1\Admin\Routine\CancellationController;
 use App\Http\Controllers\Api\V1\Admin\Routine\RoutineController;
@@ -106,6 +107,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::delete('roles/{role}', [RoleController::class, 'destroy'])->middleware('can:admins.roles.delete')->name('roles.destroy');
 
         // Settings
+        Route::post('settings/institution/{asset}', [InstitutionBrandingController::class, 'update'])->whereIn('asset', ['logo', 'favicon'])->middleware('can:settings.general.update')->name('settings.branding.update');
+        Route::delete('settings/institution/{asset}', [InstitutionBrandingController::class, 'destroy'])->whereIn('asset', ['logo', 'favicon'])->middleware('can:settings.general.update')->name('settings.branding.destroy');
         Route::get('settings/{group}', [SettingController::class, 'show'])->middleware('can:settings.general.read')->name('settings.show');
         Route::put('settings/{group}', [SettingController::class, 'update'])->middleware('can:settings.general.update')->name('settings.update');
 

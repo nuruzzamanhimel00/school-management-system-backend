@@ -14,14 +14,15 @@ it('sends the school preferences with the session and the public site', function
 
     $defaults = ['timezone' => 'Asia/Dhaka', 'currency' => 'BDT', 'currency_symbol' => '৳', 'working_days' => [1, 2, 3, 4, 5], 'period_minutes' => 45];
 
-    $this->getJson('/api/v1/auth/me')->assertOk()->assertJsonPath('data.school', $defaults);
+    // The session also carries the logo address (null while the default logo is used).
+    $this->getJson('/api/v1/auth/me')->assertOk()->assertJsonPath('data.school', [...$defaults, 'logo_url' => null]);
     $this->getJson('/api/v1/public/site')->assertOk()->assertJsonPath('data.school', $defaults);
 
     setting('general', ['currency' => 'AED', 'timezone' => 'Asia/Kolkata']);
     setting('academic', ['working_days' => 'sat,sun,mon', 'weekend_days' => 'tue', 'period_minutes' => '40']);
 
     $this->getJson('/api/v1/auth/me')->assertJsonPath('data.school', [
-        'timezone' => 'Asia/Kolkata', 'currency' => 'AED', 'currency_symbol' => 'AED ', 'working_days' => [0, 1, 2], 'period_minutes' => 40,
+        'timezone' => 'Asia/Kolkata', 'currency' => 'AED', 'currency_symbol' => 'AED ', 'working_days' => [0, 1, 2], 'period_minutes' => 40, 'logo_url' => null,
     ]);
 });
 
