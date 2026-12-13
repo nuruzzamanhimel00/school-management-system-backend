@@ -9,5 +9,46 @@
   "meta_description": null,
   "default_banner": "teaching",
   "legacy_section": null,
-  "contents": []
+  "contents": [
+    {
+      "key": "intro",
+      "type": "textarea",
+      "group": "Banner",
+      "label": "Intro text",
+      "value": "Meet our dedicated faculty members across school and college departments who mentor learners every day.",
+      "value_bn": "স্কুল ও কলেজ শাখার বিভিন্ন বিভাগের নিবেদিতপ্রাণ শিক্ষকমণ্ডলী, যাঁরা প্রতিদিন শিক্ষার্থীদের যত্নের সঙ্গে গড়ে তুলছেন।",
+      "default_image": null,
+      "sort_order": 10
+    },
+    {
+      "key": "ctaTitle",
+      "type": "text",
+      "group": "Call to action",
+      "label": "Title",
+      "value": "Explore our academic programmes",
+      "value_bn": "আমাদের শিক্ষা কার্যক্রম দেখুন",
+      "default_image": null,
+      "sort_order": 20
+    },
+    {
+      "key": "ctaText",
+      "type": "text",
+      "group": "Call to action",
+      "label": "Text",
+      "value": "Learn how our teachers deliver the national curriculum from Class 1 to Class 12.",
+      "value_bn": "প্রথম থেকে দ্বাদশ শ্রেণি পর্যন্ত আমাদের পাঠদান ও শিক্ষাক্রম সম্পর্কে বিস্তারিত জানুন।",
+      "default_image": null,
+      "sort_order": 30
+    },
+    {
+      "key": "ctaButton",
+      "type": "text",
+      "group": "Call to action",
+      "label": "Button text",
+      "value": "View academics",
+      "value_bn": "একাডেমিক দেখুন",
+      "default_image": null,
+      "sort_order": 40
+    }
+  ]
 }

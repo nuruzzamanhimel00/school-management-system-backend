@@ -101,11 +101,19 @@ class AcademicDemoSeeder extends Seeder
         $departments = Department::query()->pluck('id', 'name');
 
         foreach ([
-            ['karim.hossain@school.test', 'Karim Hossain', 'Bangla', 'male', '01711000001', 'TCH-2026-0001'],
-            ['nasrin.akter@school.test', 'Nasrin Akter', 'English', 'female', '01711000002', 'TCH-2026-0002'],
-            ['rafiq.ahmed@school.test', 'Rafiq Ahmed', 'Mathematics', 'male', '01711000003', 'TCH-2026-0003'],
-            ['salma.khatun@school.test', 'Salma Khatun', 'Science', 'female', '01711000004', 'TCH-2026-0004'],
-        ] as [$email, $name, $department, $gender, $phone, $employeeId]) {
+            ['karim.hossain@school.test', 'Karim Hossain', 'করিম হোসেন', 'Bangla', 'Senior Teacher', 'male', '01711000001', 'TCH-2026-0001', '2016-01-10'],
+            ['nasrin.akter@school.test', 'Nasrin Akter', 'নাসরিন আক্তার', 'English', 'Senior Teacher', 'female', '01711000002', 'TCH-2026-0002', '2017-03-01'],
+            ['rafiq.ahmed@school.test', 'Rafiq Ahmed', 'রফিক আহমেদ', 'Mathematics', 'Assistant Teacher', 'male', '01711000003', 'TCH-2026-0003', '2019-01-15'],
+            ['salma.khatun@school.test', 'Salma Khatun', 'সালমা খাতুন', 'Science', 'Assistant Teacher', 'female', '01711000004', 'TCH-2026-0004', '2020-01-01'],
+            ['shamsul.alam@school.test', 'Prof. Md. Shamsul Alam', 'অধ্যাপক মো. শামসুল আলম', 'English', 'Principal', 'male', '01711000005', 'TCH-2026-0005', '2010-01-01'],
+            ['farhana.yasmin@school.test', 'Farhana Yasmin', 'ফারহানা ইয়াসমিন', 'Bangla', 'Vice Principal', 'female', '01711000006', 'TCH-2026-0006', '2012-07-01'],
+            ['mahmudul.hasan@school.test', 'Mahmudul Hasan', 'মাহমুদুল হাসান', 'Science', 'Senior Lecturer (Physics)', 'male', '01711000007', 'TCH-2026-0007', '2015-02-15'],
+            ['tahmina.begum@school.test', 'Tahmina Begum', 'তাহমিনা বেগম', 'Science', 'Lecturer (Chemistry)', 'female', '01711000008', 'TCH-2026-0008', '2018-06-01'],
+            ['tanvir.rahman@school.test', 'Tanvir Rahman', 'তানভীর রহমান', 'ICT', 'Lecturer (ICT)', 'male', '01711000009', 'TCH-2026-0009', '2020-09-01'],
+            ['nusrat.jahan@school.test', 'Nusrat Jahan', 'নুসরাত জাহান', 'Social Science', 'Assistant Teacher', 'female', '01711000010', 'TCH-2026-0010', '2021-01-10'],
+            ['ashraful.islam@school.test', 'Ashraful Islam', 'আশরাফুল ইসলাম', 'Commerce', 'Lecturer (Accounting)', 'male', '01711000011', 'TCH-2026-0011', '2019-08-01'],
+            ['habibur.rahman@school.test', 'Habibur Rahman', 'হাবিবুর রহমান', 'Religion', 'Assistant Teacher', 'male', '01711000012', 'TCH-2026-0012', '2018-01-05'],
+        ] as [$email, $name, $nameBn, $department, $designation, $gender, $phone, $employeeId, $joiningDate]) {
             $teacher = Teacher::query()->where('employee_id', $employeeId)->first();
 
             if ($teacher === null) {
@@ -118,9 +126,15 @@ class AcademicDemoSeeder extends Seeder
                 }
 
                 $teacher = Teacher::query()->create([
-                    'user_id' => $user->id, 'employee_id' => $employeeId, 'gender' => $gender, 'phone' => $phone, 'joining_date' => '2020-01-01',
-                    'designation' => 'Assistant Teacher', 'department_id' => $departments[$department] ?? null,
+                    'user_id' => $user->id, 'employee_id' => $employeeId, 'name_bn' => $nameBn, 'gender' => $gender, 'phone' => $phone, 'joining_date' => $joiningDate,
+                    'designation' => $designation, 'department_id' => $departments[$department] ?? null,
                     'teacher_type' => 'full_time', 'employment_status' => 'active',
+                ]);
+            } else {
+                $teacher->update([
+                    'name_bn' => $teacher->name_bn ?: $nameBn,
+                    'designation' => $teacher->designation === 'Assistant Teacher' ? $designation : $teacher->designation,
+                    'joining_date' => $joiningDate,
                 ]);
             }
 

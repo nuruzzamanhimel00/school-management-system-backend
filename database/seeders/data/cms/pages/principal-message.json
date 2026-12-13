@@ -17,10 +17,20 @@
       "type": "textarea",
       "group": "Page text",
       "label": "Page text",
-      "value": null,
-      "value_bn": null,
+      "value": "Dear Students, Parents, and Well-wishers,\n\nIt is my privilege to welcome you to our school and college community. Education is more than preparing for examinations—it is the steady shaping of character, curiosity, discipline, and compassion. Every morning when our campus fills with students from Class 1 to Class 12, we are reminded of the trust families place in us.\n\nOur dedicated teachers strive to make every classroom welcoming, structured, and engaging. Alongside strong foundations in Bangla, English, Mathematics, Science, and ICT, we encourage active participation in sports, cultural programmes, and community values so every learner discovers their voice.\n\nWe warmly invite parents to stay closely connected with teachers through notices, progress reviews, and campus events. Together, let us guide our children toward excellence and integrity.",
+      "value_bn": "প্রিয় শিক্ষার্থী, অভিভাবক ও শুভানুধ্যায়ী,\n\nআমাদের স্কুল ও কলেজ পরিবারে আপনাদের আন্তরিক স্বাগতম। শিক্ষা কেবল পরীক্ষার প্রস্তুতি নয়; এটি চরিত্র, কৌতূহল, শৃঙ্খলা ও মানবিকতার সমন্বিত বিকাশ। প্রথম থেকে দ্বাদশ শ্রেণির শিক্ষার্থীরা যখন প্রতিদিন সকালে ক্যাম্পাসে আসে, তখন অভিভাবকদের আস্থার দায়িত্ব আমাদের নতুনভাবে অনুপ্রাণিত করে।\n\nআমাদের নিবেদিতপ্রাণ শিক্ষকেরা প্রতিটি শ্রেণিকক্ষকে নিরাপদ, আনন্দময় ও ফলপ্রসূ করে তুলতে নিরলস কাজ করছেন। বাংলা, ইংরেজি, গণিত, বিজ্ঞান ও আইসিটি শিক্ষার পাশাপাশি খেলাধুলা, সাংস্কৃতিক চর্চা ও নৈতিক শিক্ষায় অংশগ্রহণের মাধ্যমে প্রতিটি শিক্ষার্থীর প্রতিভা বিকশিত হয়।\n\nসন্তানদের অগ্রগতিতে অভিভাবকদের সক্রিয় অংশগ্রহণ আমাদের সবচেয়ে বড় শক্তি। আসুন, সম্মিলিত প্রচেষ্টায় আগামী প্রজন্মকে যোগ্য ও সৎ নাগরিক হিসেবে গড়ে তুলি।",
       "default_image": null,
       "sort_order": 1
+    },
+    {
+      "key": "intro",
+      "type": "text",
+      "group": "Banner",
+      "label": "Intro text",
+      "value": "Words of guidance, educational vision, and partnership for students and families.",
+      "value_bn": "শিক্ষার্থী ও অভিভাবকদের উদ্দেশ্যে দিকনির্দেশনা, শিক্ষাদর্শন ও ভবিষ্যৎ ভাবনা।",
+      "default_image": null,
+      "sort_order": 5
     },
     {
       "key": "body_image",
@@ -57,18 +67,28 @@
       "type": "text",
       "group": "Principal",
       "label": "Name",
-      "value": "Name of the Principal",
-      "value_bn": "অধ্যক্ষের নাম",
+      "value": "Prof. Md. Shamsul Alam",
+      "value_bn": "অধ্যাপক মো. শামসুল আলম",
       "default_image": null,
       "sort_order": 30
+    },
+    {
+      "key": "qualification",
+      "type": "text",
+      "group": "Principal",
+      "label": "Qualification",
+      "value": "M.A., B.Ed. · 22 Years in Educational Leadership",
+      "value_bn": "এম.এ., বি.এড. · শিক্ষাক্ষেত্রে ২২ বছরের অভিজ্ঞতা",
+      "default_image": null,
+      "sort_order": 35
     },
     {
       "key": "photoNote",
       "type": "textarea",
       "group": "Principal",
       "label": "Portrait note",
-      "value": "Placeholder portrait. The school office can upload the principal's photo under Website, Sections.",
-      "value_bn": "এটি একটি নমুনা ছবি। বিদ্যালয়ের অফিস ওয়েবসাইট, সেকশন থেকে অধ্যক্ষের ছবি আপলোড করতে পারে।",
+      "value": "Office hours for parents: Sunday to Thursday, 10:00 AM – 1:00 PM.",
+      "value_bn": "অভিভাবকদের সাক্ষাতের সময়: রবি থেকে বৃহস্পতিবার, সকাল ১০:০০ – দুপুর ১:০০।",
       "default_image": null,
       "sort_order": 40
     },

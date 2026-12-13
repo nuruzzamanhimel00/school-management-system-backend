@@ -21,6 +21,46 @@
       "value_bn": "ফর্মটি সতর্কভাবে পূরণ করুন। অফিস প্রতিটি আবেদন যাচাই করে।",
       "default_image": null,
       "sort_order": 10
+    },
+    {
+      "key": "helpTitle",
+      "type": "text",
+      "group": "Guidance",
+      "label": "Guidance title",
+      "value": "Before you submit",
+      "value_bn": "আবেদনের আগে লক্ষ্য করুন",
+      "default_image": null,
+      "sort_order": 20
+    },
+    {
+      "key": "help1",
+      "type": "text",
+      "group": "Guidance",
+      "label": "Tip 1",
+      "value": "Keep the student's birth registration number and a recent photo ready.",
+      "value_bn": "শিক্ষার্থীর জন্ম নিবন্ধন নম্বর ও সাম্প্রতিক ছবি প্রস্তুত রাখুন।",
+      "default_image": null,
+      "sort_order": 30
+    },
+    {
+      "key": "help2",
+      "type": "text",
+      "group": "Guidance",
+      "label": "Tip 2",
+      "value": "Save the application number and tracking code shown after submission.",
+      "value_bn": "জমা দেওয়ার পর প্রদর্শিত আবেদন নম্বর ও ট্র্যাকিং কোড সংরক্ষণ করুন।",
+      "default_image": null,
+      "sort_order": 40
+    },
+    {
+      "key": "help3",
+      "type": "text",
+      "group": "Guidance",
+      "label": "Tip 3",
+      "value": "Need help? Visit the Admission page or call the school office.",
+      "value_bn": "সাহায্যের প্রয়োজন হলে ভর্তি পাতা দেখুন বা অফিসে কল করুন।",
+      "default_image": null,
+      "sort_order": 50
     }
   ]
 }

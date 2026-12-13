@@ -21,6 +21,36 @@
       "value_bn": "আবেদনের পর পাওয়া আবেদন নম্বর ও ট্র্যাকিং কোড লিখুন।",
       "default_image": null,
       "sort_order": 10
+    },
+    {
+      "key": "helpTitle",
+      "type": "text",
+      "group": "Guidance",
+      "label": "Guidance title",
+      "value": "Tracking tips",
+      "value_bn": "আবেদন যাচাইয়ের নিয়ম",
+      "default_image": null,
+      "sort_order": 20
+    },
+    {
+      "key": "help1",
+      "type": "text",
+      "group": "Guidance",
+      "label": "Tip 1",
+      "value": "Application status updates in real time once the office reviews your form.",
+      "value_bn": "অফিস আবেদন যাচাই করলে এখানে তাৎক্ষণিকভাবে অবস্থা দেখা যায়।",
+      "default_image": null,
+      "sort_order": 30
+    },
+    {
+      "key": "help2",
+      "type": "text",
+      "group": "Guidance",
+      "label": "Tip 2",
+      "value": "Lost your tracking code? Contact the admissions desk with your phone number.",
+      "value_bn": "ট্র্যাকিং কোড হারিয়ে গেলে মোবাইল নম্বরসহ ভর্তি অফিসে যোগাযোগ করুন।",
+      "default_image": null,
+      "sort_order": 40
     }
   ]
 }

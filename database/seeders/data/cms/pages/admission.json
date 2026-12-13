@@ -17,8 +17,8 @@
       "type": "textarea",
       "group": "Page text",
       "label": "Page text",
-      "value": null,
-      "value_bn": null,
+      "value": "We welcome applications from enthusiastic learners across Primary, Junior, Secondary, and Higher Secondary levels. Browse the open admission circulars below to review available seats, dates, and required documents before submitting your online application.",
+      "value_bn": "প্রাথমিক, নিম্ন মাধ্যমিক, মাধ্যমিক ও উচ্চ মাধ্যমিক স্তরে আগ্রহী শিক্ষার্থীদের ভর্তির আবেদনকে আমরা স্বাগত জানাই। অনলাইনে আবেদন করার আগে নিচের চলমান ভর্তি বিজ্ঞপ্তি, আসন সংখ্যা, তারিখ ও প্রয়োজনীয় কাগজপত্র দেখে নিন।",
       "default_image": null,
       "sort_order": 1
     },

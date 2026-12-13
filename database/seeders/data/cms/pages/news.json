@@ -9,5 +9,16 @@
   "meta_description": null,
   "default_banner": "students-group",
   "legacy_section": null,
-  "contents": []
+  "contents": [
+    {
+      "key": "intro",
+      "type": "textarea",
+      "group": "Banner",
+      "label": "Intro text",
+      "value": "Stories, academic highlights, board results, student achievements, and campus updates from our school community.",
+      "value_bn": "বিদ্যালয়ের সাম্প্রতিক সংবাদ, বোর্ড পরীক্ষার সাফল্য, শিক্ষার্থীদের অর্জন ও ক্যাম্পাসের নানা খবরাখবর।",
+      "default_image": null,
+      "sort_order": 10
+    }
+  ]
 }

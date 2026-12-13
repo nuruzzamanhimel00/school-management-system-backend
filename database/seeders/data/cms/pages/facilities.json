@@ -291,6 +291,86 @@
       "value_bn": "যোগাযোগ করুন",
       "default_image": null,
       "sort_order": 280
+    },
+    {
+      "key": "stat1Value",
+      "type": "text",
+      "group": "Campus stats",
+      "label": "Stat 1 value",
+      "value": "24+",
+      "value_bn": "২৪+",
+      "default_image": null,
+      "sort_order": 290
+    },
+    {
+      "key": "stat1Label",
+      "type": "text",
+      "group": "Campus stats",
+      "label": "Stat 1 label",
+      "value": "Bright Classrooms",
+      "value_bn": "আলো-বাতাসপূর্ণ শ্রেণিকক্ষ",
+      "default_image": null,
+      "sort_order": 300
+    },
+    {
+      "key": "stat2Value",
+      "type": "text",
+      "group": "Campus stats",
+      "label": "Stat 2 value",
+      "value": "5,500+",
+      "value_bn": "৫,৫০০+",
+      "default_image": null,
+      "sort_order": 310
+    },
+    {
+      "key": "stat2Label",
+      "type": "text",
+      "group": "Campus stats",
+      "label": "Stat 2 label",
+      "value": "Library Books & Journals",
+      "value_bn": "লাইব্রেরিতে বই ও জার্নাল",
+      "default_image": null,
+      "sort_order": 320
+    },
+    {
+      "key": "stat3Value",
+      "type": "text",
+      "group": "Campus stats",
+      "label": "Stat 3 value",
+      "value": "4",
+      "value_bn": "৪টি",
+      "default_image": null,
+      "sort_order": 330
+    },
+    {
+      "key": "stat3Label",
+      "type": "text",
+      "group": "Campus stats",
+      "label": "Stat 3 label",
+      "value": "Science & ICT Labs",
+      "value_bn": "বিজ্ঞান ও আইসিটি ল্যাব",
+      "default_image": null,
+      "sort_order": 340
+    },
+    {
+      "key": "stat4Value",
+      "type": "text",
+      "group": "Campus stats",
+      "label": "Stat 4 value",
+      "value": "100%",
+      "value_bn": "১০০%",
+      "default_image": null,
+      "sort_order": 350
+    },
+    {
+      "key": "stat4Label",
+      "type": "text",
+      "group": "Campus stats",
+      "label": "Stat 4 label",
+      "value": "Safe Supervised Campus",
+      "value_bn": "নিরাপদ ও তত্ত্বাবধানাধীন ক্যাম্পাস",
+      "default_image": null,
+      "sort_order": 360
     }
   ]
 }

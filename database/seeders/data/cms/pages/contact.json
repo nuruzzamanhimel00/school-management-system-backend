@@ -17,8 +17,8 @@
       "type": "textarea",
       "group": "Page text",
       "label": "Page text",
-      "value": null,
-      "value_bn": null,
+      "value": "Our school office welcomes inquiries from parents, students, and visitors regarding admissions, academic records, tuition fees, and campus visits. Use the contact form or reach us directly by phone or email during office hours.",
+      "value_bn": "ভর্তি, একাডেমিক সনদ, বেতন ও ফি কিংবা ক্যাম্পাস পরিদর্শন সংক্রান্ত যেকোনো তথ্যের জন্য আমাদের বিদ্যালয় অফিস সবসময় প্রস্তুত। নিচের ফর্মের মাধ্যমে বার্তা পাঠাতে পারেন অথবা অফিস চলাকালীন সরাসরি ফোন বা ইমেইলে যোগাযোগ করতে পারেন।",
       "default_image": null,
       "sort_order": 1
     },
@@ -111,6 +111,26 @@
       "value_bn": "সাধারণ প্রশ্ন",
       "default_image": null,
       "sort_order": 80
+    },
+    {
+      "key": "hoursTitle",
+      "type": "text",
+      "group": "Office hours",
+      "label": "Title",
+      "value": "Office hours",
+      "value_bn": "অফিস সময়সূচি",
+      "default_image": null,
+      "sort_order": 90
+    },
+    {
+      "key": "hoursText",
+      "type": "text",
+      "group": "Office hours",
+      "label": "Text",
+      "value": "8:00 AM – 4:00 PM (Sunday to Thursday) · Closed on Friday & public holidays",
+      "value_bn": "সকাল ৮:০০ – বিকাল ৪:০০ (রবিবার থেকে বৃহস্পতিবার) · শুক্রবার ও সরকারি ছুটির দিন বন্ধ",
+      "default_image": null,
+      "sort_order": 100
     }
   ]
 }

@@ -9,5 +9,16 @@
   "meta_description": null,
   "default_banner": "art-class",
   "legacy_section": null,
-  "contents": []
+  "contents": [
+    {
+      "key": "intro",
+      "type": "textarea",
+      "group": "Banner",
+      "label": "Intro text",
+      "value": "A glimpse into campus life—classrooms, laboratories, library moments, sports, cultural celebrations, and student achievements.",
+      "value_bn": "ক্যাম্পাস জীবনের ঝলক—শ্রেণিকক্ষ, বিজ্ঞানাগার, লাইব্রেরি, খেলাধুলা, সাংস্কৃতিক উৎসব ও শিক্ষার্থীদের নানা অর্জন।",
+      "default_image": null,
+      "sort_order": 10
+    }
+  ]
 }

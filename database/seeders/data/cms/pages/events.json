@@ -9,5 +9,16 @@
   "meta_description": null,
   "default_banner": "cultural",
   "legacy_section": null,
-  "contents": []
+  "contents": [
+    {
+      "key": "intro",
+      "type": "textarea",
+      "group": "Banner",
+      "label": "Intro text",
+      "value": "Sports days, science fairs, cultural evenings, debates, and academic milestones across the school year.",
+      "value_bn": "সারা বছর জুড়ে আয়োজিত ক্রীড়া প্রতিযোগিতা, বিজ্ঞান মেলা, সাংস্কৃতিক অনুষ্ঠান, বিতর্ক ও শিক্ষামূলক আয়োজন।",
+      "default_image": null,
+      "sort_order": 10
+    }
+  ]
 }

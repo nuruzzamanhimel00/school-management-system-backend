@@ -17,10 +17,20 @@
       "type": "textarea",
       "group": "Page text",
       "label": "Page text",
-      "value": null,
-      "value_bn": null,
+      "value": "Founded with a vision to deliver accessible, high-standard education, our institution serves learners from Primary through Higher Secondary levels in a disciplined, supportive environment.\n\nWith experienced educators, modern classrooms, well-equipped science and ICT laboratories, and active partnership with parents, we prepare students not only for board examinations but for purposeful, ethical lives.",
+      "value_bn": "মানসম্মত ও সহজলভ্য শিক্ষার লক্ষ্য নিয়ে প্রতিষ্ঠিত আমাদের বিদ্যালয় প্রাথমিক থেকে উচ্চ মাধ্যমিক স্তর পর্যন্ত শিক্ষার্থীদের শৃঙ্খলাপূর্ণ ও আন্তরিক পরিবেশে পাঠদান করে।\n\nঅভিজ্ঞ শিক্ষকমণ্ডলী, আধুনিক শ্রেণিকক্ষ, সমৃদ্ধ বিজ্ঞান ও আইসিটি ল্যাব এবং অভিভাবকদের সঙ্গে নিয়মিত যোগাযোগের মাধ্যমে আমরা শিক্ষার্থীদের বোর্ড পরীক্ষার পাশাপাশি নৈতিক ও দায়িত্বশীল নাগরিক হিসেবে গড়ে তুলি।",
       "default_image": null,
       "sort_order": 1
+    },
+    {
+      "key": "intro",
+      "type": "text",
+      "group": "Banner",
+      "label": "Intro text",
+      "value": "Discover our mission, values, academic heritage, and commitment to holistic student growth.",
+      "value_bn": "আমাদের লক্ষ্য, মূল্যবোধ, ঐতিহ্য এবং শিক্ষার্থীদের সার্বিক বিকাশে আমাদের অঙ্গীকার সম্পর্কে জানুন।",
+      "default_image": null,
+      "sort_order": 5
     },
     {
       "key": "body_image",
@@ -481,6 +491,86 @@
       "value_bn": "অধ্যক্ষের বাণী পড়ুন",
       "default_image": null,
       "sort_order": 450
+    },
+    {
+      "key": "fact1Value",
+      "type": "text",
+      "group": "Highlights",
+      "label": "Highlight 1 value",
+      "value": "Class 1–12",
+      "value_bn": "১ম–১২শ শ্রেণি",
+      "default_image": null,
+      "sort_order": 460
+    },
+    {
+      "key": "fact1Label",
+      "type": "text",
+      "group": "Highlights",
+      "label": "Highlight 1 label",
+      "value": "Complete academic pathway",
+      "value_bn": "সমন্বিত শিক্ষাক্রম",
+      "default_image": null,
+      "sort_order": 470
+    },
+    {
+      "key": "fact2Value",
+      "type": "text",
+      "group": "Highlights",
+      "label": "Highlight 2 value",
+      "value": "98%+",
+      "value_bn": "৯৮%+",
+      "default_image": null,
+      "sort_order": 480
+    },
+    {
+      "key": "fact2Label",
+      "type": "text",
+      "group": "Highlights",
+      "label": "Highlight 2 label",
+      "value": "Consistent board exam success",
+      "value_bn": "ধারাবাহিক বোর্ড পরীক্ষার সাফল্য",
+      "default_image": null,
+      "sort_order": 490
+    },
+    {
+      "key": "fact3Value",
+      "type": "text",
+      "group": "Highlights",
+      "label": "Highlight 3 value",
+      "value": "3 Labs",
+      "value_bn": "৩টি ল্যাব",
+      "default_image": null,
+      "sort_order": 500
+    },
+    {
+      "key": "fact3Label",
+      "type": "text",
+      "group": "Highlights",
+      "label": "Highlight 3 label",
+      "value": "Physics, Chemistry, Biology & ICT",
+      "value_bn": "বিজ্ঞান ও কম্পিউটার ল্যাব",
+      "default_image": null,
+      "sort_order": 510
+    },
+    {
+      "key": "fact4Value",
+      "type": "text",
+      "group": "Highlights",
+      "label": "Highlight 4 value",
+      "value": "10+ Clubs",
+      "value_bn": "১০+ ক্লাব",
+      "default_image": null,
+      "sort_order": 520
+    },
+    {
+      "key": "fact4Label",
+      "type": "text",
+      "group": "Highlights",
+      "label": "Highlight 4 label",
+      "value": "Sports, debate, science & culture",
+      "value_bn": "ক্রীড়া, বিতর্ক, বিজ্ঞান ও সংস্কৃতি",
+      "default_image": null,
+      "sort_order": 530
     }
   ]
 }
