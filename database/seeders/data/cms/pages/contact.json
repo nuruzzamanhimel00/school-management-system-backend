@@ -1,0 +1,116 @@
+{
+  "slug": "contact",
+  "path": "/contact",
+  "sort_order": 140,
+  "is_locked": false,
+  "title": "Contact",
+  "title_bn": "যোগাযোগ",
+  "meta_title": null,
+  "meta_title_bn": null,
+  "meta_description": null,
+  "meta_description_bn": null,
+  "default_banner": "hero-campus",
+  "legacy_section": "contact",
+  "contents": [
+    {
+      "key": "body",
+      "type": "textarea",
+      "group": "Page text",
+      "label": "Page text",
+      "value": null,
+      "value_bn": null,
+      "default_image": null,
+      "sort_order": 1
+    },
+    {
+      "key": "body_image",
+      "type": "image",
+      "group": "Page text",
+      "label": "Picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": null,
+      "sort_order": 2
+    },
+    {
+      "key": "intro",
+      "type": "text",
+      "group": "Banner",
+      "label": "Intro text",
+      "value": "Send a message to the office.",
+      "value_bn": "অফিসে বার্তা পাঠান।",
+      "default_image": null,
+      "sort_order": 10
+    },
+    {
+      "key": "daysTitle",
+      "type": "text",
+      "group": "Days",
+      "label": "Title",
+      "value": "Working days",
+      "value_bn": "কর্মদিবস",
+      "default_image": null,
+      "sort_order": 20
+    },
+    {
+      "key": "daysText",
+      "type": "textarea",
+      "group": "Days",
+      "label": "Text",
+      "value": "Please call or write before visiting, so we can arrange the right person to meet you.",
+      "value_bn": "আসার আগে ফোন বা বার্তা পাঠান, যাতে সঠিক ব্যক্তির সঙ্গে দেখা করিয়ে দিতে পারি।",
+      "default_image": null,
+      "sort_order": 30
+    },
+    {
+      "key": "helpTitle",
+      "type": "text",
+      "group": "Help",
+      "label": "Title",
+      "value": "How can we help?",
+      "value_bn": "আমরা কীভাবে সাহায্য করতে পারি?",
+      "default_image": null,
+      "sort_order": 40
+    },
+    {
+      "key": "help1",
+      "type": "text",
+      "group": "Help 1",
+      "label": "Text",
+      "value": "Admission enquiries",
+      "value_bn": "ভর্তি সংক্রান্ত জিজ্ঞাসা",
+      "default_image": null,
+      "sort_order": 50
+    },
+    {
+      "key": "help2",
+      "type": "text",
+      "group": "Help 2",
+      "label": "Text",
+      "value": "Results and certificates",
+      "value_bn": "ফলাফল ও সনদ",
+      "default_image": null,
+      "sort_order": 60
+    },
+    {
+      "key": "help3",
+      "type": "text",
+      "group": "Help 3",
+      "label": "Text",
+      "value": "Fees and payments",
+      "value_bn": "ফি ও পরিশোধ",
+      "default_image": null,
+      "sort_order": 70
+    },
+    {
+      "key": "help4",
+      "type": "text",
+      "group": "Help 4",
+      "label": "Text",
+      "value": "General questions",
+      "value_bn": "সাধারণ প্রশ্ন",
+      "default_image": null,
+      "sort_order": 80
+    }
+  ]
+}

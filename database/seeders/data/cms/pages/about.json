@@ -1,0 +1,486 @@
+{
+  "slug": "about",
+  "path": "/about",
+  "sort_order": 20,
+  "is_locked": false,
+  "title": "About",
+  "title_bn": "আমাদের সম্পর্কে",
+  "meta_title": null,
+  "meta_title_bn": null,
+  "meta_description": null,
+  "meta_description_bn": null,
+  "default_banner": "hero-campus",
+  "legacy_section": "about",
+  "contents": [
+    {
+      "key": "body",
+      "type": "textarea",
+      "group": "Page text",
+      "label": "Page text",
+      "value": null,
+      "value_bn": null,
+      "default_image": null,
+      "sort_order": 1
+    },
+    {
+      "key": "body_image",
+      "type": "image",
+      "group": "Page text",
+      "label": "Picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": null,
+      "sort_order": 2
+    },
+    {
+      "key": "eyebrow",
+      "type": "text",
+      "group": "Intro",
+      "label": "Eyebrow",
+      "value": "About the school",
+      "value_bn": "বিদ্যালয় সম্পর্কে",
+      "default_image": null,
+      "sort_order": 10
+    },
+    {
+      "key": "introTitle",
+      "type": "text",
+      "group": "Intro",
+      "label": "Title",
+      "value": "A school built around every learner",
+      "value_bn": "প্রতিটি শিক্ষার্থীকে ঘিরে গড়া একটি বিদ্যালয়",
+      "default_image": null,
+      "sort_order": 20
+    },
+    {
+      "key": "introP1",
+      "type": "textarea",
+      "group": "Intro",
+      "label": "Paragraph 1",
+      "value": "{school} is a school and college community for students from Class 1 to Class 12. We follow the national curriculum and combine it with careful guidance, regular practice and a calm, respectful campus.",
+      "value_bn": "{school} প্রথম থেকে দ্বাদশ শ্রেণি পর্যন্ত শিক্ষার্থীদের একটি স্কুল ও কলেজ পরিবার। আমরা জাতীয় শিক্ষাক্রম অনুসরণ করি এবং এর সঙ্গে যত্নশীল দিকনির্দেশনা, নিয়মিত অনুশীলন এবং শান্ত ও সম্মানজনক পরিবেশ যুক্ত করি।",
+      "default_image": null,
+      "sort_order": 30
+    },
+    {
+      "key": "introP2",
+      "type": "textarea",
+      "group": "Intro",
+      "label": "Paragraph 2",
+      "value": "Our teachers know their students by name. Parents stay informed through notices, attendance and results, so learning continues at school and at home.",
+      "value_bn": "আমাদের শিক্ষকেরা প্রতিটি শিক্ষার্থীকে নাম ধরে চেনেন। বিজ্ঞপ্তি, উপস্থিতি ও ফলাফলের মাধ্যমে অভিভাবকেরা সবকিছু জানতে পারেন, ফলে শেখা স্কুলে ও ঘরে একসঙ্গে চলতে থাকে।",
+      "default_image": null,
+      "sort_order": 40
+    },
+    {
+      "key": "intro_image",
+      "type": "image",
+      "group": "Intro",
+      "label": "Picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "students-group",
+      "sort_order": 50
+    },
+    {
+      "key": "missionTitle",
+      "type": "text",
+      "group": "Mission",
+      "label": "Title",
+      "value": "Our mission",
+      "value_bn": "আমাদের লক্ষ্য",
+      "default_image": null,
+      "sort_order": 60
+    },
+    {
+      "key": "missionText",
+      "type": "textarea",
+      "group": "Mission",
+      "label": "Text",
+      "value": "To give every student a sound education, good character and the confidence to keep learning, in a safe and welcoming school.",
+      "value_bn": "একটি নিরাপদ ও আন্তরিক বিদ্যালয়ে প্রতিটি শিক্ষার্থীকে সঠিক শিক্ষা, সৎ চরিত্র এবং শেখা চালিয়ে যাওয়ার আত্মবিশ্বাস দেওয়া।",
+      "default_image": null,
+      "sort_order": 70
+    },
+    {
+      "key": "visionTitle",
+      "type": "text",
+      "group": "Vision",
+      "label": "Title",
+      "value": "Our vision",
+      "value_bn": "আমাদের স্বপ্ন",
+      "default_image": null,
+      "sort_order": 80
+    },
+    {
+      "key": "visionText",
+      "type": "textarea",
+      "group": "Vision",
+      "label": "Text",
+      "value": "A school where students grow into capable, honest and caring citizens who serve their families and Bangladesh.",
+      "value_bn": "এমন একটি বিদ্যালয়, যেখানে শিক্ষার্থীরা দক্ষ, সৎ ও মানবিক নাগরিক হয়ে ওঠে এবং পরিবার ও বাংলাদেশের সেবা করে।",
+      "default_image": null,
+      "sort_order": 90
+    },
+    {
+      "key": "valuesTitle",
+      "type": "text",
+      "group": "Values",
+      "label": "Title",
+      "value": "Core values",
+      "value_bn": "মূল্যবোধ",
+      "default_image": null,
+      "sort_order": 100
+    },
+    {
+      "key": "valuesText",
+      "type": "text",
+      "group": "Values",
+      "label": "Text",
+      "value": "What we ask of ourselves and of our students.",
+      "value_bn": "নিজেদের কাছে এবং শিক্ষার্থীদের কাছে আমাদের প্রত্যাশা।",
+      "default_image": null,
+      "sort_order": 110
+    },
+    {
+      "key": "valueIntegrityTitle",
+      "type": "text",
+      "group": "Value integrity",
+      "label": "Title",
+      "value": "Integrity",
+      "value_bn": "সততা",
+      "default_image": null,
+      "sort_order": 120
+    },
+    {
+      "key": "valueIntegrityText",
+      "type": "text",
+      "group": "Value integrity",
+      "label": "Text",
+      "value": "We are honest in our work, our marks and our words.",
+      "value_bn": "কাজে, নম্বরে এবং কথায় আমরা সৎ থাকি।",
+      "default_image": null,
+      "sort_order": 130
+    },
+    {
+      "key": "valueRespectTitle",
+      "type": "text",
+      "group": "Value respect",
+      "label": "Title",
+      "value": "Respect",
+      "value_bn": "শ্রদ্ধা",
+      "default_image": null,
+      "sort_order": 140
+    },
+    {
+      "key": "valueRespectText",
+      "type": "text",
+      "group": "Value respect",
+      "label": "Text",
+      "value": "We listen to teachers, parents and one another.",
+      "value_bn": "আমরা শিক্ষক, অভিভাবক ও একে অপরের কথা মন দিয়ে শুনি।",
+      "default_image": null,
+      "sort_order": 150
+    },
+    {
+      "key": "valueDiligenceTitle",
+      "type": "text",
+      "group": "Value diligence",
+      "label": "Title",
+      "value": "Diligence",
+      "value_bn": "অধ্যবসায়",
+      "default_image": null,
+      "sort_order": 160
+    },
+    {
+      "key": "valueDiligenceText",
+      "type": "text",
+      "group": "Value diligence",
+      "label": "Text",
+      "value": "Good results come from steady daily effort.",
+      "value_bn": "ভালো ফল আসে প্রতিদিনের নিয়মিত চেষ্টা থেকে।",
+      "default_image": null,
+      "sort_order": 170
+    },
+    {
+      "key": "valueCareTitle",
+      "type": "text",
+      "group": "Value care",
+      "label": "Title",
+      "value": "Care",
+      "value_bn": "যত্ন",
+      "default_image": null,
+      "sort_order": 180
+    },
+    {
+      "key": "valueCareText",
+      "type": "text",
+      "group": "Value care",
+      "label": "Text",
+      "value": "We look after each student's wellbeing and progress.",
+      "value_bn": "প্রতিটি শিক্ষার্থীর সুস্থতা ও অগ্রগতির দিকে আমরা নজর রাখি।",
+      "default_image": null,
+      "sort_order": 190
+    },
+    {
+      "key": "objectivesTitle",
+      "type": "text",
+      "group": "Objectives",
+      "label": "Title",
+      "value": "Educational objectives",
+      "value_bn": "শিক্ষাগত উদ্দেশ্য",
+      "default_image": null,
+      "sort_order": 200
+    },
+    {
+      "key": "objective1",
+      "type": "text",
+      "group": "Objective 1",
+      "label": "Text",
+      "value": "Build strong reading, writing and number skills in the early classes.",
+      "value_bn": "নিম্ন শ্রেণিতে পড়া, লেখা ও গণিতের শক্ত ভিত গড়া।",
+      "default_image": null,
+      "sort_order": 210
+    },
+    {
+      "key": "objective2",
+      "type": "text",
+      "group": "Objective 2",
+      "label": "Text",
+      "value": "Prepare students for the Secondary and Higher Secondary examinations.",
+      "value_bn": "মাধ্যমিক ও উচ্চ মাধ্যমিক পরীক্ষার জন্য শিক্ষার্থীদের প্রস্তুত করা।",
+      "default_image": null,
+      "sort_order": 220
+    },
+    {
+      "key": "objective3",
+      "type": "text",
+      "group": "Objective 3",
+      "label": "Text",
+      "value": "Encourage curiosity in science and technology through practical work.",
+      "value_bn": "হাতেকলমে কাজের মাধ্যমে বিজ্ঞান ও প্রযুক্তির প্রতি কৌতূহল বাড়ানো।",
+      "default_image": null,
+      "sort_order": 230
+    },
+    {
+      "key": "objective4",
+      "type": "text",
+      "group": "Objective 4",
+      "label": "Text",
+      "value": "Develop sport, art and cultural activity alongside academic study.",
+      "value_bn": "পড়াশোনার পাশাপাশি খেলাধুলা, শিল্পকলা ও সাংস্কৃতিক চর্চা গড়ে তোলা।",
+      "default_image": null,
+      "sort_order": 240
+    },
+    {
+      "key": "objective5",
+      "type": "text",
+      "group": "Objective 5",
+      "label": "Text",
+      "value": "Teach discipline, punctuality and respect for others.",
+      "value_bn": "শৃঙ্খলা, সময়ানুবর্তিতা এবং অন্যের প্রতি শ্রদ্ধা শেখানো।",
+      "default_image": null,
+      "sort_order": 250
+    },
+    {
+      "key": "objective6",
+      "type": "text",
+      "group": "Objective 6",
+      "label": "Text",
+      "value": "Keep parents closely involved in their child's progress.",
+      "value_bn": "সন্তানের অগ্রগতিতে অভিভাবকদের ঘনিষ্ঠভাবে যুক্ত রাখা।",
+      "default_image": null,
+      "sort_order": 260
+    },
+    {
+      "key": "journeyTitle",
+      "type": "text",
+      "group": "Journey",
+      "label": "Title",
+      "value": "Our journey",
+      "value_bn": "আমাদের পথচলা",
+      "default_image": null,
+      "sort_order": 270
+    },
+    {
+      "key": "journeyText",
+      "type": "textarea",
+      "group": "Journey",
+      "label": "Text",
+      "value": "The milestones that most school stories share. The school office can replace this with its own history.",
+      "value_bn": "অধিকাংশ বিদ্যালয়ের গল্পে যে ধাপগুলো থাকে তা এখানে দেওয়া হয়েছে। বিদ্যালয়ের অফিস নিজেদের ইতিহাস দিয়ে এটি বদলে নিতে পারে।",
+      "default_image": null,
+      "sort_order": 280
+    },
+    {
+      "key": "journey1Title",
+      "type": "text",
+      "group": "Journey 1",
+      "label": "Title",
+      "value": "A place to learn",
+      "value_bn": "শেখার একটি জায়গা",
+      "default_image": null,
+      "sort_order": 290
+    },
+    {
+      "key": "journey1Text",
+      "type": "textarea",
+      "group": "Journey 1",
+      "label": "Text",
+      "value": "The school began with a simple aim: to give local children a good education close to home.",
+      "value_bn": "শুরুটা ছিল একটি সহজ লক্ষ্য নিয়ে: স্থানীয় শিশুদের বাড়ির কাছেই ভালো শিক্ষা দেওয়া।",
+      "default_image": null,
+      "sort_order": 300
+    },
+    {
+      "key": "journey2Title",
+      "type": "text",
+      "group": "Journey 2",
+      "label": "Title",
+      "value": "Growing together",
+      "value_bn": "একসঙ্গে বেড়ে ওঠা",
+      "default_image": null,
+      "sort_order": 310
+    },
+    {
+      "key": "journey2Text",
+      "type": "textarea",
+      "group": "Journey 2",
+      "label": "Text",
+      "value": "More classes, teachers and families joined as the community came to trust the school.",
+      "value_bn": "এলাকার মানুষ বিদ্যালয়ের ওপর আস্থা রাখায় আরও শ্রেণি, শিক্ষক ও পরিবার যুক্ত হয়েছে।",
+      "default_image": null,
+      "sort_order": 320
+    },
+    {
+      "key": "journey3Title",
+      "type": "text",
+      "group": "Journey 3",
+      "label": "Title",
+      "value": "From school to college",
+      "value_bn": "স্কুল থেকে কলেজ",
+      "default_image": null,
+      "sort_order": 330
+    },
+    {
+      "key": "journey3Text",
+      "type": "textarea",
+      "group": "Journey 3",
+      "label": "Text",
+      "value": "Higher secondary classes extended the school's work to Class 11 and 12.",
+      "value_bn": "উচ্চ মাধ্যমিক শ্রেণি যুক্ত হয়ে বিদ্যালয়ের কাজ একাদশ ও দ্বাদশ শ্রেণি পর্যন্ত বিস্তৃত হয়েছে।",
+      "default_image": null,
+      "sort_order": 340
+    },
+    {
+      "key": "journey4Title",
+      "type": "text",
+      "group": "Journey 4",
+      "label": "Title",
+      "value": "Learning with technology",
+      "value_bn": "প্রযুক্তির সঙ্গে শেখা",
+      "default_image": null,
+      "sort_order": 350
+    },
+    {
+      "key": "journey4Text",
+      "type": "textarea",
+      "group": "Journey 4",
+      "label": "Text",
+      "value": "Online notices, results and admission now keep families connected to the school.",
+      "value_bn": "অনলাইন বিজ্ঞপ্তি, ফলাফল ও ভর্তি এখন পরিবারগুলোকে বিদ্যালয়ের সঙ্গে যুক্ত রাখে।",
+      "default_image": null,
+      "sort_order": 360
+    },
+    {
+      "key": "infraTitle",
+      "type": "text",
+      "group": "Infrastructure",
+      "label": "Title",
+      "value": "Infrastructure overview",
+      "value_bn": "অবকাঠামো এক নজরে",
+      "default_image": null,
+      "sort_order": 370
+    },
+    {
+      "key": "infraText",
+      "type": "textarea",
+      "group": "Infrastructure",
+      "label": "Text",
+      "value": "Classrooms, a library, laboratories, a computer room and open playing space support everyday learning.",
+      "value_bn": "শ্রেণিকক্ষ, লাইব্রেরি, ল্যাবরেটরি, কম্পিউটার কক্ষ ও খোলা খেলার মাঠ প্রতিদিনের শেখাকে সহায়তা করে।",
+      "default_image": null,
+      "sort_order": 380
+    },
+    {
+      "key": "infraCta",
+      "type": "text",
+      "group": "Infrastructure",
+      "label": "Link text",
+      "value": "Explore our facilities",
+      "value_bn": "আমাদের সুযোগ-সুবিধা দেখুন",
+      "default_image": null,
+      "sort_order": 390
+    },
+    {
+      "key": "infra_image",
+      "type": "image",
+      "group": "Infrastructure",
+      "label": "Picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "campus-building",
+      "sort_order": 400
+    },
+    {
+      "key": "activitiesTitle",
+      "type": "text",
+      "group": "Activities",
+      "label": "Title",
+      "value": "Achievements and activities",
+      "value_bn": "অর্জন ও কার্যক্রম",
+      "default_image": null,
+      "sort_order": 410
+    },
+    {
+      "key": "activitiesText",
+      "type": "textarea",
+      "group": "Activities",
+      "label": "Text",
+      "value": "Students take part in sports days, science fairs, cultural programmes and annual examinations. Recent news and results are published on the news page.",
+      "value_bn": "শিক্ষার্থীরা ক্রীড়া দিবস, বিজ্ঞান মেলা, সাংস্কৃতিক অনুষ্ঠান ও বার্ষিক পরীক্ষায় অংশ নেয়। সাম্প্রতিক সংবাদ ও ফলাফল সংবাদ পাতায় প্রকাশ করা হয়।",
+      "default_image": null,
+      "sort_order": 420
+    },
+    {
+      "key": "activitiesCta",
+      "type": "text",
+      "group": "Activities",
+      "label": "Link text",
+      "value": "Read the latest news",
+      "value_bn": "সাম্প্রতিক সংবাদ পড়ুন",
+      "default_image": null,
+      "sort_order": 430
+    },
+    {
+      "key": "activities_image",
+      "type": "image",
+      "group": "Activities",
+      "label": "Picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "graduation",
+      "sort_order": 440
+    },
+    {
+      "key": "principalCta",
+      "type": "text",
+      "group": "Principal link",
+      "label": "Link text",
+      "value": "Read the principal's message",
+      "value_bn": "অধ্যক্ষের বাণী পড়ুন",
+      "default_image": null,
+      "sort_order": 450
+    }
+  ]
+}

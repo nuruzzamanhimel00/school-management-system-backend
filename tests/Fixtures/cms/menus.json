@@ -1,0 +1,18 @@
+{
+  "header": [
+    {"key": "header.home", "label": "Home", "label_bn": "হোম", "path": "", "page_slug": "home", "sort_order": 10, "children": []},
+    {"key": "header.about", "label": "About", "label_bn": "সম্পর্কে", "path": "/about", "page_slug": "about", "sort_order": 20, "children": [
+      {"key": "header.about.principal", "label": "Principal", "label_bn": "অধ্যক্ষ", "path": "/principal-message", "page_slug": "principal-message", "sort_order": 10, "children": []}
+    ]},
+    {"key": "header.contact", "label": "Contact", "label_bn": "যোগাযোগ", "path": "/contact", "page_slug": "contact", "sort_order": 30, "children": []}
+  ],
+  "footer": [
+    {"key": "footer.links", "label": "Quick links", "label_bn": "দ্রুত লিংক", "path": null, "page_slug": null, "sort_order": 10, "children": [
+      {"key": "footer.links.about", "label": "About", "label_bn": "সম্পর্কে", "path": "/about", "page_slug": "about", "sort_order": 10, "children": []},
+      {"key": "footer.links.contact", "label": "Contact", "label_bn": "যোগাযোগ", "path": "/contact", "page_slug": "contact", "sort_order": 20, "children": []}
+    ]},
+    {"key": "footer.reach", "label": "Reach us", "label_bn": "যোগাযোগ করুন", "path": null, "page_slug": null, "sort_order": 20, "children": [
+      {"key": "footer.reach.contact", "label": "Contact form", "label_bn": "যোগাযোগ ফর্ম", "path": "/contact", "page_slug": "contact", "sort_order": 10, "children": []}
+    ]}
+  ]
+}

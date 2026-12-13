@@ -1,0 +1,466 @@
+{
+  "slug": "academics",
+  "path": "/academics",
+  "sort_order": 60,
+  "is_locked": false,
+  "title": "Academics",
+  "title_bn": "শিক্ষা কার্যক্রম",
+  "meta_title": null,
+  "meta_title_bn": null,
+  "meta_description": null,
+  "meta_description_bn": null,
+  "default_banner": "classroom",
+  "legacy_section": "academic_info",
+  "contents": [
+    {
+      "key": "body",
+      "type": "textarea",
+      "group": "Page text",
+      "label": "Page text",
+      "value": null,
+      "value_bn": null,
+      "default_image": null,
+      "sort_order": 1
+    },
+    {
+      "key": "body_image",
+      "type": "image",
+      "group": "Page text",
+      "label": "Picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": null,
+      "sort_order": 2
+    },
+    {
+      "key": "eyebrow",
+      "type": "text",
+      "group": "Programmes",
+      "label": "Eyebrow",
+      "value": "Academics",
+      "value_bn": "একাডেমিক",
+      "default_image": null,
+      "sort_order": 10
+    },
+    {
+      "key": "programmesTitle",
+      "type": "text",
+      "group": "Programmes",
+      "label": "Title",
+      "value": "Academic programmes",
+      "value_bn": "একাডেমিক কার্যক্রম",
+      "default_image": null,
+      "sort_order": 20
+    },
+    {
+      "key": "programmesText",
+      "type": "textarea",
+      "group": "Programmes",
+      "label": "Text",
+      "value": "Classes run from Class 1 to Class 12 in four stages, following the national curriculum.",
+      "value_bn": "জাতীয় শিক্ষাক্রম অনুসরণ করে প্রথম থেকে দ্বাদশ শ্রেণি পর্যন্ত চারটি ধাপে পাঠদান চলে।",
+      "default_image": null,
+      "sort_order": 30
+    },
+    {
+      "key": "primaryTitle",
+      "type": "text",
+      "group": "Primary",
+      "label": "Title",
+      "value": "Primary",
+      "value_bn": "প্রাথমিক",
+      "default_image": null,
+      "sort_order": 40
+    },
+    {
+      "key": "primaryGrades",
+      "type": "text",
+      "group": "Primary",
+      "label": "Grades",
+      "value": "Classes 1 to 5",
+      "value_bn": "প্রথম থেকে পঞ্চম শ্রেণি",
+      "default_image": null,
+      "sort_order": 50
+    },
+    {
+      "key": "primaryText",
+      "type": "textarea",
+      "group": "Primary",
+      "label": "Text",
+      "value": "Reading, writing, arithmetic, Bangla and English, with a first introduction to science and social studies.",
+      "value_bn": "পড়া, লেখা, গণিত, বাংলা ও ইংরেজি, সঙ্গে বিজ্ঞান ও সমাজের প্রাথমিক পরিচয়।",
+      "default_image": null,
+      "sort_order": 60
+    },
+    {
+      "key": "juniorTitle",
+      "type": "text",
+      "group": "Junior",
+      "label": "Title",
+      "value": "Junior",
+      "value_bn": "নিম্ন মাধ্যমিক",
+      "default_image": null,
+      "sort_order": 70
+    },
+    {
+      "key": "juniorGrades",
+      "type": "text",
+      "group": "Junior",
+      "label": "Grades",
+      "value": "Classes 6 to 8",
+      "value_bn": "ষষ্ঠ থেকে অষ্টম শ্রেণি",
+      "default_image": null,
+      "sort_order": 80
+    },
+    {
+      "key": "juniorText",
+      "type": "textarea",
+      "group": "Junior",
+      "label": "Text",
+      "value": "Broader subjects including mathematics, general science, ICT and religion, with regular class tests.",
+      "value_bn": "গণিত, সাধারণ বিজ্ঞান, তথ্য ও যোগাযোগ প্রযুক্তি ও ধর্মসহ আরও বিষয়, নিয়মিত শ্রেণি পরীক্ষাসহ।",
+      "default_image": null,
+      "sort_order": 90
+    },
+    {
+      "key": "secondaryTitle",
+      "type": "text",
+      "group": "Secondary",
+      "label": "Title",
+      "value": "Secondary",
+      "value_bn": "মাধ্যমিক",
+      "default_image": null,
+      "sort_order": 100
+    },
+    {
+      "key": "secondaryGrades",
+      "type": "text",
+      "group": "Secondary",
+      "label": "Grades",
+      "value": "Classes 9 to 10",
+      "value_bn": "নবম ও দশম শ্রেণি",
+      "default_image": null,
+      "sort_order": 110
+    },
+    {
+      "key": "secondaryText",
+      "type": "textarea",
+      "group": "Secondary",
+      "label": "Text",
+      "value": "Science, Humanities or Business Studies groups, leading to the Secondary School Certificate (SSC) examination.",
+      "value_bn": "বিজ্ঞান, মানবিক বা ব্যবসায় শিক্ষা বিভাগ, যা মাধ্যমিক স্কুল সার্টিফিকেট (এসএসসি) পরীক্ষায় নিয়ে যায়।",
+      "default_image": null,
+      "sort_order": 120
+    },
+    {
+      "key": "higherTitle",
+      "type": "text",
+      "group": "Higher",
+      "label": "Title",
+      "value": "Higher Secondary",
+      "value_bn": "উচ্চ মাধ্যমিক",
+      "default_image": null,
+      "sort_order": 130
+    },
+    {
+      "key": "higherGrades",
+      "type": "text",
+      "group": "Higher",
+      "label": "Grades",
+      "value": "Classes 11 to 12",
+      "value_bn": "একাদশ ও দ্বাদশ শ্রেণি",
+      "default_image": null,
+      "sort_order": 140
+    },
+    {
+      "key": "higherText",
+      "type": "textarea",
+      "group": "Higher",
+      "label": "Text",
+      "value": "College-level groups leading to the Higher Secondary Certificate (HSC) examination.",
+      "value_bn": "কলেজ স্তরের বিভাগ, যা উচ্চ মাধ্যমিক সার্টিফিকেট (এইচএসসি) পরীক্ষায় নিয়ে যায়।",
+      "default_image": null,
+      "sort_order": 150
+    },
+    {
+      "key": "curriculumTitle",
+      "type": "text",
+      "group": "Curriculum",
+      "label": "Title",
+      "value": "Curriculum",
+      "value_bn": "শিক্ষাক্রম",
+      "default_image": null,
+      "sort_order": 160
+    },
+    {
+      "key": "curriculumText",
+      "type": "textarea",
+      "group": "Curriculum",
+      "label": "Text",
+      "value": "We follow the curriculum set by the national education board. The syllabus for each term is shared with students at the start of the term.",
+      "value_bn": "আমরা জাতীয় শিক্ষা বোর্ড নির্ধারিত শিক্ষাক্রম অনুসরণ করি। প্রতি সেমিস্টারের শুরুতে শিক্ষার্থীদের সঙ্গে সিলেবাস ভাগ করা হয়।",
+      "default_image": null,
+      "sort_order": 170
+    },
+    {
+      "key": "curriculum1",
+      "type": "text",
+      "group": "Curriculum 1",
+      "label": "Text",
+      "value": "Textbooks of the National Curriculum and Textbook Board",
+      "value_bn": "জাতীয় শিক্ষাক্রম ও পাঠ্যপুস্তক বোর্ডের বই",
+      "default_image": null,
+      "sort_order": 180
+    },
+    {
+      "key": "curriculum2",
+      "type": "text",
+      "group": "Curriculum 2",
+      "label": "Text",
+      "value": "Bangla and English taught side by side",
+      "value_bn": "বাংলা ও ইংরেজি পাশাপাশি পড়ানো",
+      "default_image": null,
+      "sort_order": 190
+    },
+    {
+      "key": "curriculum3",
+      "type": "text",
+      "group": "Curriculum 3",
+      "label": "Text",
+      "value": "Science and ICT with practical sessions",
+      "value_bn": "ব্যবহারিক ক্লাসসহ বিজ্ঞান ও তথ্য ও যোগাযোগ প্রযুক্তি",
+      "default_image": null,
+      "sort_order": 200
+    },
+    {
+      "key": "curriculum4",
+      "type": "text",
+      "group": "Curriculum 4",
+      "label": "Text",
+      "value": "Religion, arts and physical education",
+      "value_bn": "ধর্ম, শিল্পকলা ও শারীরিক শিক্ষা",
+      "default_image": null,
+      "sort_order": 210
+    },
+    {
+      "key": "curriculum_image",
+      "type": "image",
+      "group": "Curriculum",
+      "label": "Picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "teaching",
+      "sort_order": 220
+    },
+    {
+      "key": "methodsTitle",
+      "type": "text",
+      "group": "Methods",
+      "label": "Title",
+      "value": "How we teach",
+      "value_bn": "আমরা যেভাবে পড়াই",
+      "default_image": null,
+      "sort_order": 230
+    },
+    {
+      "key": "method1Title",
+      "type": "text",
+      "group": "Method 1",
+      "label": "Title",
+      "value": "Clear lessons",
+      "value_bn": "স্পষ্ট পাঠদান",
+      "default_image": null,
+      "sort_order": 240
+    },
+    {
+      "key": "method1Text",
+      "type": "text",
+      "group": "Method 1",
+      "label": "Text",
+      "value": "Every lesson has a goal, an explanation and time to practise.",
+      "value_bn": "প্রতিটি ক্লাসের একটি লক্ষ্য, ব্যাখ্যা এবং অনুশীলনের সময় থাকে।",
+      "default_image": null,
+      "sort_order": 250
+    },
+    {
+      "key": "method2Title",
+      "type": "text",
+      "group": "Method 2",
+      "label": "Title",
+      "value": "Homework and revision",
+      "value_bn": "বাড়ির কাজ ও পুনরালোচনা",
+      "default_image": null,
+      "sort_order": 260
+    },
+    {
+      "key": "method2Text",
+      "type": "text",
+      "group": "Method 2",
+      "label": "Text",
+      "value": "Homework is checked and returned with comments.",
+      "value_bn": "বাড়ির কাজ দেখে মন্তব্যসহ ফেরত দেওয়া হয়।",
+      "default_image": null,
+      "sort_order": 270
+    },
+    {
+      "key": "method3Title",
+      "type": "text",
+      "group": "Method 3",
+      "label": "Title",
+      "value": "Practical work",
+      "value_bn": "ব্যবহারিক কাজ",
+      "default_image": null,
+      "sort_order": 280
+    },
+    {
+      "key": "method3Text",
+      "type": "text",
+      "group": "Method 3",
+      "label": "Text",
+      "value": "Experiments, computer practice and group tasks.",
+      "value_bn": "পরীক্ষা-নিরীক্ষা, কম্পিউটার অনুশীলন ও দলগত কাজ।",
+      "default_image": null,
+      "sort_order": 290
+    },
+    {
+      "key": "method4Title",
+      "type": "text",
+      "group": "Method 4",
+      "label": "Title",
+      "value": "Extra support",
+      "value_bn": "বাড়তি সহায়তা",
+      "default_image": null,
+      "sort_order": 300
+    },
+    {
+      "key": "method4Text",
+      "type": "text",
+      "group": "Method 4",
+      "label": "Text",
+      "value": "Teachers help students who need more time.",
+      "value_bn": "যাদের বেশি সময় দরকার, শিক্ষকেরা তাদের সাহায্য করেন।",
+      "default_image": null,
+      "sort_order": 310
+    },
+    {
+      "key": "examsTitle",
+      "type": "text",
+      "group": "Exams",
+      "label": "Title",
+      "value": "Examination system",
+      "value_bn": "পরীক্ষা পদ্ধতি",
+      "default_image": null,
+      "sort_order": 320
+    },
+    {
+      "key": "examsText",
+      "type": "text",
+      "group": "Exams",
+      "label": "Text",
+      "value": "Progress is measured throughout the year, not only at the end.",
+      "value_bn": "অগ্রগতি শুধু বছরের শেষে নয়, সারা বছর ধরে যাচাই করা হয়।",
+      "default_image": null,
+      "sort_order": 330
+    },
+    {
+      "key": "exam1",
+      "type": "text",
+      "group": "Exam 1",
+      "label": "Text",
+      "value": "Class tests and assignments during each term",
+      "value_bn": "প্রতি সেমিস্টারে শ্রেণি পরীক্ষা ও অ্যাসাইনমেন্ট",
+      "default_image": null,
+      "sort_order": 340
+    },
+    {
+      "key": "exam2",
+      "type": "text",
+      "group": "Exam 2",
+      "label": "Text",
+      "value": "Term examinations, with marks and grades published to students and parents",
+      "value_bn": "সেমিস্টার পরীক্ষা, নম্বর ও গ্রেড শিক্ষার্থী ও অভিভাবকদের জন্য প্রকাশ",
+      "default_image": null,
+      "sort_order": 350
+    },
+    {
+      "key": "exam3",
+      "type": "text",
+      "group": "Exam 3",
+      "label": "Text",
+      "value": "Annual examination and promotion to the next class",
+      "value_bn": "বার্ষিক পরীক্ষা ও পরবর্তী শ্রেণিতে উত্তীর্ণ",
+      "default_image": null,
+      "sort_order": 360
+    },
+    {
+      "key": "exam4",
+      "type": "text",
+      "group": "Exam 4",
+      "label": "Text",
+      "value": "SSC and HSC board examinations for Classes 10 and 12",
+      "value_bn": "দশম ও দ্বাদশ শ্রেণির জন্য এসএসসি ও এইচএসসি বোর্ড পরীক্ষা",
+      "default_image": null,
+      "sort_order": 370
+    },
+    {
+      "key": "calendarTitle",
+      "type": "text",
+      "group": "Calendar",
+      "label": "Title",
+      "value": "Academic calendar",
+      "value_bn": "একাডেমিক ক্যালেন্ডার",
+      "default_image": null,
+      "sort_order": 380
+    },
+    {
+      "key": "calendarText",
+      "type": "textarea",
+      "group": "Calendar",
+      "label": "Text",
+      "value": "Term dates, holidays, examinations and school events are published as they are confirmed.",
+      "value_bn": "সেমিস্টারের তারিখ, ছুটি, পরীক্ষা ও বিদ্যালয়ের অনুষ্ঠান নিশ্চিত হলেই প্রকাশ করা হয়।",
+      "default_image": null,
+      "sort_order": 390
+    },
+    {
+      "key": "calendarCta",
+      "type": "text",
+      "group": "Calendar",
+      "label": "Link text",
+      "value": "See events",
+      "value_bn": "অনুষ্ঠানসমূহ দেখুন",
+      "default_image": null,
+      "sort_order": 400
+    },
+    {
+      "key": "ctaTitle",
+      "type": "text",
+      "group": "Call to action",
+      "label": "Title",
+      "value": "Ready to join us?",
+      "value_bn": "আমাদের সঙ্গে যুক্ত হতে চান?",
+      "default_image": null,
+      "sort_order": 410
+    },
+    {
+      "key": "ctaText",
+      "type": "text",
+      "group": "Call to action",
+      "label": "Text",
+      "value": "Read how admission works and apply online when a circular is open.",
+      "value_bn": "ভর্তির নিয়ম জানুন এবং বিজ্ঞপ্তি চালু থাকলে অনলাইনে আবেদন করুন।",
+      "default_image": null,
+      "sort_order": 420
+    },
+    {
+      "key": "ctaButton",
+      "type": "text",
+      "group": "Call to action",
+      "label": "Button text",
+      "value": "Admission information",
+      "value_bn": "ভর্তি তথ্য",
+      "default_image": null,
+      "sort_order": 430
+    }
+  ]
+}

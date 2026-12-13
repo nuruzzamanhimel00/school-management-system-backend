@@ -1,0 +1,13 @@
+{
+  "slug": "contact",
+  "path": "/contact",
+  "sort_order": 30,
+  "is_locked": false,
+  "title": "Contact",
+  "title_bn": null,
+  "meta_title": null,
+  "meta_description": null,
+  "default_banner": null,
+  "legacy_section": null,
+  "contents": []
+}

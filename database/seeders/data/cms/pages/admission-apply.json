@@ -1,0 +1,26 @@
+{
+  "slug": "admission-apply",
+  "path": "/admission/apply",
+  "sort_order": 80,
+  "is_locked": false,
+  "title": "Online admission application",
+  "title_bn": "অনলাইন ভর্তি আবেদন",
+  "meta_title": null,
+  "meta_title_bn": null,
+  "meta_description": null,
+  "meta_description_bn": null,
+  "default_banner": "learners",
+  "legacy_section": null,
+  "contents": [
+    {
+      "key": "intro",
+      "type": "text",
+      "group": "Banner",
+      "label": "Intro text",
+      "value": "Fill in the form carefully. The office reviews every application.",
+      "value_bn": "ফর্মটি সতর্কভাবে পূরণ করুন। অফিস প্রতিটি আবেদন যাচাই করে।",
+      "default_image": null,
+      "sort_order": 10
+    }
+  ]
+}

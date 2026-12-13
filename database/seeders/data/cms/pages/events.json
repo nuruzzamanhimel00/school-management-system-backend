@@ -1,0 +1,13 @@
+{
+  "slug": "events",
+  "path": "/events",
+  "sort_order": 110,
+  "is_locked": false,
+  "title": "Events",
+  "title_bn": "অনুষ্ঠান",
+  "meta_title": null,
+  "meta_description": null,
+  "default_banner": "cultural",
+  "legacy_section": null,
+  "contents": []
+}

@@ -1,0 +1,13 @@
+{
+  "slug": "news",
+  "path": "/news",
+  "sort_order": 100,
+  "is_locked": false,
+  "title": "News",
+  "title_bn": "সংবাদ",
+  "meta_title": null,
+  "meta_description": null,
+  "default_banner": "students-group",
+  "legacy_section": null,
+  "contents": []
+}

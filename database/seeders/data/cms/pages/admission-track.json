@@ -1,0 +1,26 @@
+{
+  "slug": "admission-track",
+  "path": "/admission/track",
+  "sort_order": 90,
+  "is_locked": false,
+  "title": "Track your application",
+  "title_bn": "আবেদনের অবস্থা",
+  "meta_title": null,
+  "meta_title_bn": null,
+  "meta_description": null,
+  "meta_description_bn": null,
+  "default_banner": "learners",
+  "legacy_section": null,
+  "contents": [
+    {
+      "key": "intro",
+      "type": "text",
+      "group": "Banner",
+      "label": "Intro text",
+      "value": "Enter the application number and tracking code you received after applying.",
+      "value_bn": "আবেদনের পর পাওয়া আবেদন নম্বর ও ট্র্যাকিং কোড লিখুন।",
+      "default_image": null,
+      "sort_order": 10
+    }
+  ]
+}

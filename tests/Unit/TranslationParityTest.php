@@ -25,13 +25,13 @@ it('has every English key in Bangla', function (string $file) {
     $bn = flattenLangKeys(require base_path("lang/bn/$file.php"));
 
     expect(array_values(array_diff($en, $bn)))->toBe([]);
-})->with(['messages', 'auth', 'passwords', 'pagination', 'mail']);
+})->with(['messages', 'auth', 'passwords', 'pagination', 'mail', 'cms']);
 
 it('has no empty Bangla messages', function (string $file) {
     $bn = require base_path("lang/bn/$file.php");
 
     array_walk_recursive($bn, fn ($value) => expect(trim((string) $value))->not->toBe(''));
-})->with(['messages', 'auth', 'passwords', 'pagination', 'validation', 'mail']);
+})->with(['messages', 'auth', 'passwords', 'pagination', 'validation', 'mail', 'cms']);
 
 it('keeps the :placeholders of the English text in Bangla', function () {
     $en = require base_path('lang/en/messages.php');

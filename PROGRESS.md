@@ -31,6 +31,16 @@ PHP 8.3 (local 8.3.10) · Laravel 13.46.0 · Laravel Sanctum 4 (Bearer tokens) �
 
 None. All eight batches are built and committed locally. See `docs/final-report.md`.
 
+### Page & Nav CMS (built, not committed) ✅
+
+| Item | Status | Notes |
+|---|---|---|
+| Tables | ✅ | `cms_pages`, `cms_page_contents`, `cms_menu_items` (`2026_12_16_100000_create_cms_tables`); models `CmsPage`, `CmsPageContent` (pictures via `HasImage`), `CmsMenuItem`; enums `CmsContentType`, `CmsMenuLocation`; `config/cms.php` (fixed page slugs, `defaults_path`) |
+| Default data | ✅ | `database/seeders/data/cms/pages/<slug>.json` + `menus.json`, read and validated by `CmsDefaultsLoader` (a malformed file stops with a message naming it); `CmsSeedService` (idempotent, first-run import of the old website sections), `CmsDefaultsSeeder` (in `DatabaseSeeder`), `CmsResetService` |
+| API | ✅ | `routes/api/cms.php` (admin pages, menus, reset), `public/cms`; services `CmsPageService`, `CmsMenuService`, `CmsPublicService`; docs `api-spec.md` §3F.11 |
+| Permissions | ✅ | `cms.pages.{read,update,reset}`, `cms.nav.{read,update}`, no role default. Existing databases: `migrate`, `db:seed --class=PermissionSeeder`, `db:seed --class=CmsDefaultsSeeder` |
+| Tests | ✅ | `tests/Feature/Cms/CmsTest.php` (fixtures in `tests/Fixtures/cms`, plus one test that seeds the real default files) |
+
 ### B8 (built, committed locally) ✅
 
 | Item | Status | Notes |
@@ -153,6 +163,7 @@ Deliberately deferred: tables are added by the batch that first needs them (`num
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-16 | **Page & Nav CMS:** fixed pages, contents and menus editable from the panel, public `GET public/cms`, reset action; permissions `cms.*`; `CmsDefaultsSeeder`. | `app/**/Cms*`, `config/cms.php`, `database/**`, `routes/api/cms.php`, `tests/Feature/Cms` |
 | 2026-12-10 | Settings time zone, currency, working/weekend days and period length take effect (`school` in the session and public site); pictures and documents moved to `spatie/laravel-medialibrary` with data migrations. | `app/**`, `config/**`, `database/migrations/**`, `tests/**`, `docs/**` |
 | 2026-12-10 | **B8:** security hardening (`TRUSTED_PROXIES`, limits, security headers, password-change guard), SMTP settings applied to outgoing mail, exam schedule e-mail, dashboard cards, `teacher/students`, deployment guide, README, final report. 31 more tests (406 total). | `app/**`, `config/**`, `routes/**`, `database/seeders/**`, `lang/**`, `tests/**`, `docs/**` |
 | 2026-12-10 | **B7 built:** online exams and live classes, 14 reports and 17 PDFs (`mpdf/mpdf`, `maatwebsite/excel`), website management and public API; permissions `online_exams.*`, `reports.*`, `website.*`; demo seeders; certificate wording fixed; 39 more tests (375 total); `docs/api-spec.md` §3F. | `app/**`, `database/**`, `routes/**`, `resources/{fonts,views/pdf}/**`, `config/**`, `lang/**`, `composer.*`, `tests/**`, `docs/**` |

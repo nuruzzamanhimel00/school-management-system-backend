@@ -1,0 +1,13 @@
+{
+  "slug": "gallery",
+  "path": "/gallery",
+  "sort_order": 120,
+  "is_locked": false,
+  "title": "Gallery",
+  "title_bn": "গ্যালারি",
+  "meta_title": null,
+  "meta_description": null,
+  "default_banner": "art-class",
+  "legacy_section": null,
+  "contents": []
+}

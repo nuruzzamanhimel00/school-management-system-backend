@@ -1,0 +1,604 @@
+{
+  "slug": "home",
+  "path": "",
+  "sort_order": 10,
+  "is_locked": true,
+  "title": "Home",
+  "title_bn": "হোম",
+  "meta_title": null,
+  "meta_description": null,
+  "default_banner": null,
+  "legacy_section": "home_hero",
+  "contents": [
+    {
+      "key": "body",
+      "type": "textarea",
+      "group": "Page text",
+      "label": "Hero text",
+      "value": null,
+      "value_bn": null,
+      "default_image": null,
+      "sort_order": 10
+    },
+    {
+      "key": "body_image",
+      "type": "image",
+      "group": "Page text",
+      "label": "Hero picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "hero-campus",
+      "sort_order": 20
+    },
+    {
+      "key": "about_image",
+      "type": "image",
+      "group": "About section",
+      "label": "About picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "students-group",
+      "sort_order": 30
+    },
+    {
+      "key": "programmesEyebrow",
+      "type": "text",
+      "group": "Programmes section",
+      "label": "Programmes small heading",
+      "value": "Academics",
+      "value_bn": "একাডেমিক",
+      "default_image": null,
+      "sort_order": 40
+    },
+    {
+      "key": "programmesTitle",
+      "type": "text",
+      "group": "Programmes section",
+      "label": "Programmes title",
+      "value": "From Class 1 to Class 12",
+      "value_bn": "প্রথম থেকে দ্বাদশ শ্রেণি",
+      "default_image": null,
+      "sort_order": 50
+    },
+    {
+      "key": "programmesText",
+      "type": "text",
+      "group": "Programmes section",
+      "label": "Programmes intro text",
+      "value": "Four stages, one national curriculum, and guidance for every student.",
+      "value_bn": "চারটি ধাপ, একটি জাতীয় শিক্ষাক্রম, আর প্রতিটি শিক্ষার্থীর জন্য দিকনির্দেশনা।",
+      "default_image": null,
+      "sort_order": 60
+    },
+    {
+      "key": "programmesMore",
+      "type": "text",
+      "group": "Programmes section",
+      "label": "Programmes link text",
+      "value": "Explore academics",
+      "value_bn": "একাডেমিক দেখুন",
+      "default_image": null,
+      "sort_order": 70
+    },
+    {
+      "key": "programmes.primaryGrades",
+      "type": "text",
+      "group": "Programmes section",
+      "label": "Primary stage classes",
+      "value": "Classes 1 to 5",
+      "value_bn": "প্রথম থেকে পঞ্চম শ্রেণি",
+      "default_image": null,
+      "sort_order": 80
+    },
+    {
+      "key": "programmes.primaryTitle",
+      "type": "text",
+      "group": "Programmes section",
+      "label": "Primary stage title",
+      "value": "Primary",
+      "value_bn": "প্রাথমিক",
+      "default_image": null,
+      "sort_order": 90
+    },
+    {
+      "key": "programmes.primaryText",
+      "type": "textarea",
+      "group": "Programmes section",
+      "label": "Primary stage text",
+      "value": "Reading, writing, arithmetic, Bangla and English, with a first introduction to science and social studies.",
+      "value_bn": "পড়া, লেখা, গণিত, বাংলা ও ইংরেজি, সঙ্গে বিজ্ঞান ও সমাজের প্রাথমিক পরিচয়।",
+      "default_image": null,
+      "sort_order": 100
+    },
+    {
+      "key": "programmes.juniorGrades",
+      "type": "text",
+      "group": "Programmes section",
+      "label": "Junior stage classes",
+      "value": "Classes 6 to 8",
+      "value_bn": "ষষ্ঠ থেকে অষ্টম শ্রেণি",
+      "default_image": null,
+      "sort_order": 110
+    },
+    {
+      "key": "programmes.juniorTitle",
+      "type": "text",
+      "group": "Programmes section",
+      "label": "Junior stage title",
+      "value": "Junior",
+      "value_bn": "নিম্ন মাধ্যমিক",
+      "default_image": null,
+      "sort_order": 120
+    },
+    {
+      "key": "programmes.juniorText",
+      "type": "textarea",
+      "group": "Programmes section",
+      "label": "Junior stage text",
+      "value": "Broader subjects including mathematics, general science, ICT and religion, with regular class tests.",
+      "value_bn": "গণিত, সাধারণ বিজ্ঞান, তথ্য ও যোগাযোগ প্রযুক্তি ও ধর্মসহ আরও বিষয়, নিয়মিত শ্রেণি পরীক্ষাসহ।",
+      "default_image": null,
+      "sort_order": 130
+    },
+    {
+      "key": "programmes.secondaryGrades",
+      "type": "text",
+      "group": "Programmes section",
+      "label": "Secondary stage classes",
+      "value": "Classes 9 to 10",
+      "value_bn": "নবম ও দশম শ্রেণি",
+      "default_image": null,
+      "sort_order": 140
+    },
+    {
+      "key": "programmes.secondaryTitle",
+      "type": "text",
+      "group": "Programmes section",
+      "label": "Secondary stage title",
+      "value": "Secondary",
+      "value_bn": "মাধ্যমিক",
+      "default_image": null,
+      "sort_order": 150
+    },
+    {
+      "key": "programmes.secondaryText",
+      "type": "textarea",
+      "group": "Programmes section",
+      "label": "Secondary stage text",
+      "value": "Science, Humanities or Business Studies groups, leading to the Secondary School Certificate (SSC) examination.",
+      "value_bn": "বিজ্ঞান, মানবিক বা ব্যবসায় শিক্ষা বিভাগ, যা মাধ্যমিক স্কুল সার্টিফিকেট (এসএসসি) পরীক্ষায় নিয়ে যায়।",
+      "default_image": null,
+      "sort_order": 160
+    },
+    {
+      "key": "programmes.higherGrades",
+      "type": "text",
+      "group": "Programmes section",
+      "label": "Higher stage classes",
+      "value": "Classes 11 to 12",
+      "value_bn": "একাদশ ও দ্বাদশ শ্রেণি",
+      "default_image": null,
+      "sort_order": 170
+    },
+    {
+      "key": "programmes.higherTitle",
+      "type": "text",
+      "group": "Programmes section",
+      "label": "Higher stage title",
+      "value": "Higher Secondary",
+      "value_bn": "উচ্চ মাধ্যমিক",
+      "default_image": null,
+      "sort_order": 180
+    },
+    {
+      "key": "programmes.higherText",
+      "type": "textarea",
+      "group": "Programmes section",
+      "label": "Higher stage text",
+      "value": "College-level groups leading to the Higher Secondary Certificate (HSC) examination.",
+      "value_bn": "কলেজ স্তরের বিভাগ, যা উচ্চ মাধ্যমিক সার্টিফিকেট (এইচএসসি) পরীক্ষায় নিয়ে যায়।",
+      "default_image": null,
+      "sort_order": 190
+    },
+    {
+      "key": "facilitiesEyebrow",
+      "type": "text",
+      "group": "Facilities section",
+      "label": "Facilities small heading",
+      "value": "Campus life",
+      "value_bn": "ক্যাম্পাস জীবন",
+      "default_image": null,
+      "sort_order": 200
+    },
+    {
+      "key": "facilitiesTitle",
+      "type": "text",
+      "group": "Facilities section",
+      "label": "Facilities title",
+      "value": "Spaces for learning and play",
+      "value_bn": "শেখা ও খেলার জায়গা",
+      "default_image": null,
+      "sort_order": 210
+    },
+    {
+      "key": "facilitiesText",
+      "type": "textarea",
+      "group": "Facilities section",
+      "label": "Facilities intro text",
+      "value": "Classrooms, a library, laboratories and a playground, all within one safe campus.",
+      "value_bn": "একটি নিরাপদ ক্যাম্পাসেই শ্রেণিকক্ষ, লাইব্রেরি, ল্যাবরেটরি ও খেলার মাঠ।",
+      "default_image": null,
+      "sort_order": 220
+    },
+    {
+      "key": "facilitiesMore",
+      "type": "text",
+      "group": "Facilities section",
+      "label": "Facilities link text",
+      "value": "All facilities",
+      "value_bn": "সব সুযোগ-সুবিধা",
+      "default_image": null,
+      "sort_order": 230
+    },
+    {
+      "key": "facilities.classroomsTitle",
+      "type": "text",
+      "group": "Facilities section",
+      "label": "Classrooms title",
+      "value": "Modern classrooms",
+      "value_bn": "আধুনিক শ্রেণিকক্ষ",
+      "default_image": null,
+      "sort_order": 240
+    },
+    {
+      "key": "facilities.classroomsText",
+      "type": "text",
+      "group": "Facilities section",
+      "label": "Classrooms text",
+      "value": "Bright, ventilated rooms with desks, boards and lighting for every student.",
+      "value_bn": "প্রতিটি শিক্ষার্থীর জন্য ডেস্ক, বোর্ড ও আলোসহ আলো-বাতাসপূর্ণ কক্ষ।",
+      "default_image": null,
+      "sort_order": 250
+    },
+    {
+      "key": "facilities.classroom_image",
+      "type": "image",
+      "group": "Facilities section",
+      "label": "Classrooms picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "classroom",
+      "sort_order": 260
+    },
+    {
+      "key": "facilities.libraryTitle",
+      "type": "text",
+      "group": "Facilities section",
+      "label": "Library title",
+      "value": "Library",
+      "value_bn": "লাইব্রেরি",
+      "default_image": null,
+      "sort_order": 270
+    },
+    {
+      "key": "facilities.libraryText",
+      "type": "textarea",
+      "group": "Facilities section",
+      "label": "Library text",
+      "value": "A quiet reading space with textbooks, story books and reference books for all classes.",
+      "value_bn": "সব শ্রেণির জন্য পাঠ্যবই, গল্পের বই ও রেফারেন্স বইসহ একটি শান্ত পাঠকক্ষ।",
+      "default_image": null,
+      "sort_order": 280
+    },
+    {
+      "key": "facilities.library_image",
+      "type": "image",
+      "group": "Facilities section",
+      "label": "Library picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "library",
+      "sort_order": 290
+    },
+    {
+      "key": "facilities.scienceTitle",
+      "type": "text",
+      "group": "Facilities section",
+      "label": "Science lab title",
+      "value": "Science laboratory",
+      "value_bn": "বিজ্ঞানাগার",
+      "default_image": null,
+      "sort_order": 300
+    },
+    {
+      "key": "facilities.scienceText",
+      "type": "text",
+      "group": "Facilities section",
+      "label": "Science lab text",
+      "value": "Basic physics, chemistry and biology equipment, so students learn by doing.",
+      "value_bn": "পদার্থ, রসায়ন ও জীববিজ্ঞানের প্রাথমিক যন্ত্রপাতি, যাতে শিক্ষার্থীরা হাতেকলমে শেখে।",
+      "default_image": null,
+      "sort_order": 310
+    },
+    {
+      "key": "facilities.science_image",
+      "type": "image",
+      "group": "Facilities section",
+      "label": "Science lab picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "science-lab",
+      "sort_order": 320
+    },
+    {
+      "key": "facilities.sportsTitle",
+      "type": "text",
+      "group": "Facilities section",
+      "label": "Sports title",
+      "value": "Sports and playground",
+      "value_bn": "খেলাধুলা ও খেলার মাঠ",
+      "default_image": null,
+      "sort_order": 330
+    },
+    {
+      "key": "facilities.sportsText",
+      "type": "text",
+      "group": "Facilities section",
+      "label": "Sports text",
+      "value": "Open space for football, cricket, athletics and the annual sports day.",
+      "value_bn": "ফুটবল, ক্রিকেট, অ্যাথলেটিকস ও বার্ষিক ক্রীড়া দিবসের জন্য খোলা মাঠ।",
+      "default_image": null,
+      "sort_order": 340
+    },
+    {
+      "key": "facilities.sports_image",
+      "type": "image",
+      "group": "Facilities section",
+      "label": "Sports picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "sports",
+      "sort_order": 350
+    },
+    {
+      "key": "why.eyebrow",
+      "type": "text",
+      "group": "Why us section",
+      "label": "Small heading",
+      "value": "Why us",
+      "value_bn": "কেন আমরা",
+      "default_image": null,
+      "sort_order": 360
+    },
+    {
+      "key": "why.title",
+      "type": "text",
+      "group": "Why us section",
+      "label": "Section title",
+      "value": "Why families choose us",
+      "value_bn": "কেন অভিভাবকরা আমাদের বেছে নেন",
+      "default_image": null,
+      "sort_order": 370
+    },
+    {
+      "key": "why.i1.title",
+      "type": "text",
+      "group": "Why us section",
+      "label": "Reason 1 title",
+      "value": "Dedicated teachers",
+      "value_bn": "নিবেদিতপ্রাণ শিক্ষক",
+      "default_image": null,
+      "sort_order": 380
+    },
+    {
+      "key": "why.i1.text",
+      "type": "text",
+      "group": "Why us section",
+      "label": "Reason 1 text",
+      "value": "Qualified, caring teachers who know every student by name.",
+      "value_bn": "যোগ্য ও যত্নশীল শিক্ষক, যাঁরা প্রতিটি শিক্ষার্থীকে নাম ধরে চেনেন।",
+      "default_image": null,
+      "sort_order": 390
+    },
+    {
+      "key": "why.i2.title",
+      "type": "text",
+      "group": "Why us section",
+      "label": "Reason 2 title",
+      "value": "A safe, supportive campus",
+      "value_bn": "নিরাপদ ও সহায়ক পরিবেশ",
+      "default_image": null,
+      "sort_order": 400
+    },
+    {
+      "key": "why.i2.text",
+      "type": "text",
+      "group": "Why us section",
+      "label": "Reason 2 text",
+      "value": "A calm environment where children feel secure and ready to learn.",
+      "value_bn": "শান্ত পরিবেশ, যেখানে শিশুরা নিরাপদ বোধ করে এবং শিখতে প্রস্তুত থাকে।",
+      "default_image": null,
+      "sort_order": 410
+    },
+    {
+      "key": "why.i3.title",
+      "type": "text",
+      "group": "Why us section",
+      "label": "Reason 3 title",
+      "value": "Balanced education",
+      "value_bn": "সুষম শিক্ষা",
+      "default_image": null,
+      "sort_order": 420
+    },
+    {
+      "key": "why.i3.text",
+      "type": "text",
+      "group": "Why us section",
+      "label": "Reason 3 text",
+      "value": "Academics, sports and cultural activities together, all year round.",
+      "value_bn": "পড়াশোনার পাশাপাশি খেলাধুলা ও সাংস্কৃতিক কার্যক্রম সারা বছর।",
+      "default_image": null,
+      "sort_order": 430
+    },
+    {
+      "key": "why.i4.title",
+      "type": "text",
+      "group": "Why us section",
+      "label": "Reason 4 title",
+      "value": "Open communication",
+      "value_bn": "খোলামেলা যোগাযোগ",
+      "default_image": null,
+      "sort_order": 440
+    },
+    {
+      "key": "why.i4.text",
+      "type": "text",
+      "group": "Why us section",
+      "label": "Reason 4 text",
+      "value": "Notices, results and meetings keep parents informed at every step.",
+      "value_bn": "নোটিশ, ফলাফল ও সভার মাধ্যমে অভিভাবকরা প্রতিটি ধাপে অবগত থাকেন।",
+      "default_image": null,
+      "sort_order": 450
+    },
+    {
+      "key": "testimonials.eyebrow",
+      "type": "text",
+      "group": "Testimonials section",
+      "label": "Small heading",
+      "value": "Community",
+      "value_bn": "সম্প্রদায়",
+      "default_image": null,
+      "sort_order": 460
+    },
+    {
+      "key": "testimonials.title",
+      "type": "text",
+      "group": "Testimonials section",
+      "label": "Section title",
+      "value": "What our community says",
+      "value_bn": "আমাদের পরিবার কী বলে",
+      "default_image": null,
+      "sort_order": 470
+    },
+    {
+      "key": "testimonials.i1.quote",
+      "type": "textarea",
+      "group": "Testimonials section",
+      "label": "Testimonial 1 quote",
+      "value": "The teachers are approachable and my child looks forward to school every morning.",
+      "value_bn": "শিক্ষকরা সহজে কথা বলার মতো, আর আমার সন্তান প্রতিদিন সকালে স্কুলে যাওয়ার অপেক্ষায় থাকে।",
+      "default_image": null,
+      "sort_order": 480
+    },
+    {
+      "key": "testimonials.i1.name",
+      "type": "text",
+      "group": "Testimonials section",
+      "label": "Testimonial 1 name",
+      "value": "A parent",
+      "value_bn": "একজন অভিভাবক",
+      "default_image": null,
+      "sort_order": 490
+    },
+    {
+      "key": "testimonials.i1.role",
+      "type": "text",
+      "group": "Testimonials section",
+      "label": "Testimonial 1 role",
+      "value": "Parent",
+      "value_bn": "অভিভাবক",
+      "default_image": null,
+      "sort_order": 500
+    },
+    {
+      "key": "testimonials.i2.quote",
+      "type": "textarea",
+      "group": "Testimonials section",
+      "label": "Testimonial 2 quote",
+      "value": "Clear notices and regular results make it easy to follow my daughter's progress.",
+      "value_bn": "স্পষ্ট নোটিশ ও নিয়মিত ফলাফলের কারণে মেয়ের অগ্রগতি অনুসরণ করা সহজ হয়।",
+      "default_image": null,
+      "sort_order": 510
+    },
+    {
+      "key": "testimonials.i2.name",
+      "type": "text",
+      "group": "Testimonials section",
+      "label": "Testimonial 2 name",
+      "value": "A guardian",
+      "value_bn": "একজন অভিভাবক",
+      "default_image": null,
+      "sort_order": 520
+    },
+    {
+      "key": "testimonials.i2.role",
+      "type": "text",
+      "group": "Testimonials section",
+      "label": "Testimonial 2 role",
+      "value": "Guardian",
+      "value_bn": "অভিভাবক",
+      "default_image": null,
+      "sort_order": 530
+    },
+    {
+      "key": "testimonials.i3.quote",
+      "type": "text",
+      "group": "Testimonials section",
+      "label": "Testimonial 3 quote",
+      "value": "The school gave me confidence and the habit of working hard. I am grateful.",
+      "value_bn": "বিদ্যালয় আমাকে আত্মবিশ্বাস ও পরিশ্রমের অভ্যাস দিয়েছে। আমি কৃতজ্ঞ।",
+      "default_image": null,
+      "sort_order": 540
+    },
+    {
+      "key": "testimonials.i3.name",
+      "type": "text",
+      "group": "Testimonials section",
+      "label": "Testimonial 3 name",
+      "value": "A former student",
+      "value_bn": "একজন সাবেক শিক্ষার্থী",
+      "default_image": null,
+      "sort_order": 550
+    },
+    {
+      "key": "testimonials.i3.role",
+      "type": "text",
+      "group": "Testimonials section",
+      "label": "Testimonial 3 role",
+      "value": "Alumnus",
+      "value_bn": "প্রাক্তন শিক্ষার্থী",
+      "default_image": null,
+      "sort_order": 560
+    },
+    {
+      "key": "cta.title",
+      "type": "text",
+      "group": "Closing call to action",
+      "label": "Title",
+      "value": "Visit us or get in touch",
+      "value_bn": "আমাদের সঙ্গে দেখা করুন বা যোগাযোগ করুন",
+      "default_image": null,
+      "sort_order": 570
+    },
+    {
+      "key": "cta.text",
+      "type": "text",
+      "group": "Closing call to action",
+      "label": "Text",
+      "value": "Questions about admission, classes or events? Our office is happy to help.",
+      "value_bn": "ভর্তি, ক্লাস বা অনুষ্ঠান নিয়ে প্রশ্ন আছে? আমাদের অফিস সাহায্য করতে প্রস্তুত।",
+      "default_image": null,
+      "sort_order": 580
+    },
+    {
+      "key": "cta.button",
+      "type": "text",
+      "group": "Closing call to action",
+      "label": "Button text",
+      "value": "Contact the school",
+      "value_bn": "বিদ্যালয়ে যোগাযোগ",
+      "default_image": null,
+      "sort_order": 590
+    }
+  ]
+}

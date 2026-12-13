@@ -14,6 +14,7 @@ it('guards every api/v1 route', function () {
         'api.v1.auth.reset-password' => 'throttle:password-reset',
         // The public website (docs/api-spec.md §3F.8): anonymous by design.
         'api.v1.public.site' => 'throttle:public',
+        'api.v1.public.cms' => 'throttle:public',
         'api.v1.public.teachers' => 'throttle:public',
         'api.v1.public.classes' => 'throttle:public',
         'api.v1.public.notices.index' => 'throttle:public',

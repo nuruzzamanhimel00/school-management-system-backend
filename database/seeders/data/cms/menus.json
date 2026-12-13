@@ -1,0 +1,327 @@
+{
+  "header": [
+    {
+      "key": "header.home",
+      "label": "Home",
+      "label_bn": "হোম",
+      "path": "",
+      "page_slug": "home",
+      "sort_order": 10,
+      "children": []
+    },
+    {
+      "key": "header.about",
+      "label": "About",
+      "label_bn": "আমাদের সম্পর্কে",
+      "path": null,
+      "page_slug": null,
+      "sort_order": 20,
+      "children": [
+        {
+          "key": "header.about.school",
+          "label": "About the school",
+          "label_bn": "বিদ্যালয় পরিচিতি",
+          "path": "/about",
+          "page_slug": "about",
+          "sort_order": 10,
+          "children": []
+        },
+        {
+          "key": "header.about.principal",
+          "label": "Principal's message",
+          "label_bn": "অধ্যক্ষের বাণী",
+          "path": "/principal-message",
+          "page_slug": "principal-message",
+          "sort_order": 20,
+          "children": []
+        },
+        {
+          "key": "header.about.facilities",
+          "label": "School facilities",
+          "label_bn": "বিদ্যালয়ের সুযোগ-সুবিধা",
+          "path": "/facilities",
+          "page_slug": "facilities",
+          "sort_order": 30,
+          "children": []
+        },
+        {
+          "key": "header.about.teachers",
+          "label": "Teachers",
+          "label_bn": "শিক্ষকবৃন্দ",
+          "path": "/teachers",
+          "page_slug": "teachers",
+          "sort_order": 40,
+          "children": []
+        }
+      ]
+    },
+    {
+      "key": "header.academics",
+      "label": "Academics",
+      "label_bn": "শিক্ষা কার্যক্রম",
+      "path": "/academics",
+      "page_slug": "academics",
+      "sort_order": 30,
+      "children": []
+    },
+    {
+      "key": "header.admission",
+      "label": "Admission",
+      "label_bn": "ভর্তি",
+      "path": null,
+      "page_slug": null,
+      "sort_order": 40,
+      "children": [
+        {
+          "key": "header.admission.info",
+          "label": "Admission",
+          "label_bn": "ভর্তি",
+          "path": "/admission",
+          "page_slug": "admission",
+          "sort_order": 10,
+          "children": []
+        },
+        {
+          "key": "header.admission.apply",
+          "label": "Apply online",
+          "label_bn": "অনলাইনে আবেদন",
+          "path": "/admission/apply",
+          "page_slug": "admission-apply",
+          "sort_order": 20,
+          "children": []
+        },
+        {
+          "key": "header.admission.track",
+          "label": "Track application",
+          "label_bn": "আবেদনের অবস্থা",
+          "path": "/admission/track",
+          "page_slug": "admission-track",
+          "sort_order": 30,
+          "children": []
+        }
+      ]
+    },
+    {
+      "key": "header.media",
+      "label": "Media",
+      "label_bn": "মিডিয়া",
+      "path": null,
+      "page_slug": null,
+      "sort_order": 50,
+      "children": [
+        {
+          "key": "header.media.news",
+          "label": "News",
+          "label_bn": "সংবাদ",
+          "path": "/news",
+          "page_slug": "news",
+          "sort_order": 10,
+          "children": []
+        },
+        {
+          "key": "header.media.events",
+          "label": "Events",
+          "label_bn": "অনুষ্ঠান",
+          "path": "/events",
+          "page_slug": "events",
+          "sort_order": 20,
+          "children": []
+        },
+        {
+          "key": "header.media.gallery",
+          "label": "Gallery",
+          "label_bn": "গ্যালারি",
+          "path": "/gallery",
+          "page_slug": "gallery",
+          "sort_order": 30,
+          "children": []
+        }
+      ]
+    },
+    {
+      "key": "header.notices",
+      "label": "Notices",
+      "label_bn": "নোটিশ",
+      "path": "/notices",
+      "page_slug": "notices",
+      "sort_order": 60,
+      "children": []
+    },
+    {
+      "key": "header.contact",
+      "label": "Contact",
+      "label_bn": "যোগাযোগ",
+      "path": "/contact",
+      "page_slug": "contact",
+      "sort_order": 70,
+      "children": []
+    }
+  ],
+  "footer": [
+    {
+      "key": "footer.quick",
+      "label": "Quick links",
+      "label_bn": "দ্রুত লিংক",
+      "path": null,
+      "page_slug": null,
+      "sort_order": 10,
+      "children": [
+        {
+          "key": "footer.quick.home",
+          "label": "Home",
+          "label_bn": "হোম",
+          "path": "",
+          "page_slug": "home",
+          "sort_order": 10,
+          "children": []
+        },
+        {
+          "key": "footer.quick.about",
+          "label": "About",
+          "label_bn": "আমাদের সম্পর্কে",
+          "path": "/about",
+          "page_slug": "about",
+          "sort_order": 20,
+          "children": []
+        },
+        {
+          "key": "footer.quick.principal",
+          "label": "Principal's message",
+          "label_bn": "অধ্যক্ষের বাণী",
+          "path": "/principal-message",
+          "page_slug": "principal-message",
+          "sort_order": 30,
+          "children": []
+        },
+        {
+          "key": "footer.quick.academics",
+          "label": "Academics",
+          "label_bn": "শিক্ষা কার্যক্রম",
+          "path": "/academics",
+          "page_slug": "academics",
+          "sort_order": 40,
+          "children": []
+        },
+        {
+          "key": "footer.quick.facilities",
+          "label": "School facilities",
+          "label_bn": "বিদ্যালয়ের সুযোগ-সুবিধা",
+          "path": "/facilities",
+          "page_slug": "facilities",
+          "sort_order": 50,
+          "children": []
+        },
+        {
+          "key": "footer.quick.teachers",
+          "label": "Teachers",
+          "label_bn": "শিক্ষকবৃন্দ",
+          "path": "/teachers",
+          "page_slug": "teachers",
+          "sort_order": 60,
+          "children": []
+        },
+        {
+          "key": "footer.quick.contact",
+          "label": "Contact",
+          "label_bn": "যোগাযোগ",
+          "path": "/contact",
+          "page_slug": "contact",
+          "sort_order": 70,
+          "children": []
+        }
+      ]
+    },
+    {
+      "key": "footer.admission",
+      "label": "Admission",
+      "label_bn": "ভর্তি",
+      "path": null,
+      "page_slug": null,
+      "sort_order": 20,
+      "children": [
+        {
+          "key": "footer.admission.info",
+          "label": "Admission",
+          "label_bn": "ভর্তি",
+          "path": "/admission",
+          "page_slug": "admission",
+          "sort_order": 10,
+          "children": []
+        },
+        {
+          "key": "footer.admission.apply",
+          "label": "Apply online",
+          "label_bn": "অনলাইনে আবেদন",
+          "path": "/admission/apply",
+          "page_slug": "admission-apply",
+          "sort_order": 20,
+          "children": []
+        },
+        {
+          "key": "footer.admission.track",
+          "label": "Track application",
+          "label_bn": "আবেদনের অবস্থা",
+          "path": "/admission/track",
+          "page_slug": "admission-track",
+          "sort_order": 30,
+          "children": []
+        },
+        {
+          "key": "footer.admission.login",
+          "label": "Sign in",
+          "label_bn": "সাইন ইন",
+          "path": "/login",
+          "page_slug": null,
+          "sort_order": 40,
+          "children": []
+        }
+      ]
+    },
+    {
+      "key": "footer.news",
+      "label": "News",
+      "label_bn": "সংবাদ",
+      "path": null,
+      "page_slug": null,
+      "sort_order": 30,
+      "children": [
+        {
+          "key": "footer.news.notices",
+          "label": "Notices",
+          "label_bn": "নোটিশ",
+          "path": "/notices",
+          "page_slug": "notices",
+          "sort_order": 10,
+          "children": []
+        },
+        {
+          "key": "footer.news.news",
+          "label": "News",
+          "label_bn": "সংবাদ",
+          "path": "/news",
+          "page_slug": "news",
+          "sort_order": 20,
+          "children": []
+        },
+        {
+          "key": "footer.news.events",
+          "label": "Events",
+          "label_bn": "অনুষ্ঠান",
+          "path": "/events",
+          "page_slug": "events",
+          "sort_order": 30,
+          "children": []
+        },
+        {
+          "key": "footer.news.gallery",
+          "label": "Gallery",
+          "label_bn": "গ্যালারি",
+          "path": "/gallery",
+          "page_slug": "gallery",
+          "sort_order": 40,
+          "children": []
+        }
+      ]
+    }
+  ]
+}

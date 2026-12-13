@@ -1,0 +1,196 @@
+{
+  "slug": "principal-message",
+  "path": "/principal-message",
+  "sort_order": 30,
+  "is_locked": false,
+  "title": "Principal's message",
+  "title_bn": "অধ্যক্ষের বাণী",
+  "meta_title": null,
+  "meta_title_bn": null,
+  "meta_description": null,
+  "meta_description_bn": null,
+  "default_banner": "campus-building",
+  "legacy_section": "principal_message",
+  "contents": [
+    {
+      "key": "body",
+      "type": "textarea",
+      "group": "Page text",
+      "label": "Page text",
+      "value": null,
+      "value_bn": null,
+      "default_image": null,
+      "sort_order": 1
+    },
+    {
+      "key": "body_image",
+      "type": "image",
+      "group": "Page text",
+      "label": "Portrait",
+      "value": null,
+      "value_bn": null,
+      "default_image": null,
+      "sort_order": 2
+    },
+    {
+      "key": "eyebrow",
+      "type": "text",
+      "group": "Message",
+      "label": "Eyebrow",
+      "value": "A message from the principal",
+      "value_bn": "অধ্যক্ষের বাণী",
+      "default_image": null,
+      "sort_order": 10
+    },
+    {
+      "key": "role",
+      "type": "text",
+      "group": "Principal",
+      "label": "Role",
+      "value": "Principal",
+      "value_bn": "অধ্যক্ষ",
+      "default_image": null,
+      "sort_order": 20
+    },
+    {
+      "key": "namePlaceholder",
+      "type": "text",
+      "group": "Principal",
+      "label": "Name",
+      "value": "Name of the Principal",
+      "value_bn": "অধ্যক্ষের নাম",
+      "default_image": null,
+      "sort_order": 30
+    },
+    {
+      "key": "photoNote",
+      "type": "textarea",
+      "group": "Principal",
+      "label": "Portrait note",
+      "value": "Placeholder portrait. The school office can upload the principal's photo under Website, Sections.",
+      "value_bn": "এটি একটি নমুনা ছবি। বিদ্যালয়ের অফিস ওয়েবসাইট, সেকশন থেকে অধ্যক্ষের ছবি আপলোড করতে পারে।",
+      "default_image": null,
+      "sort_order": 40
+    },
+    {
+      "key": "philosophyTitle",
+      "type": "text",
+      "group": "Philosophy",
+      "label": "Title",
+      "value": "Educational philosophy",
+      "value_bn": "শিক্ষাদর্শন",
+      "default_image": null,
+      "sort_order": 50
+    },
+    {
+      "key": "philosophyText",
+      "type": "textarea",
+      "group": "Philosophy",
+      "label": "Text",
+      "value": "Every child can learn when teaching is patient, standards are clear and effort is recognised. We aim for understanding, not memorising alone.",
+      "value_bn": "ধৈর্যের সঙ্গে পড়ালে, মান স্পষ্ট থাকলে এবং চেষ্টার স্বীকৃতি দিলে প্রতিটি শিশুই শিখতে পারে। আমরা শুধু মুখস্থ নয়, বুঝে শেখার দিকে জোর দিই।",
+      "default_image": null,
+      "sort_order": 60
+    },
+    {
+      "key": "goalsTitle",
+      "type": "text",
+      "group": "Goals",
+      "label": "Title",
+      "value": "Our goals",
+      "value_bn": "আমাদের লক্ষ্যসমূহ",
+      "default_image": null,
+      "sort_order": 70
+    },
+    {
+      "key": "goal1",
+      "type": "text",
+      "group": "Goal 1",
+      "label": "Text",
+      "value": "Strong results in every examination",
+      "value_bn": "প্রতিটি পরীক্ষায় ভালো ফল",
+      "default_image": null,
+      "sort_order": 80
+    },
+    {
+      "key": "goal2",
+      "type": "text",
+      "group": "Goal 2",
+      "label": "Text",
+      "value": "Safe, disciplined and happy classrooms",
+      "value_bn": "নিরাপদ, শৃঙ্খলাপূর্ণ ও আনন্দময় শ্রেণিকক্ষ",
+      "default_image": null,
+      "sort_order": 90
+    },
+    {
+      "key": "goal3",
+      "type": "text",
+      "group": "Goal 3",
+      "label": "Text",
+      "value": "Equal attention to studies, sport and character",
+      "value_bn": "পড়াশোনা, খেলাধুলা ও চরিত্র গঠনে সমান মনোযোগ",
+      "default_image": null,
+      "sort_order": 100
+    },
+    {
+      "key": "goal4",
+      "type": "text",
+      "group": "Goal 4",
+      "label": "Text",
+      "value": "Open communication with every family",
+      "value_bn": "প্রতিটি পরিবারের সঙ্গে খোলামেলা যোগাযোগ",
+      "default_image": null,
+      "sort_order": 110
+    },
+    {
+      "key": "studentsTitle",
+      "type": "text",
+      "group": "Students",
+      "label": "Title",
+      "value": "To our students",
+      "value_bn": "শিক্ষার্থীদের প্রতি",
+      "default_image": null,
+      "sort_order": 120
+    },
+    {
+      "key": "studentsText",
+      "type": "textarea",
+      "group": "Students",
+      "label": "Text",
+      "value": "Come to school on time, ask questions, read every day and be kind to others. Your effort today shapes your future.",
+      "value_bn": "সময়মতো স্কুলে এসো, প্রশ্ন করো, প্রতিদিন পড়ো এবং অন্যের প্রতি সদয় হও। আজকের চেষ্টাই তোমার ভবিষ্যৎ গড়ে তোলে।",
+      "default_image": null,
+      "sort_order": 130
+    },
+    {
+      "key": "parentsTitle",
+      "type": "text",
+      "group": "Parents",
+      "label": "Title",
+      "value": "To our parents",
+      "value_bn": "অভিভাবকদের প্রতি",
+      "default_image": null,
+      "sort_order": 140
+    },
+    {
+      "key": "parentsText",
+      "type": "textarea",
+      "group": "Parents",
+      "label": "Text",
+      "value": "You are our partners. Please check your child's attendance and homework, attend meetings, and contact the office whenever you have a concern.",
+      "value_bn": "আপনারা আমাদের অংশীদার। অনুগ্রহ করে সন্তানের উপস্থিতি ও বাড়ির কাজ দেখুন, সভায় অংশ নিন এবং কোনো উদ্বেগ থাকলে অফিসে যোগাযোগ করুন।",
+      "default_image": null,
+      "sort_order": 150
+    },
+    {
+      "key": "aboutCta",
+      "type": "text",
+      "group": "About link",
+      "label": "Link text",
+      "value": "About the school",
+      "value_bn": "বিদ্যালয় সম্পর্কে",
+      "default_image": null,
+      "sort_order": 160
+    }
+  ]
+}

@@ -1,0 +1,346 @@
+{
+  "slug": "admission",
+  "path": "/admission",
+  "sort_order": 70,
+  "is_locked": false,
+  "title": "Admission",
+  "title_bn": "ভর্তি",
+  "meta_title": null,
+  "meta_title_bn": null,
+  "meta_description": null,
+  "meta_description_bn": null,
+  "default_banner": "learners",
+  "legacy_section": "admission_info",
+  "contents": [
+    {
+      "key": "body",
+      "type": "textarea",
+      "group": "Page text",
+      "label": "Page text",
+      "value": null,
+      "value_bn": null,
+      "default_image": null,
+      "sort_order": 1
+    },
+    {
+      "key": "body_image",
+      "type": "image",
+      "group": "Page text",
+      "label": "Picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": null,
+      "sort_order": 2
+    },
+    {
+      "key": "intro",
+      "type": "text",
+      "group": "Banner",
+      "label": "Intro text",
+      "value": "Admission information, current circulars and online application.",
+      "value_bn": "ভর্তি তথ্য, চলমান বিজ্ঞপ্তি ও অনলাইন আবেদন।",
+      "default_image": null,
+      "sort_order": 10
+    },
+    {
+      "key": "stepsTitle",
+      "type": "text",
+      "group": "Steps",
+      "label": "Title",
+      "value": "How to apply",
+      "value_bn": "আবেদনের ধাপ",
+      "default_image": null,
+      "sort_order": 20
+    },
+    {
+      "key": "step1Title",
+      "type": "text",
+      "group": "Step 1",
+      "label": "Title",
+      "value": "Check the circular",
+      "value_bn": "বিজ্ঞপ্তি দেখুন",
+      "default_image": null,
+      "sort_order": 30
+    },
+    {
+      "key": "step1Text",
+      "type": "text",
+      "group": "Step 1",
+      "label": "Text",
+      "value": "See the open classes, seats and dates below.",
+      "value_bn": "নিচে চালু শ্রেণি, আসন ও তারিখ দেখুন।",
+      "default_image": null,
+      "sort_order": 40
+    },
+    {
+      "key": "step2Title",
+      "type": "text",
+      "group": "Step 2",
+      "label": "Title",
+      "value": "Apply online",
+      "value_bn": "অনলাইনে আবেদন",
+      "default_image": null,
+      "sort_order": 50
+    },
+    {
+      "key": "step2Text",
+      "type": "text",
+      "group": "Step 2",
+      "label": "Text",
+      "value": "Fill in the application form with the requested details.",
+      "value_bn": "চাওয়া তথ্যসহ আবেদন ফর্ম পূরণ করুন।",
+      "default_image": null,
+      "sort_order": 60
+    },
+    {
+      "key": "step3Title",
+      "type": "text",
+      "group": "Step 3",
+      "label": "Title",
+      "value": "Submit documents",
+      "value_bn": "কাগজপত্র জমা",
+      "default_image": null,
+      "sort_order": 70
+    },
+    {
+      "key": "step3Text",
+      "type": "text",
+      "group": "Step 3",
+      "label": "Text",
+      "value": "Bring the original documents to the school office when called.",
+      "value_bn": "ডাকা হলে মূল কাগজপত্র নিয়ে বিদ্যালয়ের অফিসে আসুন।",
+      "default_image": null,
+      "sort_order": 80
+    },
+    {
+      "key": "step4Title",
+      "type": "text",
+      "group": "Step 4",
+      "label": "Title",
+      "value": "Confirmation",
+      "value_bn": "নিশ্চিতকরণ",
+      "default_image": null,
+      "sort_order": 90
+    },
+    {
+      "key": "step4Text",
+      "type": "text",
+      "group": "Step 4",
+      "label": "Text",
+      "value": "Track your application online. The office confirms the result.",
+      "value_bn": "অনলাইনে আবেদনের অবস্থা দেখুন। অফিস ফলাফল নিশ্চিত করবে।",
+      "default_image": null,
+      "sort_order": 100
+    },
+    {
+      "key": "documentsTitle",
+      "type": "text",
+      "group": "Documents",
+      "label": "Title",
+      "value": "Documents to keep ready",
+      "value_bn": "যে কাগজপত্র প্রস্তুত রাখবেন",
+      "default_image": null,
+      "sort_order": 110
+    },
+    {
+      "key": "document1",
+      "type": "text",
+      "group": "Document 1",
+      "label": "Text",
+      "value": "Birth registration certificate",
+      "value_bn": "জন্ম নিবন্ধন সনদ",
+      "default_image": null,
+      "sort_order": 120
+    },
+    {
+      "key": "document2",
+      "type": "text",
+      "group": "Document 2",
+      "label": "Text",
+      "value": "Recent passport-size photograph",
+      "value_bn": "সাম্প্রতিক পাসপোর্ট সাইজ ছবি",
+      "default_image": null,
+      "sort_order": 130
+    },
+    {
+      "key": "document3",
+      "type": "text",
+      "group": "Document 3",
+      "label": "Text",
+      "value": "Previous school report card or transfer certificate",
+      "value_bn": "আগের স্কুলের রিপোর্ট কার্ড বা ছাড়পত্র",
+      "default_image": null,
+      "sort_order": 140
+    },
+    {
+      "key": "document4",
+      "type": "text",
+      "group": "Document 4",
+      "label": "Text",
+      "value": "Copy of a parent's or guardian's national ID card",
+      "value_bn": "অভিভাবকের জাতীয় পরিচয়পত্রের কপি",
+      "default_image": null,
+      "sort_order": 150
+    },
+    {
+      "key": "document5",
+      "type": "text",
+      "group": "Document 5",
+      "label": "Text",
+      "value": "Mobile number and e-mail address for updates",
+      "value_bn": "যোগাযোগের জন্য মোবাইল নম্বর ও ই-মেইল",
+      "default_image": null,
+      "sort_order": 160
+    },
+    {
+      "key": "documents_image",
+      "type": "image",
+      "group": "Documents",
+      "label": "Picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "students-girls",
+      "sort_order": 170
+    },
+    {
+      "key": "faqTitle",
+      "type": "text",
+      "group": "FAQ",
+      "label": "Title",
+      "value": "Frequently asked questions",
+      "value_bn": "সাধারণ জিজ্ঞাসা",
+      "default_image": null,
+      "sort_order": 180
+    },
+    {
+      "key": "faq1Q",
+      "type": "text",
+      "group": "FAQ 1",
+      "label": "Question",
+      "value": "Can I apply online?",
+      "value_bn": "আমি কি অনলাইনে আবেদন করতে পারি?",
+      "default_image": null,
+      "sort_order": 190
+    },
+    {
+      "key": "faq1A",
+      "type": "text",
+      "group": "FAQ 1",
+      "label": "Answer",
+      "value": "Yes. When a circular is open, choose Apply online and complete the form.",
+      "value_bn": "হ্যাঁ। বিজ্ঞপ্তি চালু থাকলে “অনলাইনে আবেদন” বেছে নিয়ে ফর্ম পূরণ করুন।",
+      "default_image": null,
+      "sort_order": 200
+    },
+    {
+      "key": "faq2Q",
+      "type": "text",
+      "group": "FAQ 2",
+      "label": "Question",
+      "value": "How do I check my application?",
+      "value_bn": "আবেদনের অবস্থা কীভাবে দেখব?",
+      "default_image": null,
+      "sort_order": 210
+    },
+    {
+      "key": "faq2A",
+      "type": "text",
+      "group": "FAQ 2",
+      "label": "Answer",
+      "value": "Use Track application and enter the reference number you received.",
+      "value_bn": "“আবেদন ট্র্যাক করুন” থেকে প্রাপ্ত রেফারেন্স নম্বর দিন।",
+      "default_image": null,
+      "sort_order": 220
+    },
+    {
+      "key": "faq3Q",
+      "type": "text",
+      "group": "FAQ 3",
+      "label": "Question",
+      "value": "Is there an admission test?",
+      "value_bn": "ভর্তি পরীক্ষা আছে কি?",
+      "default_image": null,
+      "sort_order": 230
+    },
+    {
+      "key": "faq3A",
+      "type": "textarea",
+      "group": "FAQ 3",
+      "label": "Answer",
+      "value": "The school may hold a short test or interview. Dates are shared with applicants.",
+      "value_bn": "বিদ্যালয় ছোট পরীক্ষা বা সাক্ষাৎকার নিতে পারে। তারিখ আবেদনকারীদের জানানো হয়।",
+      "default_image": null,
+      "sort_order": 240
+    },
+    {
+      "key": "faq4Q",
+      "type": "text",
+      "group": "FAQ 4",
+      "label": "Question",
+      "value": "What if no circular is open?",
+      "value_bn": "কোনো বিজ্ঞপ্তি চালু না থাকলে?",
+      "default_image": null,
+      "sort_order": 250
+    },
+    {
+      "key": "faq4A",
+      "type": "textarea",
+      "group": "FAQ 4",
+      "label": "Answer",
+      "value": "Circulars are published when seats are available. Check back soon or contact the office.",
+      "value_bn": "আসন থাকলে বিজ্ঞপ্তি প্রকাশ করা হয়। কিছুদিন পর আবার দেখুন বা অফিসে যোগাযোগ করুন।",
+      "default_image": null,
+      "sort_order": 260
+    },
+    {
+      "key": "faq5Q",
+      "type": "text",
+      "group": "FAQ 5",
+      "label": "Question",
+      "value": "Who can I ask for help?",
+      "value_bn": "সাহায্য কার কাছে চাইব?",
+      "default_image": null,
+      "sort_order": 270
+    },
+    {
+      "key": "faq5A",
+      "type": "text",
+      "group": "FAQ 5",
+      "label": "Answer",
+      "value": "Call or write to the school office from the Contact page.",
+      "value_bn": "যোগাযোগ পাতা থেকে বিদ্যালয়ের অফিসে ফোন বা বার্তা পাঠান।",
+      "default_image": null,
+      "sort_order": 280
+    },
+    {
+      "key": "ctaTitle",
+      "type": "text",
+      "group": "Call to action",
+      "label": "Title",
+      "value": "Questions about admission?",
+      "value_bn": "ভর্তি নিয়ে কোনো প্রশ্ন আছে?",
+      "default_image": null,
+      "sort_order": 290
+    },
+    {
+      "key": "ctaText",
+      "type": "text",
+      "group": "Call to action",
+      "label": "Text",
+      "value": "The school office is happy to help.",
+      "value_bn": "বিদ্যালয়ের অফিস সাহায্য করতে প্রস্তুত।",
+      "default_image": null,
+      "sort_order": 300
+    },
+    {
+      "key": "ctaButton",
+      "type": "text",
+      "group": "Call to action",
+      "label": "Button text",
+      "value": "Contact the office",
+      "value_bn": "অফিসে যোগাযোগ করুন",
+      "default_image": null,
+      "sort_order": 310
+    }
+  ]
+}

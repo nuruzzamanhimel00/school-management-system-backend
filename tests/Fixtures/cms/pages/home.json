@@ -1,0 +1,18 @@
+{
+  "slug": "home",
+  "path": "",
+  "sort_order": 10,
+  "is_locked": true,
+  "title": "Home",
+  "title_bn": "হোম",
+  "meta_title": null,
+  "meta_description": null,
+  "default_banner": null,
+  "legacy_section": "home_hero",
+  "contents": [
+    {"key": "hero_title", "type": "text", "group": "Hero", "label": "Hero title", "value": "Welcome", "value_bn": "স্বাগতম", "default_image": null, "sort_order": 10},
+    {"key": "body", "type": "textarea", "group": "Page text", "label": "Text", "value": null, "value_bn": null, "default_image": null, "sort_order": 20},
+    {"key": "body_image", "type": "image", "group": "Page text", "label": "Picture", "value": null, "value_bn": null, "default_image": null, "sort_order": 30},
+    {"key": "hero_image", "type": "image", "group": "Hero", "label": "Hero picture", "value": null, "value_bn": null, "default_image": "hero-campus", "sort_order": 40}
+  ]
+}

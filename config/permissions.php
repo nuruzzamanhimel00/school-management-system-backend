@@ -496,6 +496,23 @@ return [
         ],
     ],
 
+    'cms' => [
+        'label_en' => 'Page & Nav',
+        'label_bn' => 'পেজ ও নেভিগেশন',
+        'submodules' => [
+            'pages' => [
+                'label_en' => 'Website pages',
+                'label_bn' => 'ওয়েবসাইট পেজ',
+                'actions' => ['read', 'update', 'reset'],
+            ],
+            'nav' => [
+                'label_en' => 'Navigation',
+                'label_bn' => 'নেভিগেশন',
+                'actions' => ['read', 'update'],
+            ],
+        ],
+    ],
+
     /*
     | Human labels for the generic actions (named extras such as approve/publish are added per module).
     */
@@ -507,6 +524,7 @@ return [
         'verify' => ['en' => 'Verify', 'bn' => 'যাচাই'],
         'approve' => ['en' => 'Approve', 'bn' => 'অনুমোদন'],
         'publish' => ['en' => 'Publish', 'bn' => 'প্রকাশ'],
+        'reset' => ['en' => 'Reset', 'bn' => 'রিসেট'],
     ],
 
     /*

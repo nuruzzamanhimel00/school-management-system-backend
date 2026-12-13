@@ -1,0 +1,296 @@
+{
+  "slug": "facilities",
+  "path": "/facilities",
+  "sort_order": 40,
+  "is_locked": false,
+  "title": "School facilities",
+  "title_bn": "বিদ্যালয়ের সুযোগ-সুবিধা",
+  "meta_title": null,
+  "meta_title_bn": null,
+  "meta_description": null,
+  "meta_description_bn": null,
+  "default_banner": "library",
+  "legacy_section": null,
+  "contents": [
+    {
+      "key": "intro",
+      "type": "textarea",
+      "group": "Banner",
+      "label": "Intro text",
+      "value": "A safe, clean campus with the spaces students need to learn, practise and play.",
+      "value_bn": "নিরাপদ ও পরিচ্ছন্ন ক্যাম্পাস, যেখানে শেখা, অনুশীলন ও খেলার জন্য প্রয়োজনীয় জায়গা আছে।",
+      "default_image": null,
+      "sort_order": 10
+    },
+    {
+      "key": "classroomsTitle",
+      "type": "text",
+      "group": "Classrooms",
+      "label": "Title",
+      "value": "Modern classrooms",
+      "value_bn": "আধুনিক শ্রেণিকক্ষ",
+      "default_image": null,
+      "sort_order": 20
+    },
+    {
+      "key": "classroomsText",
+      "type": "text",
+      "group": "Classrooms",
+      "label": "Text",
+      "value": "Bright, ventilated rooms with desks, boards and lighting for every student.",
+      "value_bn": "প্রতিটি শিক্ষার্থীর জন্য ডেস্ক, বোর্ড ও আলোসহ আলো-বাতাসপূর্ণ কক্ষ।",
+      "default_image": null,
+      "sort_order": 30
+    },
+    {
+      "key": "classrooms_image",
+      "type": "image",
+      "group": "Classrooms",
+      "label": "Picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "classroom",
+      "sort_order": 40
+    },
+    {
+      "key": "libraryTitle",
+      "type": "text",
+      "group": "Library",
+      "label": "Title",
+      "value": "Library",
+      "value_bn": "লাইব্রেরি",
+      "default_image": null,
+      "sort_order": 50
+    },
+    {
+      "key": "libraryText",
+      "type": "textarea",
+      "group": "Library",
+      "label": "Text",
+      "value": "A quiet reading space with textbooks, story books and reference books for all classes.",
+      "value_bn": "সব শ্রেণির জন্য পাঠ্যবই, গল্পের বই ও রেফারেন্স বইসহ একটি শান্ত পাঠকক্ষ।",
+      "default_image": null,
+      "sort_order": 60
+    },
+    {
+      "key": "library_image",
+      "type": "image",
+      "group": "Library",
+      "label": "Picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "library",
+      "sort_order": 70
+    },
+    {
+      "key": "scienceTitle",
+      "type": "text",
+      "group": "Science",
+      "label": "Title",
+      "value": "Science laboratory",
+      "value_bn": "বিজ্ঞানাগার",
+      "default_image": null,
+      "sort_order": 80
+    },
+    {
+      "key": "scienceText",
+      "type": "textarea",
+      "group": "Science",
+      "label": "Text",
+      "value": "Basic physics, chemistry and biology equipment, so students learn by doing.",
+      "value_bn": "পদার্থ, রসায়ন ও জীববিজ্ঞানের প্রাথমিক যন্ত্রপাতি, যাতে শিক্ষার্থীরা হাতেকলমে শেখে।",
+      "default_image": null,
+      "sort_order": 90
+    },
+    {
+      "key": "science_image",
+      "type": "image",
+      "group": "Science",
+      "label": "Picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "science-lab",
+      "sort_order": 100
+    },
+    {
+      "key": "computerTitle",
+      "type": "text",
+      "group": "Computer",
+      "label": "Title",
+      "value": "Computer laboratory",
+      "value_bn": "কম্পিউটার ল্যাব",
+      "default_image": null,
+      "sort_order": 110
+    },
+    {
+      "key": "computerText",
+      "type": "text",
+      "group": "Computer",
+      "label": "Text",
+      "value": "Computers for ICT lessons and supervised practice.",
+      "value_bn": "তথ্য ও যোগাযোগ প্রযুক্তি ক্লাস ও তত্ত্বাবধানে অনুশীলনের জন্য কম্পিউটার।",
+      "default_image": null,
+      "sort_order": 120
+    },
+    {
+      "key": "computer_image",
+      "type": "image",
+      "group": "Computer",
+      "label": "Picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "computer-lab",
+      "sort_order": 130
+    },
+    {
+      "key": "sportsTitle",
+      "type": "text",
+      "group": "Sports",
+      "label": "Title",
+      "value": "Sports and playground",
+      "value_bn": "খেলাধুলা ও খেলার মাঠ",
+      "default_image": null,
+      "sort_order": 140
+    },
+    {
+      "key": "sportsText",
+      "type": "text",
+      "group": "Sports",
+      "label": "Text",
+      "value": "Open space for football, cricket, athletics and the annual sports day.",
+      "value_bn": "ফুটবল, ক্রিকেট, অ্যাথলেটিকস ও বার্ষিক ক্রীড়া দিবসের জন্য খোলা মাঠ।",
+      "default_image": null,
+      "sort_order": 150
+    },
+    {
+      "key": "sports_image",
+      "type": "image",
+      "group": "Sports",
+      "label": "Picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "sports",
+      "sort_order": 160
+    },
+    {
+      "key": "transportTitle",
+      "type": "text",
+      "group": "Transport",
+      "label": "Title",
+      "value": "Transportation",
+      "value_bn": "যাতায়াত",
+      "default_image": null,
+      "sort_order": 170
+    },
+    {
+      "key": "transportText",
+      "type": "textarea",
+      "group": "Transport",
+      "label": "Text",
+      "value": "Arrangements for students who travel from nearby areas. Ask the office about routes.",
+      "value_bn": "আশপাশের এলাকা থেকে আসা শিক্ষার্থীদের জন্য ব্যবস্থা। রুট জানতে অফিসে জিজ্ঞাসা করুন।",
+      "default_image": null,
+      "sort_order": 180
+    },
+    {
+      "key": "transport_image",
+      "type": "image",
+      "group": "Transport",
+      "label": "Picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "transport",
+      "sort_order": 190
+    },
+    {
+      "key": "safetyTitle",
+      "type": "text",
+      "group": "Safety",
+      "label": "Title",
+      "value": "Safety and security",
+      "value_bn": "নিরাপত্তা",
+      "default_image": null,
+      "sort_order": 200
+    },
+    {
+      "key": "safetyText",
+      "type": "textarea",
+      "group": "Safety",
+      "label": "Text",
+      "value": "A supervised gate, clean drinking water and first-aid support during school hours.",
+      "value_bn": "তত্ত্বাবধানে থাকা প্রবেশদ্বার, বিশুদ্ধ পানি এবং স্কুল চলাকালীন প্রাথমিক চিকিৎসা সহায়তা।",
+      "default_image": null,
+      "sort_order": 210
+    },
+    {
+      "key": "safety_image",
+      "type": "image",
+      "group": "Safety",
+      "label": "Picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "campus-building",
+      "sort_order": 220
+    },
+    {
+      "key": "activitiesTitle",
+      "type": "text",
+      "group": "Activities",
+      "label": "Title",
+      "value": "Co-curricular activities",
+      "value_bn": "সহশিক্ষা কার্যক্রম",
+      "default_image": null,
+      "sort_order": 230
+    },
+    {
+      "key": "activitiesText",
+      "type": "text",
+      "group": "Activities",
+      "label": "Text",
+      "value": "Art, music, debating, scouts and cultural programmes through the year.",
+      "value_bn": "সারা বছর চারুকলা, সংগীত, বিতর্ক, স্কাউট ও সাংস্কৃতিক অনুষ্ঠান।",
+      "default_image": null,
+      "sort_order": 240
+    },
+    {
+      "key": "activities_image",
+      "type": "image",
+      "group": "Activities",
+      "label": "Picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "art-class",
+      "sort_order": 250
+    },
+    {
+      "key": "ctaTitle",
+      "type": "text",
+      "group": "Call to action",
+      "label": "Title",
+      "value": "Visit our campus",
+      "value_bn": "আমাদের ক্যাম্পাস ঘুরে দেখুন",
+      "default_image": null,
+      "sort_order": 260
+    },
+    {
+      "key": "ctaText",
+      "type": "text",
+      "group": "Call to action",
+      "label": "Text",
+      "value": "Contact the office to arrange a visit and see the facilities in person.",
+      "value_bn": "সরাসরি সুযোগ-সুবিধা দেখতে অফিসে যোগাযোগ করে সময় ঠিক করুন।",
+      "default_image": null,
+      "sort_order": 270
+    },
+    {
+      "key": "ctaButton",
+      "type": "text",
+      "group": "Call to action",
+      "label": "Button text",
+      "value": "Contact us",
+      "value_bn": "যোগাযোগ করুন",
+      "default_image": null,
+      "sort_order": 280
+    }
+  ]
+}

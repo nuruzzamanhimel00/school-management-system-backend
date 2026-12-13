@@ -4,6 +4,7 @@
 // No authentication: every route is rate limited and must also be listed in RouteGuardTest.
 
 use App\Http\Controllers\Api\V1\PublicSite\AdmissionController;
+use App\Http\Controllers\Api\V1\PublicSite\CmsController;
 use App\Http\Controllers\Api\V1\PublicSite\ContactController;
 use App\Http\Controllers\Api\V1\PublicSite\ContentController;
 use Illuminate\Support\Facades\Route;
@@ -11,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('public')->name('public.')->group(function (): void {
     Route::middleware('throttle:public')->group(function (): void {
         Route::get('site', [ContentController::class, 'site'])->name('site');
+        Route::get('cms', [CmsController::class, 'show'])->name('cms');
         Route::get('teachers', [ContentController::class, 'teachers'])->name('teachers');
         Route::get('classes', [ContentController::class, 'classes'])->name('classes');
 

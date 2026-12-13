@@ -1,0 +1,18 @@
+{
+  "slug": "about",
+  "path": "/about",
+  "sort_order": 20,
+  "is_locked": false,
+  "title": "About us",
+  "title_bn": "আমাদের সম্পর্কে",
+  "meta_title": null,
+  "meta_description": null,
+  "default_banner": "hero-campus",
+  "legacy_section": "about",
+  "contents": [
+    {"key": "intro", "type": "textarea", "group": "Introduction", "label": "Intro text", "value": "A caring school.", "value_bn": "একটি যত্নশীল স্কুল।", "default_image": null, "sort_order": 10},
+    {"key": "body", "type": "textarea", "group": "Page text", "label": "Text", "value": null, "value_bn": null, "default_image": null, "sort_order": 20},
+    {"key": "body_image", "type": "image", "group": "Page text", "label": "Picture", "value": null, "value_bn": null, "default_image": null, "sort_order": 30},
+    {"key": "mission_image", "type": "image", "group": "Mission", "label": "Mission picture", "value": null, "value_bn": null, "default_image": "students-group", "sort_order": 40}
+  ]
+}

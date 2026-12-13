@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             AcademicSeeder::class,
             ExamSeeder::class,
             FeeSeeder::class,
+            CmsDefaultsSeeder::class,
         ]);
 
         if (app()->environment('local')) {

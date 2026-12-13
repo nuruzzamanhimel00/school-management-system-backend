@@ -803,6 +803,26 @@ Only published, public data; no personal details beyond what the site shows.
 - `public/gallery` and `public/news` are paginated; `public/teachers` lists `active` staff only.
 - The Next.js server makes every call and passes the visitor's address in `X-Forwarded-For`; the API believes it only from `TRUSTED_PROXIES` (`docs/deployment.md` §6.1). Cached public reads carry none.
 
+### 3F.11 CMS (pages & navigation) (`/admin/cms`, `cms.*`; public `GET public/cms`)
+
+The public website keeps its built-in texts and pictures; the CMS only **overrides** them where a value is filled in ("empty means default"). The pages (14 fixed slugs, listed in `config/cms.php`) and the menu items are seeded from `database/seeders/data/cms/` (`pages/<slug>.json`, `menus.json`); the office can edit and hide them, never add or delete. `home` is locked: it cannot be hidden. Hiding a page makes the website answer 404 for it (and for its detail routes, e.g. `/news/{slug}`).
+
+| Method & path | Request → response |
+|---|---|
+| `GET admin/cms/pages` (`cms.pages.read`) | `[{slug, path, title, title_bn, is_active, is_locked, contents_count, updated_at}]` ordered by `sort_order` |
+| `GET admin/cms/pages/{slug}` (`cms.pages.read`) | `{slug, path, title, title_bn, meta_title, meta_title_bn, meta_description, meta_description_bn, default_banner, banner_url, is_active, is_locked, updated_at, contents: [{key, type: text\|textarea\|image, group, label, value, value_bn, default_image, image_url, sort_order}]}`; 404 for an unknown slug |
+| `PUT\|POST admin/cms/pages/{slug}` (`cms.pages.update`; POST + multipart when files are sent) | `{title, title_bn?, meta_title?(160), meta_title_bn?, meta_description?(300), meta_description_bn?, is_active?, banner?, remove_banner?, contents?: [{key, value?, value_bn?, image?, remove_image?}]}` → the same as `GET` one page. Text ≤ 20000 chars, plain text only. Pictures jpg/jpeg/png/webp ≤ 5 MB. **Fields and content keys that are not sent stay unchanged**; a sent `null`/empty value clears it (the website then shows its default). 422: a `key` that is not a content of this page, `image`/`remove_image` on a text slot, `is_active: false` on a locked page |
+| `GET admin/cms/menus/{location}` (`cms.nav.read`; `header` or `footer`) | tree `[{id, key, parent_id, label, label_bn, path, page_slug, is_active, sort_order, children: [...]}]` (two levels; footer top level = column headings with `path: null`) |
+| `PUT admin/cms/menus/{location}` (`cms.nav.update`) | `{items: [{id, label (≤150), label_bn?, is_active?, sort_order? (0-65535)}]}` flat list; every `id` must belong to that location (422 otherwise). Path, parent and key cannot change. → the tree as `GET` |
+| `POST admin/cms/reset` (`cms.pages.reset`) | `{confirm: true}` (422 without it) → `{message}`. Deletes every CMS edit and uploaded picture and re-creates all pages, contents and menu items from the default files in one transaction (the old website sections are **not** imported again). 500 `cms_defaults_missing` when the default directory holds no pages (nothing is deleted). Logged as `cms` / `reset` |
+
+**Public** `GET public/cms` (no sign-in, `throttle:public`):
+`{pages: {<slug>: {slug, path, is_active, title, title_bn, meta_title, meta_title_bn, meta_description, meta_description_bn, banner_url, default_banner, contents: {<key>: {type, value, value_bn, image_url, default_image}}}}, menus: {header: [node], footer: [node]}}`, node `{key, label, label_bn, path, children: [node]}`. A hidden page is still listed with `is_active: false` and `contents: {}` (always an object, never `[]`). Menu: only active items; an item whose `page_slug` page is hidden is dropped together with its children; a heading (`path: null`) left without children is dropped. `image_url` is an absolute URL or `null`.
+
+Permissions: `cms.pages.{read,update,reset}`, `cms.nav.{read,update}`. **No role has them by default**: only Super Admin until they are ticked in the Roles & permissions matrix.
+
+Setup on an existing database: `php artisan migrate`, `php artisan db:seed --class=PermissionSeeder`, `php artisan db:seed --class=CmsDefaultsSeeder`. The seeder is idempotent and never overwrites edited rows; on the first run a page that replaces an old website section (`home`, `about`, `principal-message`, `academics`, `admission`, `contact`) takes over its title, meta, text (as `body`) and picture (as `body_image`). The old `website/sections` API and table stay unchanged.
+
 ## 3G. B8 — security rules added during hardening
 
 - An account whose `must_change_password` is true may call only `/auth/*`; every panel route answers 403 `password_change_required`.
