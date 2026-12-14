@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\CmsContentType;
 use App\Models\AcademicSession;
 use App\Models\AdmissionCircular;
 use App\Models\CmsPage;
@@ -120,6 +121,14 @@ class WebsiteDemoSeeder extends Seeder
                 continue;
             }
 
+            if (($pageData['default_banner'] ?? null) !== null) {
+                if ($page->default_banner !== $pageData['default_banner']) {
+                    $page->update(['default_banner' => $pageData['default_banner']]);
+                }
+
+                $this->attachSeededImage($page, "{$pageData['default_banner']}.webp");
+            }
+
             foreach ($pageData['contents'] as $item) {
                 $row = CmsPageContent::query()
                     ->where('cms_page_id', $page->id)
@@ -127,6 +136,21 @@ class WebsiteDemoSeeder extends Seeder
                     ->first();
 
                 if ($row === null) {
+                    continue;
+                }
+
+                if ($row->type === CmsContentType::Image && ($item['default_image'] ?? null) !== null) {
+                    if ($row->default_image !== $item['default_image']) {
+                        $row->update([
+                            'default_image' => $item['default_image'],
+                            'group' => $item['group'],
+                            'label' => $item['label'],
+                            'sort_order' => $item['sort_order'],
+                        ]);
+                    }
+
+                    $this->attachSeededImage($row, "{$item['default_image']}.webp");
+
                     continue;
                 }
 

@@ -51,6 +51,10 @@ class CmsPageService
                 if ($content->type === CmsContentType::Image) {
                     $this->saveImage($content, $item['image'] ?? null, $item['remove_image'] ?? false);
 
+                    if (array_key_exists('value', $item) || array_key_exists('value_bn', $item)) {
+                        $content->fill(array_intersect_key($item, array_flip(['value', 'value_bn'])))->save();
+                    }
+
                     continue;
                 }
 

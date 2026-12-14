@@ -39,7 +39,7 @@
       "label": "Portrait",
       "value": null,
       "value_bn": null,
-      "default_image": null,
+      "default_image": "principal",
       "sort_order": 2
     },
     {

@@ -125,6 +125,6 @@ it('seeds demo website content twice without duplicates', function () {
     $this->seed(WebsiteDemoSeeder::class);
 
     $this->assertDatabaseCount('website_sections', 6);
-    $this->assertDatabaseCount('news_posts', 2);
+    $this->assertDatabaseCount('news_posts', 6);
     $this->assertDatabaseCount('admission_circulars', 1);
 });

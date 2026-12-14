@@ -571,6 +571,26 @@
       "value_bn": "ক্রীড়া, বিতর্ক, বিজ্ঞান ও সংস্কৃতি",
       "default_image": null,
       "sort_order": 530
+    },
+    {
+      "key": "mission_image",
+      "type": "image",
+      "group": "Mission & Vision",
+      "label": "Mission picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "mission",
+      "sort_order": 135
+    },
+    {
+      "key": "vision_image",
+      "type": "image",
+      "group": "Mission & Vision",
+      "label": "Vision picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "vision",
+      "sort_order": 155
     }
   ]
 }

@@ -101,6 +101,11 @@ class TeacherController extends Controller
         return new TeacherResource($this->teachers->storePhoto($this->teachers->find($id), $request->file('photo')));
     }
 
+    public function destroyPhoto(int $id): TeacherResource
+    {
+        return new TeacherResource($this->teachers->destroyPhoto($this->teachers->find($id)));
+    }
+
     public function resetPassword(ResetTeacherPasswordRequest $request, int $id): Response
     {
         $this->teachers->resetPassword($this->teachers->find($id), $request->validated('password'));

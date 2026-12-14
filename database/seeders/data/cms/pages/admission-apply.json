@@ -61,6 +61,16 @@
       "value_bn": "সাহায্যের প্রয়োজন হলে ভর্তি পাতা দেখুন বা অফিসে কল করুন।",
       "default_image": null,
       "sort_order": 50
+    },
+    {
+      "key": "aside_image",
+      "type": "image",
+      "group": "Guidance",
+      "label": "Sidebar campus picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "admission-study",
+      "sort_order": 60
     }
   ]
 }

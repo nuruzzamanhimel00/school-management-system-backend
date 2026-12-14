@@ -193,3 +193,18 @@ it('skips generated employee ids that are already taken by hand-entered ones', f
         ->assertCreated()
         ->assertJsonPath('data.employee_id', "TCH-$year-0002");
 });
+
+it('uploads and removes a teacher photo', function () {
+    $teacher = makeTeacher();
+    signInAs(SystemRole::Admin);
+
+    $uploaded = $this->post("/api/v1/admin/teachers/{$teacher->id}/photo", [
+        'photo' => UploadedFile::fake()->image('portrait.jpg'),
+    ], ['Accept' => 'application/json'])->assertOk();
+
+    expect($uploaded->json('data.photo_url'))->toContain('/storage/media/');
+
+    $this->deleteJson("/api/v1/admin/teachers/{$teacher->id}/photo")
+        ->assertOk()
+        ->assertJsonPath('data.photo_url', null);
+});

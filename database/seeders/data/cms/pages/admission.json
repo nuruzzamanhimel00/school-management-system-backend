@@ -341,6 +341,16 @@
       "value_bn": "অফিসে যোগাযোগ করুন",
       "default_image": null,
       "sort_order": 310
+    },
+    {
+      "key": "steps_image",
+      "type": "image",
+      "group": "Steps",
+      "label": "Admission process picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "admission-study",
+      "sort_order": 115
     }
   ]
 }

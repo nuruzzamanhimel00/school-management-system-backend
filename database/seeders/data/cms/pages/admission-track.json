@@ -51,6 +51,16 @@
       "value_bn": "ট্র্যাকিং কোড হারিয়ে গেলে মোবাইল নম্বরসহ ভর্তি অফিসে যোগাযোগ করুন।",
       "default_image": null,
       "sort_order": 40
+    },
+    {
+      "key": "aside_image",
+      "type": "image",
+      "group": "Guidance",
+      "label": "Sidebar office picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "office-reception",
+      "sort_order": 50
     }
   ]
 }

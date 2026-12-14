@@ -26,10 +26,10 @@
       "key": "body_image",
       "type": "image",
       "group": "Page text",
-      "label": "Picture",
+      "label": "Campus office picture",
       "value": null,
       "value_bn": null,
-      "default_image": null,
+      "default_image": "office-reception",
       "sort_order": 2
     },
     {

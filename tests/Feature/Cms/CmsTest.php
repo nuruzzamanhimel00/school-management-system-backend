@@ -162,12 +162,14 @@ it('updates page fields, texts, pictures and the banner', function () {
         'banner' => UploadedFile::fake()->image('banner.jpg'),
         'contents' => [
             ['key' => 'intro', 'value' => 'New intro', 'value_bn' => 'নতুন'],
-            ['key' => 'mission_image', 'image' => UploadedFile::fake()->image('mission.png')],
+            ['key' => 'mission_image', 'image' => UploadedFile::fake()->image('mission.png'), 'value' => 'Students on campus', 'value_bn' => 'ক্যাম্পাসে শিক্ষার্থী'],
         ],
     ], $headers)->assertOk()
         ->assertJsonPath('data.title', 'About the school')
         ->assertJsonPath('data.meta_title', 'Meta')
         ->assertJsonPath('data.contents.0.value', 'New intro')
+        ->assertJsonPath('data.contents.3.value', 'Students on campus')
+        ->assertJsonPath('data.contents.3.value_bn', 'ক্যাম্পাসে শিক্ষার্থী')
         // Keys that were not sent stay unchanged.
         ->assertJsonPath('data.contents.1.key', 'body');
 

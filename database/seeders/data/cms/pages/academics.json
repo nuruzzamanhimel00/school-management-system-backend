@@ -471,6 +471,16 @@
       "value_bn": "ভর্তি তথ্য",
       "default_image": null,
       "sort_order": 430
+    },
+    {
+      "key": "methods_image",
+      "type": "image",
+      "group": "Methods",
+      "label": "Teaching methods picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "why-choose-us",
+      "sort_order": 305
     }
   ]
 }

@@ -215,6 +215,15 @@ class TeacherService
         return $this->find($teacher->id);
     }
 
+    public function destroyPhoto(Teacher $teacher): Teacher
+    {
+        $teacher->removeImage();
+
+        $this->logger->log('teachers', 'photo_removed', $teacher, "Removed photo of {$teacher->employee_id}");
+
+        return $this->find($teacher->id);
+    }
+
     /**
      * Resignation / termination switches the login off; any other status keeps it on.
      */

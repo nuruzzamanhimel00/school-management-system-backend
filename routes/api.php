@@ -162,6 +162,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::match(['put', 'patch'], 'teachers/{id}', [TeacherController::class, 'update'])->whereNumber('id')->middleware('can:teachers.profiles.update')->name('teachers.update');
         Route::delete('teachers/{id}', [TeacherController::class, 'destroy'])->whereNumber('id')->middleware('can:teachers.profiles.delete')->name('teachers.destroy');
         Route::post('teachers/{id}/photo', [TeacherController::class, 'photo'])->whereNumber('id')->middleware('can:teachers.profiles.update')->name('teachers.photo');
+        Route::delete('teachers/{id}/photo', [TeacherController::class, 'destroyPhoto'])->whereNumber('id')->middleware('can:teachers.profiles.update')->name('teachers.photo.destroy');
         Route::post('teachers/{id}/reset-password', [TeacherController::class, 'resetPassword'])->whereNumber('id')->middleware('can:teachers.profiles.update')->name('teachers.reset-password');
         Route::get('teachers/{id}/routine', [TeacherController::class, 'routine'])->whereNumber('id')->middleware('can:routines.schedule.read')->name('teachers.routine');
         Route::post('teachers/{id}/documents', [TeacherDocumentController::class, 'store'])->whereNumber('id')->middleware('can:teachers.profiles.update')->name('teachers.documents.store');

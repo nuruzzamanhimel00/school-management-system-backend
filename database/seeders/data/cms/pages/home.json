@@ -749,6 +749,106 @@
       "value_bn": "বিদ্যালয়ে যোগাযোগ",
       "default_image": null,
       "sort_order": 590
+    },
+    {
+      "key": "hero.admission_image",
+      "type": "image",
+      "group": "Hero slides",
+      "label": "Admission slide picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "learners",
+      "sort_order": 46
+    },
+    {
+      "key": "admission_cta_image",
+      "type": "image",
+      "group": "Admission band",
+      "label": "Background picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "campus-building",
+      "sort_order": 65
+    },
+    {
+      "key": "programmes.primary_image",
+      "type": "image",
+      "group": "Programmes",
+      "label": "Primary stage picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "primary-study",
+      "sort_order": 165
+    },
+    {
+      "key": "programmes.junior_image",
+      "type": "image",
+      "group": "Programmes",
+      "label": "Junior stage picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "classroom",
+      "sort_order": 195
+    },
+    {
+      "key": "programmes.secondary_image",
+      "type": "image",
+      "group": "Programmes",
+      "label": "Secondary stage picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "secondary-study",
+      "sort_order": 225
+    },
+    {
+      "key": "programmes.higher_image",
+      "type": "image",
+      "group": "Programmes",
+      "label": "Higher secondary stage picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "science-lab",
+      "sort_order": 255
+    },
+    {
+      "key": "why.feature_image",
+      "type": "image",
+      "group": "Why choose us",
+      "label": "Supporting picture",
+      "value": null,
+      "value_bn": null,
+      "default_image": "why-choose-us",
+      "sort_order": 375
+    },
+    {
+      "key": "testimonials.i1_image",
+      "type": "image",
+      "group": "Testimonials section",
+      "label": "Testimonial 1 portrait",
+      "value": null,
+      "value_bn": null,
+      "default_image": "testimonial-1",
+      "sort_order": 505
+    },
+    {
+      "key": "testimonials.i2_image",
+      "type": "image",
+      "group": "Testimonials section",
+      "label": "Testimonial 2 portrait",
+      "value": null,
+      "value_bn": null,
+      "default_image": "testimonial-2",
+      "sort_order": 535
+    },
+    {
+      "key": "testimonials.i3_image",
+      "type": "image",
+      "group": "Testimonials section",
+      "label": "Testimonial 3 portrait",
+      "value": null,
+      "value_bn": null,
+      "default_image": "testimonial-3",
+      "sort_order": 565
     }
   ]
 }
