@@ -45,6 +45,7 @@ class InstitutionBranding
     /**
      * Source URI for the school logo in an HTML e-mail: embeds local files inline (CID) so mail clients
      * render the logo even in local environments, falling back to the public URL when stored remotely.
+     * Without an upload the built-in default logo (same picture the website shows) is embedded instead.
      */
     public function emailLogoSrc(?Message $message = null): ?string
     {
@@ -54,7 +55,13 @@ class InstitutionBranding
             return $message->embed($path);
         }
 
-        return $this->url('logo');
+        $url = $this->url('logo');
+
+        if ($url === null && $message !== null && is_file($default = resource_path('branding/logo-default.png'))) {
+            return $message->embed($default);
+        }
+
+        return $url;
     }
 
     /**
