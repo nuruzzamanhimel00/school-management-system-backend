@@ -3,6 +3,9 @@
 namespace App\Services\Academic;
 
 use App\Models\Holiday;
+use App\Services\Mail\EmailService;
+use App\Services\Notices\RecipientResolver;
+use App\Support\ActivityLogger;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -24,6 +27,14 @@ class HolidayService extends CatalogService
 
     /** @var list<string> */
     protected array $withCount = [];
+
+    public function __construct(
+        ActivityLogger $logger,
+        private readonly EmailService $emails,
+        private readonly RecipientResolver $recipients,
+    ) {
+        parent::__construct($logger);
+    }
 
     protected function model(): string
     {
@@ -49,5 +60,37 @@ class HolidayService extends CatalogService
     protected function optionLabel(Model $model): array
     {
         return ['label' => (string) $model->getAttribute('title'), 'label_bn' => $model->getAttribute('title_bn')];
+    }
+
+    /**
+     * Notify every active teacher, student and e-mail-enabled guardian whenever a holiday is added or changed.
+     */
+    protected function afterSave(Model $model, array $data): void
+    {
+        assert($model instanceof Holiday);
+
+        $action = $model->wasRecentlyCreated ? 'created' : 'updated';
+        $recipients = $this->recipients->merge(
+            $this->recipients->teachers(),
+            $this->recipients->guardians(),
+            $this->recipients->students(),
+        );
+
+        foreach ($recipients as $recipient) {
+            $this->emails->queue(
+                'holiday',
+                $recipient['email'],
+                $recipient['name'],
+                $recipient['locale'],
+                [
+                    'holiday_id' => $model->id,
+                    'action' => $action,
+                    'title' => $model->title,
+                    'title_bn' => $model->title_bn,
+                ],
+                $model,
+                $recipient['user_id'],
+            );
+        }
     }
 }

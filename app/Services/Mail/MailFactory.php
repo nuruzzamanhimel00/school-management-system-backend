@@ -18,6 +18,7 @@ use App\Mail\CalendarEventMail;
 use App\Mail\ExamScheduleMail;
 use App\Mail\FeeDueMail;
 use App\Mail\GenericMail;
+use App\Mail\HolidayMail;
 use App\Mail\NoticeMail;
 use App\Mail\PaymentConfirmationMail;
 use App\Mail\ResultPublishedMail;
@@ -31,6 +32,7 @@ use App\Models\Exam;
 use App\Models\ExamResult;
 use App\Models\ExamSubject;
 use App\Models\FeeInvoice;
+use App\Models\Holiday;
 use App\Models\Notice;
 use App\Models\Payment;
 use App\Models\Student;
@@ -53,7 +55,7 @@ use Illuminate\Support\Facades\Password;
  */
 class MailFactory
 {
-    public const TYPES = ['account_created', 'admission_confirmation', 'student_absent', 'attendance_summary', 'notice', 'generic', 'result_published', 'payment_confirmation', 'fee_due', 'application_received', 'exam_schedule', 'calendar_event'];
+    public const TYPES = ['account_created', 'admission_confirmation', 'student_absent', 'attendance_summary', 'notice', 'generic', 'result_published', 'payment_confirmation', 'fee_due', 'application_received', 'exam_schedule', 'calendar_event', 'holiday'];
 
     public function __construct(
         private readonly SettingsRepository $settings,
@@ -84,6 +86,11 @@ class MailFactory
                 ['title' => $this->localized($payload, 'title', $locale), 'school' => $school],
                 $locale,
             ),
+            'holiday' => __(
+                ($payload['action'] ?? 'created') === 'updated' ? 'mail.holiday.subject_updated' : 'mail.holiday.subject_created',
+                ['title' => $this->localized($payload, 'title', $locale), 'school' => $school],
+                $locale,
+            ),
             default => throw new DomainException("Unknown e-mail type [$type].", 'unknown_email_type', 500),
         };
     }
@@ -106,6 +113,7 @@ class MailFactory
             'application_received' => $this->applicationReceived($log, $payload, $school),
             'exam_schedule' => $this->examSchedule($log, $payload, $school),
             'calendar_event' => $this->calendarEvent($log, $payload, $school),
+            'holiday' => $this->holiday($log, $payload, $school),
             default => throw new DomainException("Unknown e-mail type [{$log->type}].", 'unknown_email_type', 500),
         };
 
@@ -247,6 +255,31 @@ class MailFactory
             startDate: $formatDate($event->start_date),
             endDate: $event->end_date !== null ? $formatDate($event->end_date) : null,
             description: $event->description,
+            sessionName: $session?->name ?? '',
+            portalUrl: rtrim((string) config('app.frontend_url'), '/').'/'.$log->locale.'/login',
+            school: $school,
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function holiday(EmailLog $log, array $payload, string $school): HolidayMail
+    {
+        $holiday = Holiday::query()->findOrFail((int) $payload['holiday_id']);
+        $session = AcademicSession::query()->find($holiday->academic_session_id);
+        $bn = $log->locale === 'bn';
+        $action = ($payload['action'] ?? 'created') === 'updated' ? 'updated' : 'created';
+        $formatDate = static fn (CarbonInterface $date): string => (string) $date->copy()->settings(['locale' => $log->locale])->translatedFormat('d M Y, D');
+
+        return new HolidayMail(
+            action: $action,
+            title: $bn && $holiday->title_bn ? $holiday->title_bn : $holiday->title,
+            typeLabel: __('mail.holiday.types.'.$holiday->type->value, [], $log->locale),
+            startDate: $formatDate($holiday->start_date),
+            endDate: $formatDate($holiday->end_date),
+            days: (int) $holiday->start_date->diffInDays($holiday->end_date) + 1,
+            description: $holiday->description,
             sessionName: $session?->name ?? '',
             portalUrl: rtrim((string) config('app.frontend_url'), '/').'/'.$log->locale.'/login',
             school: $school,
