@@ -13,6 +13,7 @@ use App\Enums\SessionStatus;
 use App\Enums\StudentStatus;
 use App\Enums\SystemRole;
 use App\Enums\TransferType;
+use App\Enums\Weekday;
 use App\Models\AcademicGroup;
 use App\Models\AcademicSession;
 use App\Models\AdmissionApplication;
@@ -332,7 +333,7 @@ class ComprehensiveAcademicDemoSeeder extends Seeder
             return;
         }
 
-        // Expand Class 6 routine to Sun-Thu (days 0..4, note Weekday enum 0=Sunday..4=Thursday)
+        // Expand Class 6 routine to Sun-Thu (Weekday enum: 0=Saturday, 1=Sunday … 5=Thursday, 6=Friday)
         $six = SchoolClass::query()->where('level', 6)->first();
         if ($six !== null) {
             $sixSections = Section::query()->where('school_class_id', $six->id)->orderBy('name')->get();
@@ -340,7 +341,7 @@ class ComprehensiveAcademicDemoSeeder extends Seeder
             $teacherByCode = ['BAN' => 0, 'ENG' => 1, 'MATH' => 2, 'SCI' => 3];
 
             foreach ($sixSections as $s => $section) {
-                foreach ([0, 1, 2, 3, 4] as $day) {
+                foreach ([1, 2, 3, 4, 5] as $day) {
                     foreach ($periods->take(4)->values() as $p => $period) {
                         $code = $codes[($p + $s + $day) % 4];
                         ClassRoutine::query()->firstOrCreate(
@@ -382,7 +383,7 @@ class ComprehensiveAcademicDemoSeeder extends Seeder
             // Populate Sun-Thu periods cleanly avoiding teacher/room collision for Class 9A
             if ($idx < 4) {
                 $codes = ['BAN', 'ENG', 'MATH', 'SCI'];
-                foreach ([0, 1, 2, 3, 4] as $day) {
+                foreach ([1, 2, 3, 4, 5] as $day) {
                     foreach ($periods->take(4)->values() as $p => $period) {
                         $code = $codes[($p + $idx + $day) % 4];
                         $room = $rooms[($idx + 2) % $rooms->count()];
@@ -685,7 +686,7 @@ class ComprehensiveAcademicDemoSeeder extends Seeder
     {
         $date = now()->startOfDay()->addDay();
         for ($i = 0; $i < 21; $i++) {
-            if ($date->dayOfWeek === $dayOfWeek && ! $calendar->isOffDay($date)) {
+            if (Weekday::fromDate($date)->value === $dayOfWeek && ! $calendar->isOffDay($date)) {
                 return $date->toDateString();
             }
             $date->addDay();
