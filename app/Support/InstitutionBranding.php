@@ -4,6 +4,8 @@ namespace App\Support;
 
 use App\Models\Setting;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Mail\Message;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * The pictures the office uploads in Settings → Institution: the logo and the browser tab icon (favicon).
@@ -23,6 +25,36 @@ class InstitutionBranding
     public function url(string $asset): ?string
     {
         return $this->existing($asset)?->imageUrl();
+    }
+
+    public function media(string $asset): ?Media
+    {
+        return $this->existing($asset)?->image();
+    }
+
+    /**
+     * Local filesystem path to the uploaded picture when stored locally and readable, else null.
+     */
+    public function path(string $asset): ?string
+    {
+        $path = $this->media($asset)?->getPath();
+
+        return $path !== null && is_file($path) ? $path : null;
+    }
+
+    /**
+     * Source URI for the school logo in an HTML e-mail: embeds local files inline (CID) so mail clients
+     * render the logo even in local environments, falling back to the public URL when stored remotely.
+     */
+    public function emailLogoSrc(?Message $message = null): ?string
+    {
+        $path = $this->path('logo');
+
+        if ($path !== null && $message !== null) {
+            return $message->embed($path);
+        }
+
+        return $this->url('logo');
     }
 
     /**

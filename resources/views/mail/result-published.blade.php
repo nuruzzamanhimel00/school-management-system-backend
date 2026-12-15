@@ -1,19 +1,25 @@
-<x-mail::message>
+<x-mail::message :school="$school" :eyebrow="__('mail.eyebrows.result_published')" tone="success">
 # {{ __('results.mail.title', ['exam' => $examName]) }}
 
 {{ __('results.mail.intro', ['name' => $studentName]) }}
 
-**{{ __('results.mail.gpa') }}:** {{ $gpa }}<br>
-**{{ __('results.mail.grade') }}:** {{ $grade }}<br>
-**{{ __('results.mail.status') }}:** {{ $outcome }}
+<x-mail::table>
+| | |
+|:--|:--|
+| **{{ __('results.mail.status') }}** | **{{ $outcome }}** |
+| **{{ __('results.mail.gpa') }}** | {{ $gpa }} |
+| **{{ __('results.mail.grade') }}** | {{ $grade }} |
 @if ($classPosition !== null)
-<br>**{{ __('results.mail.position') }}:** {{ $classPosition }}
+| **{{ __('results.mail.position') }}** | {{ $classPosition }} |
 @endif
+</x-mail::table>
 
 <x-mail::button :url="$loginUrl">
 {{ __('results.mail.action') }}
 </x-mail::button>
 
+<div class="signoff">
 {{ __('mail.regards') }}<br>
-{{ $school }}
+<strong>{{ $school }}</strong>
+</div>
 </x-mail::message>

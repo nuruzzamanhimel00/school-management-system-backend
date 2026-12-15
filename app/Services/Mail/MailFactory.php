@@ -14,6 +14,7 @@ use App\Mail\AccountCreatedMail;
 use App\Mail\AdmissionConfirmationMail;
 use App\Mail\ApplicationReceivedMail;
 use App\Mail\AttendanceSummaryMail;
+use App\Mail\CalendarEventMail;
 use App\Mail\ExamScheduleMail;
 use App\Mail\FeeDueMail;
 use App\Mail\GenericMail;
@@ -21,8 +22,10 @@ use App\Mail\NoticeMail;
 use App\Mail\PaymentConfirmationMail;
 use App\Mail\ResultPublishedMail;
 use App\Mail\StudentAbsentMail;
+use App\Models\AcademicSession;
 use App\Models\AdmissionApplication;
 use App\Models\AdmissionCircular;
+use App\Models\CalendarEvent;
 use App\Models\EmailLog;
 use App\Models\Exam;
 use App\Models\ExamResult;
@@ -38,6 +41,7 @@ use App\Services\Attendance\AttendanceCalculator;
 use App\Services\Exams\ExamSchedule;
 use App\Support\Money;
 use App\Support\SettingsRepository;
+use Carbon\CarbonInterface;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Crypt;
@@ -49,7 +53,7 @@ use Illuminate\Support\Facades\Password;
  */
 class MailFactory
 {
-    public const TYPES = ['account_created', 'admission_confirmation', 'student_absent', 'attendance_summary', 'notice', 'generic', 'result_published', 'payment_confirmation', 'fee_due', 'application_received', 'exam_schedule'];
+    public const TYPES = ['account_created', 'admission_confirmation', 'student_absent', 'attendance_summary', 'notice', 'generic', 'result_published', 'payment_confirmation', 'fee_due', 'application_received', 'exam_schedule', 'calendar_event'];
 
     public function __construct(
         private readonly SettingsRepository $settings,
@@ -75,6 +79,11 @@ class MailFactory
             'fee_due' => __('fees.mail.due.subject', ['name' => $this->localized($payload, 'student_name', $locale)], $locale),
             'application_received' => __('website.mail.application.subject', ['school' => $school], $locale),
             'exam_schedule' => __('exams.mail.subject', ['exam' => $this->localized($payload, 'exam_name', $locale), 'name' => $this->localized($payload, 'student_name', $locale)], $locale),
+            'calendar_event' => __(
+                ($payload['action'] ?? 'created') === 'updated' ? 'mail.calendar_event.subject_updated' : 'mail.calendar_event.subject_created',
+                ['title' => $this->localized($payload, 'title', $locale), 'school' => $school],
+                $locale,
+            ),
             default => throw new DomainException("Unknown e-mail type [$type].", 'unknown_email_type', 500),
         };
     }
@@ -96,6 +105,7 @@ class MailFactory
             'fee_due' => $this->feeDue($log, $payload, $school),
             'application_received' => $this->applicationReceived($log, $payload, $school),
             'exam_schedule' => $this->examSchedule($log, $payload, $school),
+            'calendar_event' => $this->calendarEvent($log, $payload, $school),
             default => throw new DomainException("Unknown e-mail type [{$log->type}].", 'unknown_email_type', 500),
         };
 
@@ -215,6 +225,30 @@ class MailFactory
         return new NoticeMail(
             title: $bn && $notice->title_bn ? $notice->title_bn : $notice->title,
             body: $bn && $notice->body_bn ? $notice->body_bn : $notice->body,
+            school: $school,
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function calendarEvent(EmailLog $log, array $payload, string $school): CalendarEventMail
+    {
+        $event = CalendarEvent::query()->findOrFail((int) $payload['calendar_event_id']);
+        $session = AcademicSession::query()->find($event->academic_session_id);
+        $bn = $log->locale === 'bn';
+        $action = ($payload['action'] ?? 'created') === 'updated' ? 'updated' : 'created';
+        $formatDate = static fn (CarbonInterface $date): string => (string) $date->copy()->settings(['locale' => $log->locale])->translatedFormat('d M Y, D');
+
+        return new CalendarEventMail(
+            action: $action,
+            title: $bn && $event->title_bn ? $event->title_bn : $event->title,
+            typeLabel: __('mail.calendar_event.types.'.$event->type->value, [], $log->locale),
+            startDate: $formatDate($event->start_date),
+            endDate: $event->end_date !== null ? $formatDate($event->end_date) : null,
+            description: $event->description,
+            sessionName: $session?->name ?? '',
+            portalUrl: rtrim((string) config('app.frontend_url'), '/').'/'.$log->locale.'/login',
             school: $school,
         );
     }

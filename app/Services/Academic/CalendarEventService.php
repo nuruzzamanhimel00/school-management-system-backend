@@ -3,7 +3,11 @@
 namespace App\Services\Academic;
 
 use App\Models\CalendarEvent;
+use App\Services\Mail\EmailService;
+use App\Services\Notices\RecipientResolver;
+use App\Support\ActivityLogger;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -25,6 +29,14 @@ class CalendarEventService extends CatalogService
 
     /** @var list<string> */
     protected array $withCount = [];
+
+    public function __construct(
+        ActivityLogger $logger,
+        private readonly EmailService $emails,
+        private readonly RecipientResolver $recipients,
+    ) {
+        parent::__construct($logger);
+    }
 
     protected function model(): string
     {
@@ -49,6 +61,38 @@ class CalendarEventService extends CatalogService
 
         if (! empty($filters['to'])) {
             $query->whereDate('start_date', '<=', $filters['to']);
+        }
+    }
+
+    /**
+     * Notify every active teacher, student and e-mail-enabled guardian whenever an event is created or updated.
+     */
+    protected function afterSave(Model $model, array $data): void
+    {
+        assert($model instanceof CalendarEvent);
+
+        $action = $model->wasRecentlyCreated ? 'created' : 'updated';
+        $recipients = $this->recipients->merge(
+            $this->recipients->teachers(),
+            $this->recipients->guardians(),
+            $this->recipients->students(),
+        );
+
+        foreach ($recipients as $recipient) {
+            $this->emails->queue(
+                'calendar_event',
+                $recipient['email'],
+                $recipient['name'],
+                $recipient['locale'],
+                [
+                    'calendar_event_id' => $model->id,
+                    'action' => $action,
+                    'title' => $model->title,
+                    'title_bn' => $model->title_bn,
+                ],
+                $model,
+                $recipient['user_id'],
+            );
         }
     }
 }

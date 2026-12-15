@@ -7,14 +7,17 @@ use App\Support\SchoolPreferences;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Message;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\View\View as BladeView;
 use Throwable;
 
 class AppServiceProvider extends ServiceProvider
@@ -36,6 +39,20 @@ class AppServiceProvider extends ServiceProvider
         $this->configureAuthorization();
         $this->configureRateLimiting();
         $this->configureTimezone();
+        $this->configureMailViews();
+    }
+
+    /**
+     * Expose the active Mail\Message to Markdown mail layout components so every e-mail template can embed
+     * the institution logo uploaded in Settings as an inline attachment.
+     */
+    protected function configureMailViews(): void
+    {
+        View::composer(['mail.*', 'notifications::email'], function (BladeView $view): void {
+            $message = $view->getData()['message'] ?? null;
+
+            View::share('__mailMessage', $message instanceof Message ? $message : null);
+        });
     }
 
     /**
