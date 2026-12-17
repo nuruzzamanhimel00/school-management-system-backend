@@ -129,7 +129,7 @@ class TeacherAttendanceService
     }
 
     /**
-     * The signed-in teacher checks out (now).
+     * The signed-in teacher checks out (now). Checking out again replaces the earlier time.
      */
     public function checkOut(Teacher $teacher, User $actor): TeacherAttendance
     {
@@ -138,10 +138,6 @@ class TeacherAttendanceService
 
         if ($row === null || $row->check_in_at === null) {
             throw new DomainException(__('messages.attendance_not_checked_in'), 'attendance_not_checked_in', 422);
-        }
-
-        if ($row->check_out_at !== null) {
-            throw new DomainException(__('messages.attendance_already_checked_out'), 'attendance_already_checked_out', 422);
         }
 
         $time = $now->format('H:i');

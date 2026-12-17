@@ -61,7 +61,6 @@ return [
     'attendance_entry_invalid' => 'One or more students do not belong to this section.',
     'attendance_already_checked_in' => 'You have already checked in today.',
     'attendance_not_checked_in' => 'Check in first before checking out.',
-    'attendance_already_checked_out' => 'You have already checked out today.',
     'notice_target_missing' => 'Choose a class or section for this audience.',
     'notice_schedule_past' => 'The publish time must be in the future when scheduling.',
     'failed_job_missing' => 'That failed job no longer exists.',

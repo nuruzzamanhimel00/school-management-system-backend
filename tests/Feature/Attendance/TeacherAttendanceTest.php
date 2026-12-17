@@ -52,7 +52,7 @@ it('rejects an unknown teacher, a bad time range and off days', function () {
     expect(TeacherAttendance::query()->count())->toBe(0);
 });
 
-it('lets a teacher check in and out once a day', function () {
+it('lets a teacher check in once a day and check out again, keeping the last time', function () {
     $teacher = actingAsTeacher();
 
     $this->postJson('/api/v1/teacher/attendance/check-out')->assertUnprocessable()->assertJsonPath('code', 'attendance_not_checked_in');
@@ -61,9 +61,12 @@ it('lets a teacher check in and out once a day', function () {
 
     $this->travelTo('2030-01-08 14:30:00');
     $this->postJson('/api/v1/teacher/attendance/check-out')->assertOk()->assertJsonPath('data.check_out_at', '14:30')->assertJsonPath('data.early_leave_minutes', 30);
-    $this->postJson('/api/v1/teacher/attendance/check-out')->assertUnprocessable()->assertJsonPath('code', 'attendance_already_checked_out');
 
-    $this->getJson('/api/v1/teacher/attendance/me?month=2030-01')->assertOk()->assertJsonCount(1, 'data.days');
+    $this->travelTo('2030-01-08 15:20:00');
+    $this->postJson('/api/v1/teacher/attendance/check-out')->assertOk()->assertJsonPath('data.check_out_at', '15:20')->assertJsonPath('data.early_leave_minutes', 0);
+
+    $this->getJson('/api/v1/teacher/attendance/me?month=2030-01')->assertOk()->assertJsonCount(1, 'data.days')
+        ->assertJsonPath('data.days.0.check_in_at', '09:05')->assertJsonPath('data.days.0.check_out_at', '15:20')->assertJsonPath('data.days.0.early_leave_minutes', 0);
     expect(TeacherAttendance::query()->where('teacher_id', $teacher->id)->count())->toBe(1);
 });
 

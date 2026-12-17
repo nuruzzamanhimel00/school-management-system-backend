@@ -61,7 +61,6 @@ return [
     'attendance_entry_invalid' => 'এক বা একাধিক শিক্ষার্থী এই শাখার নয়।',
     'attendance_already_checked_in' => 'আপনি আজ ইতোমধ্যে চেক-ইন করেছেন।',
     'attendance_not_checked_in' => 'চেক-আউটের আগে চেক-ইন করুন।',
-    'attendance_already_checked_out' => 'আপনি আজ ইতোমধ্যে চেক-আউট করেছেন।',
     'notice_target_missing' => 'এই দর্শকের জন্য শ্রেণি বা শাখা নির্বাচন করুন।',
     'notice_schedule_past' => 'সময়সূচি দিলে প্রকাশের সময় ভবিষ্যতের হতে হবে।',
     'failed_job_missing' => 'ব্যর্থ জবটি আর নেই।',

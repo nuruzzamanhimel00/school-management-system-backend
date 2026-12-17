@@ -286,7 +286,7 @@ A scheduled notice is published by `php artisan notices:publish-due` (run every 
 
 ### 3B.6 Teacher panel additions (`panel:teacher`)
 
-`GET /teacher/attendance/students/sheet`, `POST /teacher/attendance/students` (class teacher of the section for daily attendance; a subject assignment for subject-wise; otherwise `403 attendance_not_your_section`), `GET /teacher/attendance/me?month=`, `POST /teacher/attendance/check-in`, `POST /teacher/attendance/check-out`, `GET /teacher/notices`, `GET /teacher/notices/{id}/documents/{document}/download`.
+`GET /teacher/attendance/students/sheet`, `POST /teacher/attendance/students` (class teacher of the section for daily attendance; a subject assignment for subject-wise; otherwise `403 attendance_not_your_section`), `GET /teacher/attendance/me?month=`, `POST /teacher/attendance/check-in`, `POST /teacher/attendance/check-out` (needs a check-in; may be repeated, the last time counts), `GET /teacher/notices`, `GET /teacher/notices/{id}/documents/{document}/download`.
 
 ### 3B.7 Parent panel (`/parent/*`, guard `auth:sanctum` + `active` + `panel:parent`)
 
