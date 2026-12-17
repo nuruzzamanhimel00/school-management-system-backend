@@ -387,7 +387,7 @@ Homework and submission documents have no `download_url`; clients build the path
 
 The existing teacher-leave endpoints return teacher applications only.
 
-Leave types and date rules are those of teacher leave (`from_date` today or later). Students and parents list and cancel only what they filed; the overlap check is per student, whoever filed. `GET admin/student-leaves` accepts `?search&filter[status]&filter[leave_type]&filter[student_id]` and has no `GET {id}`.
+Leave types and date rules are those of teacher leave (`from_date` today or later). Students and parents list and cancel only what they filed; the overlap check is per student, whoever filed. `GET admin/student-leaves` accepts `?search&filter[status]&filter[leave_type]&filter[student_id]` and has no `GET {id}`. Both review lists are ordered by `from_date`, latest first (then newest application); the applicant's own lists stay newest application first.
 
 ### 3C.6 Complaints and feedback
 `Complaint` = `{id, category: complaint|feedback, subject, body, status: open|in_review|resolved|closed, response, responded_at, created_at, user: {id, name, role}, student|null, responder|null}`.

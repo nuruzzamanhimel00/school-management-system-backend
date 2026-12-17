@@ -21,7 +21,8 @@ class StudentLeaveController extends Controller
         $filters = is_array($filters) ? $filters : [];
         $filters['search'] = $request->string('search')->toString();
 
-        return StudentLeaveResource::collection($this->leaves->paginate($this->leaves->query(), $filters, Pagination::perPage($request)));
+        // Reviewers read the queue by leave date; the newest application breaks a tie.
+        return StudentLeaveResource::collection($this->leaves->paginate($this->leaves->query()->orderByDesc('from_date'), $filters, Pagination::perPage($request)));
     }
 
     public function review(ReviewStudentLeaveRequest $request, int $id): StudentLeaveResource

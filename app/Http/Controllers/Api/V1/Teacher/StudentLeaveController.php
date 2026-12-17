@@ -22,7 +22,7 @@ class StudentLeaveController extends TeacherPanelController
         $filters = $request->input('filter', []);
 
         return StudentLeaveResource::collection(
-            $this->leaves->paginate($this->leaves->forClassTeacher($this->teacher($request)), is_array($filters) ? $filters : [], Pagination::perPage($request)),
+            $this->leaves->paginate($this->leaves->forClassTeacher($this->teacher($request))->orderByDesc('from_date'), is_array($filters) ? $filters : [], Pagination::perPage($request)),
         );
     }
 

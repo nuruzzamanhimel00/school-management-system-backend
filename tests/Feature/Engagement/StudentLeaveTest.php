@@ -104,6 +104,19 @@ it('lets the office review with the student-leave permission only', function () 
     $this->putJson("/api/v1/admin/student-leaves/$id", ['status' => 'rejected', 'review_note' => 'Exam'])->assertOk()->assertJsonPath('data.status', 'rejected');
 });
 
+it('lists the latest leave dates first to reviewers', function () {
+    $fx = engLeaveFixture();
+    Sanctum::actingAs($fx['studentUser']);
+    $later = $this->postJson('/api/v1/student/leave-applications', engLeavePayload(['from_date' => now()->addDays(10)->toDateString(), 'to_date' => now()->addDays(10)->toDateString()]))->json('data.id');
+    $sooner = $this->postJson('/api/v1/student/leave-applications', engLeavePayload())->json('data.id');
+
+    Sanctum::actingAs(Teacher::query()->findOrFail($fx['teacher']->id)->user);
+    $this->getJson('/api/v1/teacher/student-leaves')->assertJsonPath('data.0.id', $later)->assertJsonPath('data.1.id', $sooner);
+
+    signInAs(SystemRole::Principal);
+    $this->getJson('/api/v1/admin/student-leaves')->assertJsonPath('data.0.id', $later)->assertJsonPath('data.1.id', $sooner);
+});
+
 it('keeps student leave out of the teacher leave screens', function () {
     $fx = engLeaveFixture();
     Sanctum::actingAs($fx['studentUser']);
