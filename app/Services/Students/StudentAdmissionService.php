@@ -148,7 +148,7 @@ class StudentAdmissionService
     /**
      * Approve = enroll. Everything is created in one transaction; e-mails are queued only after it commits.
      *
-     * @param  array<string, mixed>  $placement  section_id, optional roll_no, admission_date, optional_subject_ids[], fourth_subject_id, registration_no
+     * @param  array<string, mixed>  $placement  section_id, optional roll_no, admission_date, optional_subject_ids[], fourth_subject_id, registration_no, student_uid
      */
     public function approve(AdmissionApplication $application, array $placement, User $actor): Student
     {
@@ -172,10 +172,14 @@ class StudentAdmissionService
                 $newUsers[] = [$user, SystemRole::Student];
             }
 
+            $customUid = isset($placement['student_uid']) && trim((string) $placement['student_uid']) !== ''
+                ? trim((string) $placement['student_uid'])
+                : null;
+
             $student = Student::query()->create([
                 'user_id' => $user?->id,
                 'admission_no' => $this->identifiers->admissionNo(),
-                'student_uid' => $this->identifiers->studentUid(),
+                'student_uid' => $customUid ?? $this->identifiers->studentUid(),
                 'registration_no' => $placement['registration_no'] ?? null,
                 'name' => $locked->applicant_name,
                 'name_bn' => $locked->name_bn,

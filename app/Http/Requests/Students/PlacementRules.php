@@ -19,6 +19,7 @@ final class PlacementRules
             'roll_no' => ['nullable', 'integer', 'min:1', 'max:9999'],
             'admission_date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
             'registration_no' => ['nullable', 'string', 'max:60', Rule::unique('students', 'registration_no')],
+            'student_uid' => ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9_-]+$/', Rule::unique('students', 'student_uid')],
             'optional_subject_ids' => ['sometimes', 'array', 'max:10'],
             'optional_subject_ids.*' => ['integer', Rule::exists('subjects', 'id')],
             'fourth_subject_id' => ['nullable', 'integer', Rule::exists('subjects', 'id')],

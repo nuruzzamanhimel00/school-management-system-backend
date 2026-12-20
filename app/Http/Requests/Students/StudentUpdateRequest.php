@@ -23,6 +23,7 @@ class StudentUpdateRequest extends FormRequest
         $id = (int) $this->route('id');
 
         return [
+            'student_uid' => ['required', 'string', 'max:40', 'regex:/^[A-Za-z0-9_-]+$/', Rule::unique('students', 'student_uid')->ignore($id)],
             'registration_no' => ['nullable', 'string', 'max:60', Rule::unique('students', 'registration_no')->ignore($id)],
             'name' => ['required', 'string', 'max:150'],
             'name_bn' => ['nullable', 'string', 'max:150'],

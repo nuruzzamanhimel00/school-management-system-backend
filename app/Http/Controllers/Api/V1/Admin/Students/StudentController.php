@@ -61,7 +61,7 @@ class StudentController extends Controller
         /** @var User $actor */
         $actor = $request->user();
         $data = $request->validated();
-        $placement = array_intersect_key($data, array_flip(['section_id', 'roll_no', 'admission_date', 'registration_no', 'optional_subject_ids', 'fourth_subject_id']));
+        $placement = array_intersect_key($data, array_flip(['section_id', 'roll_no', 'admission_date', 'registration_no', 'student_uid', 'optional_subject_ids', 'fourth_subject_id']));
         $student = $this->admissions->admit(array_diff_key($data, $placement), $placement, $actor);
 
         return (new StudentResource($this->students->find($student->id)))->response()->setStatusCode(201)

@@ -178,3 +178,57 @@ it('does not reuse an e-mail that belongs to another account', function () {
     $this->postJson('/api/v1/admin/admission-applications', admissionPayload($fx, ['applicant_email' => $teacher->user->email]))
         ->assertUnprocessable()->assertJsonValidationErrors('applicant_email');
 });
+
+it('allows custom student_uid on admission, approval and profile update while enforcing uniqueness', function () {
+    $fx = routineFixture();
+    signInAs(SystemRole::Admin);
+
+    $createdId = $this->postJson('/api/v1/admin/students', admissionPayload($fx, ['guardian_phone' => '01712345681']) + [
+        'section_id' => $fx['section']->id,
+        'student_uid' => 'STD-2026-90001',
+    ])->assertCreated()->assertJsonPath('data.student_uid', 'STD-2026-90001')->json('data.id');
+
+    $appId = $this->postJson('/api/v1/admin/admission-applications', admissionPayload($fx, ['applicant_name' => 'Second', 'guardian_phone' => '01712345682']))
+        ->assertCreated()->json('data.id');
+
+    // Duplicate student_uid is rejected when approving.
+    $this->postJson("/api/v1/admin/admission-applications/$appId/approve", [
+        'section_id' => $fx['section']->id,
+        'student_uid' => 'STD-2026-90001',
+    ])->assertUnprocessable()->assertJsonValidationErrors('student_uid');
+
+    // Invalid characters in student_uid are rejected.
+    $this->postJson("/api/v1/admin/admission-applications/$appId/approve", [
+        'section_id' => $fx['section']->id,
+        'student_uid' => 'STD 2026!',
+    ])->assertUnprocessable()->assertJsonValidationErrors('student_uid');
+
+    $secondId = $this->postJson("/api/v1/admin/admission-applications/$appId/approve", [
+        'section_id' => $fx['section']->id,
+        'student_uid' => 'STD-2026-90002',
+    ])->assertCreated()->assertJsonPath('data.student_uid', 'STD-2026-90002')->json('data.id');
+
+    $updatePayload = [
+        'student_uid' => 'STD-2026-90002',
+        'name' => 'Updated Student',
+        'date_of_birth' => '2014-05-01',
+        'gender' => 'male',
+        'present_address' => 'Dhaka',
+        'permanent_address' => 'Dhaka',
+        'emergency_contact_name' => 'Father',
+        'emergency_contact_phone' => '01712345681',
+        'admission_date' => now()->toDateString(),
+    ];
+
+    // Cannot take another student's student_uid.
+    $this->putJson("/api/v1/admin/students/$createdId", $updatePayload)
+        ->assertUnprocessable()->assertJsonValidationErrors('student_uid');
+
+    // Can update to a new unique custom student_uid.
+    $this->putJson("/api/v1/admin/students/$createdId", ['student_uid' => 'STD-2026-90003'] + $updatePayload)
+        ->assertOk()->assertJsonPath('data.student_uid', 'STD-2026-90003');
+
+    // Keeping one's own student_uid on update succeeds.
+    $this->putJson("/api/v1/admin/students/$secondId", $updatePayload)
+        ->assertOk()->assertJsonPath('data.student_uid', 'STD-2026-90002');
+});

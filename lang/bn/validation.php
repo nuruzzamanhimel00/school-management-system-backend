@@ -109,5 +109,6 @@ return [
         'description' => 'বিবরণ',
         'permissions' => 'পারমিশন',
         'token' => 'টোকেন',
+        'student_uid' => 'শিক্ষার্থী আইডি',
     ],
 ];

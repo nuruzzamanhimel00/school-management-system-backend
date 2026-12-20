@@ -30,7 +30,7 @@ class StudentService
 
     /** Student columns the admin may edit after admission. */
     private const PROFILE_FIELDS = [
-        'registration_no', 'name', 'name_bn', 'date_of_birth', 'gender', 'blood_group', 'religion', 'birth_registration_no',
+        'student_uid', 'registration_no', 'name', 'name_bn', 'date_of_birth', 'gender', 'blood_group', 'religion', 'birth_registration_no',
         'nationality', 'father_name', 'father_phone', 'mother_name', 'mother_phone', 'present_address', 'permanent_address',
         'emergency_contact_name', 'emergency_contact_phone', 'previous_school', 'previous_class', 'previous_result', 'admission_date',
     ];

@@ -197,6 +197,8 @@ return [
     |
     */
 
-    'attributes' => [],
+    'attributes' => [
+        'student_uid' => 'student ID',
+    ],
 
 ];
