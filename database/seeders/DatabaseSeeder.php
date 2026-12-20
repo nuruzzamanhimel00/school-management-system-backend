@@ -37,6 +37,7 @@ class DatabaseSeeder extends Seeder
                 ComprehensiveExamsLearningDemoSeeder::class,
                 ComprehensiveFinanceDemoSeeder::class,
                 ComprehensiveEngagementOpsDemoSeeder::class,
+                DashboardDemoSeeder::class,
             ]);
         }
     }

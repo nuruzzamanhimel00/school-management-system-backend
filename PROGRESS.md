@@ -163,6 +163,7 @@ Deliberately deferred: tables are added by the batch that first needs them (`num
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-20 | `DashboardDemoSeeder` (local only, additive, safe to rerun, sends no e-mail): six months of admissions, tuition invoices and cash payments, and student and teacher attendance up to today, so the dashboard graphs have data. Added to `DatabaseSeeder`; run alone with `php artisan db:seed --class=DashboardDemoSeeder`. |
 | 2026-12-20 | **Certificate PDF redesign** (owner request): the website’s logo (uploaded, else the built-in one) and a faint watermark, new frame; a long or revoked certificate uses smaller type to stay one page. `PdfRenderer` draws a watermark when a view declares one. No API change. | `resources/views/pdf/certificate.blade.php`, `app/Services/Pdf/{DocumentPdfs,PdfRenderer}.php`, `resources/branding/logo-{lockup,mark}.svg` |
 | 2026-12-17 | **Student-leave review lists are ordered by leave date, latest first** (owner request): `GET admin/student-leaves` and `GET teacher/student-leaves` now sort by `from_date` desc, then `id` desc. Students' and parents' own lists are unchanged. | `app/Http/Controllers/Api/V1/{Admin/Engagement,Teacher}/StudentLeaveController.php`, `tests/Feature/Engagement/StudentLeaveTest.php`, `docs/api-spec.md` |
 | 2026-12-17 | **Teachers may check out more than once a day** (owner request): `POST teacher/attendance/check-out` no longer answers `422 attendance_already_checked_out`; each call records the current time as the check-out and recalculates `early_leave_minutes`, and each is written to the activity log. Check-in is still once a day. | `app/Services/Attendance/TeacherAttendanceService.php`, `lang/{en,bn}/messages.php`, `tests/Feature/Attendance/TeacherAttendanceTest.php`, `docs/api-spec.md` |
@@ -183,6 +184,7 @@ Deliberately deferred: tables are added by the batch that first needs them (`num
 
 | Check | Date | Result |
 |---|---|---|
+| 2026-12-20 | `DashboardDemoSeederTest` and Pint pass. Run twice on the local database (second run added nothing, no jobs queued); admin dashboard graphs checked in headless Chrome. A full `db:seed` on the SQLite test database stops earlier, in `ComprehensiveAcademicDemoSeeder` (duplicate attendance), so the whole chain is not verified. |
 | Certificate PDF redesign: `pint --dirty`, `DocumentPdfTest` + `CertificateTest` (11 tests); rendered en/bn and a 1,000-character wording, one page each. Full suite and PHPStan not run. | 2026-12-20 | ✅ |
 | B8: `pint --dirty`, `php artisan test --compact`, `phpstan analyse`, `migrate:fresh --seed` | 2026-12-10 | ✅ 406 tests · 0 PHPStan errors |
 | B8 live smoke (MySQL + built Next app) | 2026-12-10 | ✅ public pages and forms, every panel menu page for seven roles, forced password change, rate limits, SMTP delivery to a local test server. **No real browser** |
