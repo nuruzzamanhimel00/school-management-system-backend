@@ -15,6 +15,7 @@ use App\Models\Payment;
 use App\Models\SalarySheet;
 use App\Models\Student;
 use App\Models\Teacher;
+use App\Support\InstitutionBranding;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
@@ -28,6 +29,7 @@ class DocumentPdfs
     public function __construct(
         private readonly PdfRenderer $renderer,
         private readonly FeeViews $feeViews,
+        private readonly InstitutionBranding $branding,
     ) {}
 
     public function marksheet(ExamResult $result): Response
@@ -41,7 +43,14 @@ class DocumentPdfs
     {
         $data = $this->data(new CertificateResource($certificate));
 
-        return $this->pdf('pdf.certificate', ['data' => $data], 'certificate-'.$data['certificate_no'], ['orientation' => 'L', 'margin' => 8]);
+        // The website's logo: the uploaded one, else the built-in picture (the emblem alone for the watermark).
+        $logo = $this->branding->path('logo') ?? $this->branding->url('logo');
+
+        return $this->pdf('pdf.certificate', [
+            'data' => $data,
+            'logo' => $logo ?? resource_path('branding/logo-lockup.svg'),
+            'watermark' => $logo ?? resource_path('branding/logo-mark.svg'),
+        ], 'certificate-'.$data['certificate_no'], ['orientation' => 'L', 'margin' => 8]);
     }
 
     /**

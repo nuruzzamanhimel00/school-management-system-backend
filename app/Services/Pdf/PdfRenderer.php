@@ -60,6 +60,9 @@ class PdfRenderer
             'languageToFont' => new BengaliLanguageToFont,
         ]);
 
+        // A view asks for a watermark with `<watermarkimage>`; mPDF draws it only when this is on.
+        $mpdf->showWatermarkImage = str_contains($html, '<watermarkimage ');
+
         $mpdf->WriteHTML($html);
 
         return (string) $mpdf->Output('', Destination::STRING_RETURN);

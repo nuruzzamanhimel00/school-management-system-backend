@@ -163,6 +163,7 @@ Deliberately deferred: tables are added by the batch that first needs them (`num
 
 | Date | Change | Files |
 |---|---|---|
+| 2026-12-20 | **Certificate PDF redesign** (owner request): the website’s logo (uploaded, else the built-in one) and a faint watermark, new frame; a long or revoked certificate uses smaller type to stay one page. `PdfRenderer` draws a watermark when a view declares one. No API change. | `resources/views/pdf/certificate.blade.php`, `app/Services/Pdf/{DocumentPdfs,PdfRenderer}.php`, `resources/branding/logo-{lockup,mark}.svg` |
 | 2026-12-17 | **Student-leave review lists are ordered by leave date, latest first** (owner request): `GET admin/student-leaves` and `GET teacher/student-leaves` now sort by `from_date` desc, then `id` desc. Students' and parents' own lists are unchanged. | `app/Http/Controllers/Api/V1/{Admin/Engagement,Teacher}/StudentLeaveController.php`, `tests/Feature/Engagement/StudentLeaveTest.php`, `docs/api-spec.md` |
 | 2026-12-17 | **Teachers may check out more than once a day** (owner request): `POST teacher/attendance/check-out` no longer answers `422 attendance_already_checked_out`; each call records the current time as the check-out and recalculates `early_leave_minutes`, and each is written to the activity log. Check-in is still once a day. | `app/Services/Attendance/TeacherAttendanceService.php`, `lang/{en,bn}/messages.php`, `tests/Feature/Attendance/TeacherAttendanceTest.php`, `docs/api-spec.md` |
 | 2026-12-16 | **Institution logo & favicon:** `POST` / `DELETE admin/settings/institution/{logo|favicon}` (multipart `file`; picture kept by Media Library on the `institution/logo_file` and `institution/favicon_file` settings rows, `App\Support\InstitutionBranding`); `logo_url` / `favicon_url` (null = default) come with `GET admin/settings/institution` ("" when none), `/public/site` → `institution.*`, and `/auth/me` → `school.logo_url`. | `app/Support/InstitutionBranding.php`, `app/Models/Setting.php`, `app/Http/Controllers/Api/V1/Admin/InstitutionBrandingController.php`, `routes/api.php`, `tests/Feature/Admin/SettingsTest.php` |
@@ -182,6 +183,7 @@ Deliberately deferred: tables are added by the batch that first needs them (`num
 
 | Check | Date | Result |
 |---|---|---|
+| Certificate PDF redesign: `pint --dirty`, `DocumentPdfTest` + `CertificateTest` (11 tests); rendered en/bn and a 1,000-character wording, one page each. Full suite and PHPStan not run. | 2026-12-20 | ✅ |
 | B8: `pint --dirty`, `php artisan test --compact`, `phpstan analyse`, `migrate:fresh --seed` | 2026-12-10 | ✅ 406 tests · 0 PHPStan errors |
 | B8 live smoke (MySQL + built Next app) | 2026-12-10 | ✅ public pages and forms, every panel menu page for seven roles, forced password change, rate limits, SMTP delivery to a local test server. **No real browser** |
 | B7: `pint --dirty`, `php artisan test --compact`, `phpstan analyse`, `migrate:fresh --seed` | 2026-12-10 | ✅ 375 tests · 0 PHPStan errors |
